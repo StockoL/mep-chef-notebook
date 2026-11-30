@@ -18,7 +18,14 @@ describe('nameSaysPreparation', () => {
     '"%s" is a preparation',
     (name) => expect(nameSaysPreparation(name)).toBe(true),
   );
-  it.each(['Basil', 'Apple', 'Olive oil', 'Butter', 'Watercress', 'Maldon salt', 'Double cream', 'Crème fraîche', 'Lemon'])('"%s" is not', (name) => expect(nameSaysPreparation(name)).toBe(false));
+  // From a real notebook: empty components on dishes that are clearly made, not bought.
+  it.each(['Beurre blanc', 'Crispy onions', 'Crispy sage leaves', 'Crushed peas', 'Mashed potato', 'Honey Parsnips', 'Onion Tart', 'Risotto base', 'Pink grapefruit segments', 'Gnocchi', 'Brioche', 'Velouté'])(
+    '"%s" is a preparation',
+    (name) => expect(nameSaysPreparation(name)).toBe(true),
+  );
+  it.each(['Basil', 'Apple', 'Olive oil', 'Butter', 'Watercress', 'Maldon salt', 'Double cream', 'Crème fraîche', 'Lemon', 'Honey', 'Sesame oil', 'Lemon juice', 'Cotswold Brie', 'Pumpkin seeds', 'Cavolo nero', 'Pine nuts'])('"%s" is not', (name) =>
+    expect(nameSaysPreparation(name)).toBe(false),
+  );
 });
 
 describe('eligibility (DECISION 68)', () => {

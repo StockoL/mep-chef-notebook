@@ -19,7 +19,18 @@ export const PREPARATION_WORDS = [
   'mayonnaise', 'mayo', 'aioli', 'ketchup', 'chutney', 'jam', 'compote', 'salsa', 'pesto', 'vinaigrette', 'glaze', 'foam', 'mousse',
   'parfait', 'custard', 'curd', 'caramel', 'praline', 'tuile', 'crisp', 'crisps', 'pastry', 'batter', 'brine', 'powder', 'dust',
   'emulsion', 'reduction', 'syrup', 'coulis', 'relish', 'tartare', 'terrine', 'croquette', 'fritter', 'espuma', 'granita', 'cream',
+  // Found in real menus ("Beurre blanc", "Crispy onions", "Risotto base", "Onion tart").
+  'crispy', 'crushed', 'mash', 'mashed', 'segments', 'base', 'mix', 'beurre', 'hollandaise', 'bearnaise', 'veloute', 'sabayon',
+  'gastrique', 'consomme', 'bisque', 'ganache', 'anglaise', 'tapenade', 'gremolata', 'rouille', 'remoulade', 'risotto', 'gnocchi',
+  'tart', 'quiche', 'pie', 'fondant', 'gratin', 'dauphinoise', 'boulangere', 'rosti', 'bread', 'brioche', 'focaccia', 'sourdough',
 ] as const;
+
+/**
+ * Flavourings that, in front of something else, make a dish of it: "Honey
+ * parsnips", "Garlic mushrooms", "Spiced red cabbage". Alone ("Honey") they're
+ * ingredients.
+ */
+const FLAVOURED_BY = ['honey', 'maple', 'garlic', 'herb', 'herbed', 'spiced', 'buttered', 'minted'];
 
 /**
  * Oils and butters bought as they are: "Olive oil" is an ingredient, "Basil
@@ -39,6 +50,7 @@ export function nameSaysPreparation(name: string): boolean {
   if (BOUGHT_FATS.has(text)) return false;
   const words = ` ${text} `;
   if (PREPARATION_WORDS.some((w) => words.includes(` ${w} `))) return true;
+  if (text.includes(' ') && FLAVOURED_BY.some((w) => words.startsWith(` ${w} `))) return true;
   // A cooking verb in any form: "whipped" → whip, "braised" → braise.
   return text.split(' ').some((word) => {
     const forms = [word, word.replace(/ed$/, ''), word.replace(/d$/, ''), word.replace(/ied$/, 'y'), word.replace(/(.)\1ed$/, '$1')];
