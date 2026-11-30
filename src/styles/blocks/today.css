@@ -127,7 +127,12 @@
 }
 
 .empty-state > p {
-  margin: 0;
+  margin-inline: 0;
+  margin-block-end: 0;
+}
+
+.empty-state > p:first-child {
+  margin-block-start: 0;
 }
 
 

@@ -91,3 +91,43 @@ details > summary.button::-webkit-details-marker {
   color: var(--color-text-muted);
   cursor: pointer;
 }
+
+/* ─── Spacing (feel pass: nothing touches) ─────────────────────────────────
+   Blocks are in a later cascade layer than compositions, so a block's own
+   `margin: 0` (lists, labels, fieldsets) used to cancel .flow's spacing and
+   leave a label touching the list under it. This puts .flow back in charge
+   of the space between its children; blocks keep their inner spacing. */
+.flow > * + * {
+  margin-block-start: var(--flow-space, 1em);
+}
+
+/* A label and its control: a little more than LooseLeaf's 3xs. */
+:root {
+  --field-gap: var(--space-2xs);
+}
+
+/* Back and Edit, then the title, then its small line: never touching. */
+.screen-header {
+  gap: var(--space-2xs);
+}
+
+/* An empty state's line and its hint. */
+.empty-state > * + * {
+  margin-block-start: var(--space-3xs);
+}
+
+/* When an amount wraps under its name at large text sizes. */
+.ingredient-rows__row,
+.line-rows__row {
+  row-gap: var(--space-3xs);
+}
+
+/* LooseLeaf's segmented control resets its margin with a stronger selector. */
+.flow > * + .choice-group {
+  margin-block-start: var(--flow-space, 1em);
+}
+
+/* Folded developer tools: a <details> doesn't lay out as a grid everywhere. */
+.developer > * + * {
+  margin-block-start: var(--space-2xs);
+}

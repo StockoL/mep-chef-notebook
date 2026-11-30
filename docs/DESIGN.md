@@ -14,6 +14,7 @@ Colour rules (feel pass, 26 Nov 2026):
 - Status colours (success, warning, danger) only for status, never decoration. Prompts like "set your service times" are rows in "Needs you", not orange text.
 - Section labels, not headings, inside a page: `.section-label` (blocks/section-label.css), on the real `h2` so screen readers still get the structure: small, semibold, uppercase, muted. One `h1` per page.
 - Empty states are a line of quiet text and one action, not a dashed box.
+- Spacing between things comes from `.flow` and the spacing tokens, never from a block's own margins. Blocks are in a later cascade layer than compositions, so a block's `margin: 0` would cancel `.flow`; `exceptions.css` puts `.flow > * + *` back in charge. Labels sit `--space-2xs` above their controls (`--field-gap`). Check at the default and largest text sizes that nothing touches.
 
 ## Tokens
 
