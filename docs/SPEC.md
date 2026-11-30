@@ -4,6 +4,8 @@ This file is the canonical spec. Version 2 (24 Nov 2026): rewritten as one docum
 
 ## The pitch
 
+**Gus** is the provisional product name, after Auguste Escoffier (DECISION 74); **Mep** stays the technical and installed app name until a rename is separately agreed.
+
 **Mep**: chef's notebook and prep planner. UK kitchens say "MEP" for mise en place; written as a word, it's the name. The icon and home screen say Mep; app stores, page titles and the manifest description add the descriptor so it can be found.
 
 A personal kitchen notebook for working chefs. It captures notes as fast as paper, then turns them into scalable recipes, a shift sheet and a prep plan that tells you what to start first.
