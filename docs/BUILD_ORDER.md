@@ -149,12 +149,64 @@ Done when: a real afternoon's sheet produces a plan Louis would follow.
 
 Done when: a real count of one section takes under 5 minutes and produces a draft order; a dish's GP updates when a price changes; the weekly report generates from a week of real use.
 
-## Phase 12: Sharing and sync
+## Now: feel pass
+
+`docs/FEEL_PASS.md`. No new features until it's done.
+
+## Order after the feel pass (30 Nov 2026)
+
+Phase 13, then 14, then 15. Phase 12 waits: its file-sharing half can be picked up any time, but sync waits for the DECISION 1 review (DECISIONS 65). Nothing in Phases 13–15 needs a server.
+
+## Phase 12: Sharing and sync (sync on hold)
 
 - Share a component or dish via the share sheet, link or QR code; import one
 - Reminder in the share flow to share only what's yours
 - First optional sync option (decide first)
 
+## Phase 13: Direct ingredients in dishes
+
+Goal: a dish holds the ingredients it uses directly (watercress, butter, finishing salt) as well as its components (DECISIONS 61).
+
+- Start by proposing the data shape for Louis to agree (CLAUDE.md: don't guess on data shape). Expected: a dish line points at either a component or an ingredient, with amount, unit, prep note and order. Compare extending `dishComponents` with adding a table, and say which keeps migration and export simplest.
+- Migration: a new schema version; every existing dish–component link survives with its amount and order; older exports still import. Back up before the upgrade runs, and test the upgrade on a copy of a real export.
+- Everything that walks a dish includes direct ingredients:
+  - allergens (with products and "not confirmed")
+  - costing and GP
+  - scaling by portions
+  - the dish page and editor, in the order written
+  - "also used elsewhere"
+  - section lists, counts and draft orders, where a direct ingredient is something the section keeps
+- Adding a dish to today's sheet still adds its components; whether direct ingredients appear as "check you have" items is decided in the proposal.
+- Nothing converts one-ingredient components automatically. Optionally, a review list shows one-ingredient components so the chef can turn artificial ones (e.g. "Basil" from the seed) into direct ingredients, one at a time, with undo. `seed/proposed-split.json` from the feel pass feeds this once Louis has checked it.
+- Tests: migration, export round trip, and allergens, costing and scaling for dishes that mix both.
+
+Done when: a dish can list "watercress, to finish" without a component, its allergens, cost and scaled amounts include it, and every existing dish looks and costs exactly as before.
+
+## Phase 14: Desktop editing and library management
+
+Goal: editing and tidying the library is comfortable at a desk (DECISIONS 62).
+
+- Before building, agree how desktop and phone share data until sync exists. Each browser holds its own notebook (DECISIONS 27), so without sync the desktop is a second copy. Options: wait for the DECISION 1 review; a deliberate "move my notebook to this device" export/import with a guard against editing two copies; or something else. Also decide how workplace material is marked (DECISIONS 63).
+- Wider layouts above about 900 px: library list and page side by side; edit mode beside the reading view; keyboard shortcuts for search, new, edit and save.
+- Library management: change type, tags, kitchen or origin for several items at once; merge duplicate components or ingredients, moving references across; compare two variations side by side.
+- Tokens: the fluid range stops at 1024 px (DECISIONS 24); add desktop layout rules without changing phone sizes.
+- Phone screens are unchanged.
+
+## Phase 15: Culinary journal
+
+Goal: record what happened on shift and what it taught, kept apart from recipes (DECISIONS 64).
+
+- Start by proposing the shape: probably a new note kind with a field for observation, hypothesis, confirmed finding or lesson, and links to library entries and sheet items.
+- Quick entry by sorting a captured note into the journal; fuller entries after the shift.
+- A hypothesis can later be marked confirmed or ruled out, keeping its history ("mackerel skin soggy: pan not hot enough?" → confirmed after testing).
+- Each library page shows its journal entries; a journal list filters by kind and by what it links to.
+- Lessons can feed the weekly goal suggestions.
+- No required entries, nothing during service.
+
 ## Later
+
+- Curated knowledge collections (techniques, base components) to make an empty library useful from day one. Original or licensed content only; no marketplace.
+- AI-assisted import with review and provenance, only after the DECISION 1 review.
+
 
 Home batch-cooking (multi-meal planning, freezer labels), label printing, OCR/AI import of old notebook pages.

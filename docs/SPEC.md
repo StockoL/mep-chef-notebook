@@ -20,7 +20,7 @@ The app keeps the notebook's speed (scribble now, tidy later) and adds structure
 
 ### One chef's view
 
-The app sees the kitchen through one chef's eyes: what they do, what they know and what they're responsible for. It makes that chef as on top of things as possible. It never monitors other chefs, tracks the whole kitchen's stock or replaces the kitchen's own systems. Where something depends on other people, the app helps the chef notice it and say something; the conversation stays human. The app has one owner, so nothing is modelled "per chef".
+The app sees the kitchen through one chef's eyes: what they do, what they know and what they're responsible for. It makes that chef as on top of things as possible. It never monitors other chefs, tracks the whole kitchen's stock or replaces the kitchen's own systems. Its section admin (costing, GP, counts, pars, draft orders) is the chef's own working copy; it doesn't duplicate EPOS, analyse sales, track orders live or ask for anything during service (DECISIONS 60). Where something depends on other people, the app helps the chef notice it and say something; the conversation stays human. The app has one owner, so nothing is modelled "per chef".
 
 ### Fewest taps during a shift
 
@@ -29,6 +29,10 @@ During a shift (capture, looking things up, the sheet, prep mode) the design wit
 ### Nothing dictated
 
 Kitchens differ, so every list the app uses can be renamed, reordered, merged, hidden or added to. The app starts with sensible defaults; the chef's words replace them. Only three things are fixed: the 14 UK allergens (with their legal sub-types), units of measure, and the three step modes. See Editable lists.
+
+### Yours and the kitchen's
+
+Personal culinary knowledge (the chef's own recipes, techniques, notes, journal) and workplace material (house recipes, menus, supplier prices and products) are kept distinguishable. Workplace material is never sent to an outside service, AI included, without the chef choosing to and the employer's permission (DECISIONS 63).
 
 ### Never guess
 
@@ -51,7 +55,7 @@ The gap is a scheduler for professional prep: several components, shared equipme
 
 Five words, used the same way everywhere in the app and the code:
 
-- A **dish** is anything that's served: a dish on a menu, a staff dinner, something cooked at home. It has a plating photo and spec and is made of components.
+- A **dish** is anything that's served: a dish on a menu, a staff dinner, something cooked at home. It has a plating photo and spec and is made of components and of ingredients used directly (watercress, finishing salt), each with an amount and prep note (DECISIONS 61, from Phase 13).
 - A **component** is a recipe for one part: a stock, a sauce, a pickle, a garnish, a dough. A component can use other components (the jus uses the stock). Components are where methods, steps, scaling and variations live.
 - An **ingredient** is something you don't make: a basic ingredient (celeriac, butter, eggs) or a bought-in product (a specific mayonnaise, stock base or bread).
 - A **technique** is a way of doing something (julienne, quenelle, pickling), with the chef's own notes.
@@ -157,6 +161,14 @@ If capture is slower than paper, the app won't get used mid-shift.
 
 - The capture bar is on every main screen: text, photo, voice note or waste, one tap each, saved instantly, tagged with kitchen, section and time.
 - The inbox is sorted later: into a component, dish, technique or kitchen note, a new draft, or deleted. Two taps for the common case.
+
+## Culinary journal (Phase 15)
+
+A place to record what happened and what it taught, without logging every shift. Each entry is marked as an observation ("mackerel skin went soggy"), a hypothesis ("pan not hot enough?"), a confirmed finding (after testing) or a lesson for next time, and can link to the dishes, components, ingredients, techniques or sheet items it's about. A hypothesis stays a hypothesis until the chef confirms or rules it out (DECISIONS 64).
+
+## Desktop (Phase 14)
+
+The phone is for the shift; the desk is for editing, importing, comparing and tidying the library. Same data, wider layouts. How the two share data waits on the sync review (DECISIONS 62, 65).
 
 ## Step language and parser
 
@@ -318,7 +330,7 @@ Phase 0 creates this whole schema, including entities whose screens arrive later
 | MenuDish | menu, dish, course, order, price, target GP% | A dish's place on a menu |
 | MenuSectionAssignment | menu dish, component, section | Which section makes what |
 | Dish | name, description, plating photo, plating spec, tags | Exists with or without a menu |
-| DishComponent | dish, component, quantity per portion, order | |
+| DishComponent | dish, component, quantity per portion, order | Phase 13 adds direct ingredients (DECISIONS 61) |
 | Component | name, type, tags, aliases | The thing; methods live in variations |
 | Variation | component, source (house, mine, book/chef, idea), kitchen, forked from, status (draft/ready), base yield + unit, note, suggested to chef (date, response) | |
 | Version | variation, parent, created, change note | Every edit |
@@ -353,17 +365,19 @@ The chef owns their data and the app is agnostic about where it lives. It's loca
 - an open, documented export (`.zip` of `data.json` plus media) and import, from the first usable build
 - backup prompts that are hard to miss, because the device holds the only copy
 - storage persistence checked in Phase 0: request persistent storage, and test that the installed app keeps its data on iPhone (browsers may clear website storage that goes unused; installing to the home screen and persistent storage are the guards)
-- optional, pluggable sync later (the chef's own cloud folder, or a small self-hosted server)
+- optional, pluggable sync later (the chef's own cloud folder, or a small self-hosted server). Whether optional servers, accounts or network services are allowed at all is under review (DECISIONS 65); core features stay local-first and offline either way
 - sharing a recipe = sending a file through the share sheet, a link or a QR code, with a reminder to share only what's yours
 
 Kitchen-proof UX: big tap targets, one-handed and wet-finger use, high contrast, text that follows the phone's own size setting, dark mode, voice capture, screen kept awake in prep mode.
 
 ## Business
 
-Free and open source, optional donation link, no subscription for chefs. A kitchen-paid version is a possible separate product later.
+Free and open source, optional donation link, no subscription for chefs. A kitchen-paid version is a possible separate product later. Neither commercialisation nor a marketplace is a priority. Curated knowledge collections (original or licensed) are a future direction, to make a new library useful sooner.
 
 ## Open questions
 
-- First sync option, if it's ever shared.
+- Sync and AI-assisted import: the DECISION 1 review (DECISIONS 65).
+- How workplace material is marked (DECISIONS 63).
+- How desktop and phone share a notebook before sync exists (BUILD_ORDER, Phase 14).
 - How each employer feels about house recipes on a personal phone; worth asking the head chef before logging house dishes in detail.
 - One chef only for the scheduler at first, or a section of two or three?

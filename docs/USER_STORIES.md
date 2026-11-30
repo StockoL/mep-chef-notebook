@@ -333,6 +333,30 @@ As a chef working towards promotion, I want to set a short goal for the week in 
 
 ---
 
+## Direct ingredients, desktop and journal
+
+**R8. Ingredients straight on the dish** (Must, Phase 13)
+As a commis writing up a dish, I want to list "watercress, to finish" or "Maldon salt" on the dish itself so that I don't invent a component for a garnish leaf.
+- Amount, unit, prep note and order, mixed with components.
+- Allergens, cost, scaling and section lists include it.
+- A one-ingredient component that's a real preparation (pickled shallot) stays a component.
+
+**DT1. Edit at a desk** (Must, Phase 14)
+As a chef writing up recipes after a shift, I want a desktop layout with the list and the page side by side and the keyboard working, so that long edits aren't done on a phone.
+
+**DT2. Tidy the library** (Should, Phase 14)
+As a chef with a growing library, I want to retag, retype and merge duplicates in one go so that the library stays clean without editing items one by one.
+
+**J1. Write it down, work out what it means later** (Should, Phase 15)
+As a commis whose mackerel skin went soggy, I want to record what I saw and my guess at why, linked to the dish, so that I can test the guess and keep what I learn.
+- Each entry is an observation, hypothesis, confirmed finding or lesson.
+- A hypothesis can later be confirmed or ruled out.
+
+**J2. See what I've learned about something** (Should, Phase 15)
+As a chef opening a component or technique, I want to see its journal entries so that past lessons are there when I next make it.
+
+---
+
 ## Data and sharing
 
 **D1. Export everything** (Must, Phase 0–1)
@@ -345,7 +369,7 @@ As a chef whose phone holds the only copy, I want a backup reminder I can't miss
 As a chef, I want to send one to another chef through WhatsApp or a QR code so that sharing is as easy as passing over my notebook.
 - A reminder to share only what's mine.
 
-**D4. Use it on two devices** (Could, Phase 12)
+**D4. Use it on two devices** (Should, after the DECISION 1 review; DECISIONS 62, 65)
 As a chef with a phone and a tablet, I want my notebook on both so that I can plan at home on a bigger screen.
 
 ---
@@ -365,3 +389,9 @@ As a chef with a phone and a tablet, I want my notebook on both so that I can pl
 6. Words: dish, component, ingredient (DECISIONS 17). R3 is now tags; new I1 ingredient lookup.
 7. Every list is editable (F2, DECISIONS 16). New F1 first run and F3 app settings.
 8. Old Phase 2 split into Library (2) and Shift sheet (3); later phases renumbered.
+
+30 Nov 2026 (product direction, see docs/PRODUCT_DIRECTION.md):
+
+9. Section admin stays as built (DECISIONS 60).
+10. New: R8 direct dish ingredients (Phase 13), DT1–DT2 desktop (Phase 14), J1–J2 journal (Phase 15).
+11. D4 moves up to Should, but waits for the DECISION 1 review.
