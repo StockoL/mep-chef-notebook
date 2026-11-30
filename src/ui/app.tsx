@@ -1,6 +1,7 @@
 import { LocationProvider, Route, Router } from 'preact-iso';
 import { isFirstRunDone } from '../data/firstRun';
 import { CaptureBar } from './components/CaptureBar';
+import { HandoverBanner } from './components/HandoverBanner';
 import { TabBar } from './components/TabBar';
 import { TopBar } from './components/TopBar';
 import { UndoBar } from './components/UndoBar';
@@ -50,6 +51,7 @@ export function App() {
       ) : (
         <div class="app-shell">
           <TopBar />
+          <HandoverBanner />
           <main class="app-shell__main">
             <Router>
               <Route path={paths.today} component={Today} />

@@ -1,8 +1,11 @@
 import { useState } from 'preact/hooks';
 import { getBackupStatus, REMINDER_CHOICES, setReminderDays, type ReminderDays } from '../../data/backup';
+import { exportForHandover, getHandover, lockThisCopy, unlockThisCopy } from '../../data/handover';
 import { importData, ImportError } from '../../data/importData';
 import { checkPersistence, getStorageEstimate, readMarker, writeMarker } from '../../data/storage';
 import { exportBackup } from '../backupActions';
+import { exportFileName } from '../../data/exportFormat';
+import { saveFile } from '../saveFile';
 import { Segmented } from '../components/Controls';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { showMessage } from '../components/UndoBar';
@@ -41,7 +44,10 @@ export function Settings() {
     if (!confirm('Replace everything in Mep with this backup? What’s on this phone now will be lost.')) return;
     try {
       await importData(new Uint8Array(await file.arrayBuffer()));
-      showMessage(`Imported ${file.name}.`);
+      // Importing here makes this copy the live one (DECISION 71).
+      const wasHandedOver = getHandover() !== null;
+      unlockThisCopy();
+      showMessage(wasHandedOver ? `Imported ${file.name}. This copy is live again.` : `Imported ${file.name}.`);
     } catch (error) {
       showMessage(error instanceof ImportError ? error.message : 'Import failed: the file couldn’t be read.');
     }
@@ -86,6 +92,8 @@ export function Settings() {
           <p class="field__hint">Importing replaces everything on this phone with the backup.</p>
         </div>
       </section>
+
+      <MoveNotebook />
 
       <section class="card" aria-labelledby="appearance-title">
         <div class="card__body flow">
@@ -141,6 +149,35 @@ export function Settings() {
       <p class="field__hint">
         About your data: everything stays on this phone. No account, no server. Mep {__APP_VERSION__}.
       </p>
+    </section>
+  );
+}
+
+/**
+ * "Move my notebook to another device" (DECISION 71): saves the whole
+ * notebook as a file, then this copy goes read-only. Import the file on the
+ * desktop (or the phone) and that copy is the live one. 2 taps plus saving.
+ */
+function MoveNotebook() {
+  async function move() {
+    if (!confirm('Move your notebook? Mep saves it as a file to import on the other device; this copy then becomes read-only until you bring it back.')) return;
+    const saved = await saveFile(await exportForHandover(), exportFileName(), 'application/zip');
+    if (!saved) {
+      showMessage('Move cancelled: this copy is still the live one.');
+      return;
+    }
+    await trackSave(lockThisCopy());
+    showMessage('Saved. Import the file on the other device: this copy is now read-only.');
+  }
+  return (
+    <section class="card" aria-labelledby="move-title">
+      <div class="card__body flow">
+        <h2 class="section-label" id="move-title">Phone and desktop</h2>
+        <p>Your notebook lives on one device at a time. Move it to work at a desk, then move it back the same way.</p>
+        <button class="button" type="button" onClick={move} disabled={getHandover() !== null}>
+          Move my notebook to another device…
+        </button>
+      </div>
     </section>
   );
 }

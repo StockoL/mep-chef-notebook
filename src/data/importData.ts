@@ -19,14 +19,23 @@ export class ImportError extends Error {
 export async function importData(zipBytes: Uint8Array, database: MepDatabase = appDb): Promise<void> {
   const rowsByTable = readExport(zipBytes);
 
-  // One transaction: either everything is replaced, or nothing is.
-  await database.transaction('rw', database.tables, async () => {
-    for (const name of TABLE_NAMES) {
-      const table = database.table(name);
-      await table.clear();
-      await table.bulkAdd(rowsByTable[name]);
-    }
-  });
+  // Importing is how a copy handed to another device takes the notebook
+  // back (DECISION 71): it's allowed while read-only, and leaves it writable.
+  const wasReadOnly = database.readOnly;
+  database.readOnly = false;
+  try {
+    // One transaction: either everything is replaced, or nothing is.
+    await database.transaction('rw', database.tables, async () => {
+      for (const name of TABLE_NAMES) {
+        const table = database.table(name);
+        await table.clear();
+        await table.bulkAdd(rowsByTable[name]);
+      }
+    });
+  } catch (error) {
+    database.readOnly = wasReadOnly;
+    throw error;
+  }
 
   await ensureBuiltIns(database);
   // An export from before dishes had a kitchen (v8): work it out now.

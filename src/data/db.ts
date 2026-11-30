@@ -304,6 +304,7 @@ export class MepDatabase extends Dexie {
       if (table.name === 'settings') continue;
 
       table.hook('creating', (_primaryKey, row: Partial<Row>) => {
+        this.refuseIfReadOnly();
         const now = nowTimestamp();
         row.id ??= newId();
         row.createdAt ??= now;
@@ -311,11 +312,44 @@ export class MepDatabase extends Dexie {
       });
 
       table.hook('updating', (changes: Partial<Row>) => {
+        this.refuseIfReadOnly();
         if ('updatedAt' in changes || this.keepTimestamps) return undefined;
         return { updatedAt: nowTimestamp() };
       });
+
+      table.hook('deleting', () => {
+        this.refuseIfReadOnly();
+      });
     }
   }
+
+  /**
+   * True while this copy of the notebook has been handed to another device
+   * (handover.ts, DECISION 71): every change is refused, except the device's
+   * own settings and an import (which makes this copy the live one again).
+   */
+  readOnly = false;
+
+  private refuseIfReadOnly() {
+    if (this.readOnly) throw new ReadOnlyError();
+  }
+}
+
+/** A change refused because this copy is read-only (handed to another device). */
+export class ReadOnlyError extends Error {
+  override name = 'ReadOnlyError';
+  constructor() {
+    super(READ_ONLY_MESSAGE);
+  }
+}
+
+const READ_ONLY_MESSAGE = 'This copy is read-only: your notebook moved to another device.';
+
+/** True for a refused change, even when Dexie has wrapped the error. */
+export function isReadOnlyError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const inner = (error as Error & { inner?: unknown }).inner;
+  return error.name === 'ReadOnlyError' || error.message.includes(READ_ONLY_MESSAGE) || (inner !== undefined && isReadOnlyError(inner));
 }
 
 /** The app's one database. Screens reach it through src/data, never directly. */
