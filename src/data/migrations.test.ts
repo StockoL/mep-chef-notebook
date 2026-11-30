@@ -269,7 +269,8 @@ describe('workplace material flagged from its kitchen (v12, DECISION 72)', () =>
     await importData(zipSync({ 'data.json': strToU8(JSON.stringify({ format: 'mep-export', formatVersion: 1, schemaVersion: 11, tables })) }), imported);
 
     for (const database of [upgraded, imported]) {
-      expect((await database.variations.toArray()).map((v) => [v.id, v.workplace])).toEqual([['house', true], ['mine', false]]);
+      // v12 marks only from the kitchen; v14 then makes a copy of a workplace recipe workplace again (DECISION 76).
+      expect((await database.variations.toArray()).map((v) => [v.id, v.workplace])).toEqual([['house', true], ['mine', true]]);
       expect((await database.dishes.toArray()).map((d) => [d.id, d.workplace])).toEqual([['beef', true], ['own', false]]);
       expect(await database.menus.get('m')).toEqual({ ...tables.menus[0], workplace: true });
       database.close();

@@ -382,6 +382,13 @@ export async function updateDish(
     changes = { ...changes, name };
   }
   await database.dishes.update(id, changes);
+  // Marking a dish workplace makes its photo workplace too; unmarking never loosens the photo (DECISION 76).
+  if (changes.workplace === true) await makePhotoWorkplace(id, database);
+}
+
+async function makePhotoWorkplace(dishId: Id, database: MepDatabase) {
+  const dish = await database.dishes.get(dishId);
+  if (dish?.platingPhotoId) await database.media.update(dish.platingPhotoId, { workplace: true });
 }
 
 /** Sets or clears the plating photo; the old photo is deleted. */
@@ -390,7 +397,7 @@ export async function setDishPhoto(id: Id, photo: Blob | null, database: MepData
     const dish = await database.dishes.get(id);
     if (!dish) return;
     if (dish.platingPhotoId) await database.media.delete(dish.platingPhotoId);
-    const platingPhotoId = photo ? await database.media.add({ blob: photo, type: photo.type || 'image/jpeg' }) : null;
+    const platingPhotoId = photo ? await database.media.add({ blob: photo, type: photo.type || 'image/jpeg', workplace: dish.workplace ? true : null }) : null;
     await database.dishes.update(id, { platingPhotoId });
   });
 }

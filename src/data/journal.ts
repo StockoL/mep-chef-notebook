@@ -39,7 +39,7 @@ function journalOf(note: Note | undefined): JournalInfo {
 export async function createJournalEntry(type: JournalType, body: string, links: NoteLink[] = [], database: MepDatabase = appDb): Promise<Id> {
   if (!body.trim()) throw new ListError('Write what happened first.');
   const { kitchenId } = await getPlace(database);
-  return database.notes.add({ kind: 'journal', journal: freshInfo(type), body: body.trim(), mediaIds: [], kitchenId, sectionId: null, links });
+  return database.notes.add({ kind: 'journal', journal: freshInfo(type), body: body.trim(), mediaIds: [], kitchenId, sectionId: null, links, workplace: null });
 }
 
 /** A captured note (inbox) becomes a journal entry, keeping its photo or voice note. */

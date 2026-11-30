@@ -11,6 +11,8 @@
  * Nothing here is asked for during service.
  */
 
+import { setNoteWorkplace } from '../../data/workplace';
+import { WhoseControl } from '../components/Whose';
 import { useLocation } from 'preact-iso';
 import { useState } from 'preact/hooks';
 import { toCalendarDate } from '../../core/time/calendar';
@@ -280,6 +282,7 @@ export function JournalEntryPage({ id = '' }: { id?: string }) {
           onChange={(type) => type && trackSave(setJournalType(id, type))}
         />
         <TextAreaField id="journal-body" label="What you wrote" value={note.body} onSave={(body) => updateNoteBody(id, body)} />
+        <WhoseControl mark={note.workplace} onChange={(mark) => void trackSave(setNoteWorkplace(id, mark))} />
         <AboutList labels={labels ?? []} onRemove={(link) => trackSave(unlinkJournal(id, link))} onAdd={() => setPicking(true)} />
         <button class="button" type="button" data-variant="danger" onClick={remove}>
           Delete entry

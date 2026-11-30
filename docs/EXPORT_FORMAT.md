@@ -23,7 +23,7 @@ media/<id>.<ext>     one file per photo or voice note
   "tables": {
     "kitchens": [ { "id": "none", "name": "No kitchen", "...": "..." } ],
     "notes": [ ],
-    "media": [ { "id": "…", "type": "image/jpeg", "file": "media/….jpg", "createdAt": "…", "updatedAt": "…" } ],
+    "media": [ { "id": "…", "type": "image/jpeg", "workplace": null, "file": "media/….jpg", "createdAt": "…", "updatedAt": "…" } ],
     "settings": [ { "key": "theme", "value": "dark" } ]
   }
 }
@@ -34,6 +34,7 @@ media/<id>.<ext>     one file per photo or voice note
 - `schemaVersion` is the database schema the rows follow (`SCHEMA_VERSION` in `src/data/db.ts`). An older one is migrated on import; a newer one is refused with "update the app first".
 - `tables` holds every table by name, each an array of its rows exactly as stored. The tables and their fields are defined in `src/data/types.ts` (SPEC → Data model). A table with no rows may be an empty array or left out.
 - In `media`, each row's `blob` is replaced by `file`, the path of its file in the zip.
+- Notes and media have `workplace` (schema v14, DECISION 76): `true` = the kitchen's, `false` = the chef's own, `null` = not known yet. In an export from before v14, every note and media row gets `null`, then label photos, paper-sheet photos and plating photos of workplace dishes become `true`, and copies of workplace recipes become workplace again (listed under the setting `workplace.review`).
 
 ## Conventions in the rows
 

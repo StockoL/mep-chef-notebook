@@ -8,6 +8,7 @@ import { Sheet } from '../components/Sheet';
 import { trackSave } from '../saveStatus';
 import { SheetPanel } from './Sheets';
 import { countInbox } from '../../data/notes';
+import { listWorkplaceReview } from '../../data/workplace';
 import { NO_KITCHEN_ID } from '../../data/types';
 import { exportBackup } from '../backupActions';
 import { InstallHint } from '../components/InstallHint';
@@ -161,6 +162,8 @@ function NeedsYou({ now }: { now: Date }) {
   const kitchenId = place?.kitchenId;
   const shifts = useLiveQuery(async () => (kitchenId ? listShifts(kitchenId) : []), [kitchenId]);
   const next = useLiveQuery(async () => (kitchenId && kitchenId !== NO_KITCHEN_ID ? getNextService(kitchenId, now) : undefined), [kitchenId, dayKey(now)]);
+  // Only the one-off upgrade review nags; unmarked-note recipes wait in settings.
+  const restoredCopies = useLiveQuery(async () => (await listWorkplaceReview()).filter((item) => item.reason === 'restored-copy').length);
   const [open, setOpen] = useState(false);
   // Within 90 minutes of the end of today's usual shift, or after it (SH3).
   const shiftEndingSoon = (shifts ?? []).some((shift) => shift.days.includes(isoDayOfWeek(now)) && minutesOfDay(now) >= timeToMinutes(shift.end) - 90);
@@ -182,6 +185,8 @@ function NeedsYou({ now }: { now: Date }) {
       title: backup.daysSince === null ? 'Back up: your notebook is only on this phone' : `Back up: last one ${formatDaysAgo(backup.daysSince)}`,
       action: exportBackup,
     });
+  if (restoredCopies)
+    needs.push({ key: 'workplace-review', short: 'whose recipes', title: `Check whose ${restoredCopies === 1 ? 'recipe' : 'recipes'}: ${restoredCopies} kitchen ${restoredCopies === 1 ? 'copy' : 'copies'}`, href: `${paths.settings}#workplace-review` });
   if (kitchenId && kitchenId !== NO_KITCHEN_ID && next === null) needs.push({ key: 'services', short: 'service times', title: 'Set your service times', href: paths.kitchenServices(kitchenId) });
   if (shiftEndingSoon)
     needs.push({

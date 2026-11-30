@@ -513,6 +513,13 @@ export interface Note extends Row {
   kitchenId: KitchenId;
   sectionId: Id | null;
   links: NoteLink[];
+  /**
+   * Workplace marking (schema v14, DECISION 76): true = the kitchen's, false =
+   * the chef's own, null = not known yet. Every capture starts null; null is
+   * treated as workplace for anything leaving the device. Only the chef
+   * changes it (workplace.ts → setNoteWorkplace).
+   */
+  workplace: WorkplaceMark;
 }
 
 export interface Sheet extends Row {
@@ -678,7 +685,17 @@ export interface Media extends Row {
   blob: Blob;
   /** MIME type, e.g. "image/jpeg", "audio/mp4". */
   type: string;
+  /**
+   * The photo's or recording's own workplace mark (schema v14, DECISION 76),
+   * set when it's made. Kept on the media itself so removing whatever uses it
+   * never lifts a restriction. Automatic changes only make it stricter; only
+   * the chef loosens it (workplace.ts).
+   */
+  workplace: WorkplaceMark;
 }
+
+/** true = workplace material, false = the chef's own, null = not known yet (treated as workplace when leaving the device). */
+export type WorkplaceMark = boolean | null;
 
 /** App settings: one row per key. */
 export interface Setting {

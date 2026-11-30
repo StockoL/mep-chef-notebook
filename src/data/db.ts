@@ -2,7 +2,7 @@ import Dexie, { type EntityTable, type Transaction } from 'dexie';
 import { addBenchOnce, seedChefLists, seedNoKitchenEquipment, seedTechniquesOnce } from './defaults';
 import { newId, nowTimestamp } from './ids';
 import { inferDishKitchens } from './dishKitchens';
-import { linkAssignmentsToLines, ROW_FIXES } from './migrations';
+import { linkAssignmentsToLines, markWorkplaceV14, ROW_FIXES } from './migrations';
 import {
   NO_KITCHEN_ID,
   type Batch,
@@ -133,9 +133,16 @@ export type TableName = keyof typeof SCHEMA_V1 | keyof typeof TABLES_ADDED;
  * v7: the checklistRuns table. v8: dishes have a kitchen (indexed).
  * v9: menus say which days and services they're served.
  * v10: dishes use ingredients directly; assignments are for a dish line.
+ * v14: captures and media carry a workplace mark (DECISION 76).
  * (Row changes are in migrations.ts.)
  */
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
+
+/** Setting holding recipe copies the v14 upgrade made workplace again, for the chef to look over (DECISION 76). */
+export const WORKPLACE_REVIEW_KEY = 'workplace.review';
+
+/** Setting holding recipes made from a capture whose owner isn't known: treated as workplace, not confirmed (DECISION 76). */
+export const WORKPLACE_UNCONFIRMED_KEY = 'workplace.unconfirmed';
 
 /** Every table name, in schema order. */
 export const TABLE_NAMES = [...Object.keys(SCHEMA_V1), ...Object.keys(TABLES_ADDED)] as TableName[];
@@ -267,7 +274,42 @@ export class MepDatabase extends Dexie {
           }
         });
     }
+    // Schema v14 (DECISION 76): captures and media carry a workplace mark.
+    // Rows only, timestamps kept; then media and copies of recipes are made
+    // stricter from what uses them. Nothing is deleted or loosened.
+    this.version(14)
+      .stores({})
+      .upgrade(async (transaction) => {
+        this.keepTimestamps = true;
+        try {
+          await this.upgradeToV14(transaction);
+        } finally {
+          this.keepTimestamps = false;
+        }
+      });
     this.addRowHooks();
+  }
+
+  private async upgradeToV14(transaction: Transaction) {
+    for (const [table, fix] of Object.entries(ROW_FIXES[14] ?? {})) {
+      await transaction.table(table).toCollection().modify((row) => fix(row));
+    }
+    const read = (name: string) => transaction.table(name).toArray();
+    const { workplaceMedia, restoredForks } = markWorkplaceV14({
+      media: await read('media'),
+      products: await read('products'),
+      sheets: await read('sheets'),
+      dishes: await read('dishes'),
+      variations: await read('variations'),
+    });
+    if (workplaceMedia.length) await transaction.table('media').where('id').anyOf(workplaceMedia).modify({ workplace: true });
+    if (restoredForks.length) {
+      await transaction.table('variations').where('id').anyOf(restoredForks).modify({ workplace: true });
+      // Kept for the chef to look over: copies that were "my own" and are now workplace again.
+      const key = WORKPLACE_REVIEW_KEY;
+      const before = ((await transaction.table('settings').get(key)) as { value?: string[] } | undefined)?.value ?? [];
+      await transaction.table('settings').put({ key, value: [...new Set([...before, ...restoredForks])] });
+    }
   }
 
   /** While true, updates leave updatedAt alone (a schema upgrade that only adds fields). */

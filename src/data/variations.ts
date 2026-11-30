@@ -8,6 +8,7 @@
  * one is *shown*.
  */
 
+import { chooseRecipeWorkplace } from './workplace';
 import { formatAmount } from '../core/scaling/rounding';
 import { db as appDb, type MepDatabase } from './db';
 import { getVariationInUse } from './library';
@@ -59,7 +60,9 @@ export async function forkVariation(variationId: Id, database: MepDatabase = app
       source: 'mine',
       sourceDetail: null,
       kitchenId: null,
-      workplace: false,
+      // A copy keeps the original's mark: copying or adapting a house recipe
+      // doesn't make it the chef's own (DECISION 76). The chef can mark it.
+      workplace: from.workplace,
       forkedFromId: from.id,
       status: 'draft',
       baseYield: from.baseYield,
@@ -131,7 +134,8 @@ export async function componentWorkplace(database: MepDatabase = appDb): Promise
 
 /** Marks a recipe as workplace material or the chef's own (DECISION 72). */
 export async function setVariationWorkplace(variationId: Id, workplace: boolean, database: MepDatabase = appDb) {
-  await database.variations.update(variationId, { workplace });
+  // The chef has chosen: it comes off the "whose is it?" lists (DECISION 76).
+  await chooseRecipeWorkplace(variationId, workplace, database);
 }
 
 /** The note on a variation: for an idea, the idea itself ("brown the butter first"). */
@@ -182,7 +186,9 @@ export async function addAttempt(componentId: Id, variationId: Id, body: string,
     mediaIds: [],
     kitchenId,
     sectionId: null,
-    journal: null, links: [
+    journal: null,
+    workplace: null,
+    links: [
       { kind: 'component', id: componentId },
       { kind: 'variation', id: variationId },
     ],

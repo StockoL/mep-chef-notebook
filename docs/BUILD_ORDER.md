@@ -157,6 +157,10 @@ Done when: a real count of one section takes under 5 minutes and produces a draf
 
 Phase 13, then 14, then 15. Phase 12 waits: its file-sharing half can be picked up any time, but sync waits for the DECISION 1 review (DECISIONS 65). Nothing in Phases 13–15 needs a server.
 
+## Done: workplace marking for captures and media (30 Nov 2026)
+
+`docs/WORKPLACE_CAPTURES.md` (DECISION 76). A correction, not a feature: tri-state marking on notes, media marks that only get stricter, no weakening by sorting or copying, conservative v14 migration. Built: schema v14, 520 tests passing. Follow-up exercise: a review screen for `workplace.review` (LEARNING.md).
+
 ## Phase 12: Sharing and sync (sync on hold)
 
 - Share a component or dish via the share sheet, link or QR code; import one

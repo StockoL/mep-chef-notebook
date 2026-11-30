@@ -149,7 +149,7 @@ export async function addTechniqueMedia(techniqueId: Id, blob: Blob, database: M
   await database.transaction('rw', database.techniques, database.media, async () => {
     const technique = await database.techniques.get(techniqueId);
     if (!technique) return;
-    const mediaId = await database.media.add({ blob, type: blob.type || 'application/octet-stream' });
+    const mediaId = await database.media.add({ blob, type: blob.type || 'application/octet-stream', workplace: null });
     await database.techniques.update(techniqueId, { mediaIds: [...technique.mediaIds, mediaId] });
   });
 }

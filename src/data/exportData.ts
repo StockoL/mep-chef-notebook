@@ -40,6 +40,7 @@ export async function exportData(database: MepDatabase = appDb): Promise<Uint8Ar
       createdAt: media.createdAt,
       updatedAt: media.updatedAt,
       type: media.type,
+      workplace: media.workplace,
       file,
     });
   }

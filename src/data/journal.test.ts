@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ASSIGNMENTS_V10, DISH_LINES_V10, DISHES_V8, MepDatabase, SCHEMA_V1, TABLES_ADDED } from './db';
+import { ASSIGNMENTS_V10, DISH_LINES_V10, DISHES_V8, MepDatabase, SCHEMA_V1, SCHEMA_VERSION, TABLES_ADDED } from './db';
 import { exportData } from './exportData';
 import { newId } from './ids';
 import { importData } from './importData';
@@ -106,14 +106,15 @@ describe('schema v13', () => {
     old.close();
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(13);
-    expect(await upgraded.notes.get('n1')).toEqual({ ...note, journal: null });
+    expect(upgraded.verno).toBe(SCHEMA_VERSION);
+    // v14 adds the workplace mark too (DECISION 76).
+    expect(await upgraded.notes.get('n1')).toEqual({ ...note, journal: null, workplace: null });
     await upgraded.delete();
 
     const imported = new MepDatabase(`import-v12-${newId()}`);
     await imported.open();
     await importData(zipSync({ 'data.json': strToU8(JSON.stringify({ format: 'mep-export', formatVersion: 1, schemaVersion: 12, tables: { notes: [note] } })) }), imported);
-    expect(await imported.notes.get('n1')).toEqual({ ...note, journal: null });
+    expect(await imported.notes.get('n1')).toEqual({ ...note, journal: null, workplace: null });
     await imported.delete();
   });
 });

@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { updateNoteBody } from '../../data/notes';
 import type { Note } from '../../data/types';
+import { setNoteWorkplace } from '../../data/workplace';
+import { WhoseControl } from './Whose';
 import { formatWhen } from '../format';
 import { trackSave } from '../saveStatus';
 import { MediaView } from './MediaView';
@@ -36,6 +38,12 @@ export function NoteEditor({ note }: { note: Note }) {
         />
         <p class="field__hint">Captured {formatWhen(note.createdAt)}.</p>
       </div>
+      <Whose note={note} />
     </div>
   );
+}
+
+/** Whose a note is (DECISION 76): see WhoseControl. Its photos and recordings follow. */
+function Whose({ note }: { note: Note }) {
+  return <WhoseControl mark={note.workplace} onChange={(mark) => void trackSave(setNoteWorkplace(note.id, mark))} />;
 }

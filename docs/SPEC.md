@@ -32,7 +32,7 @@ Kitchens differ, so every list the app uses can be renamed, reordered, merged, h
 
 ### Yours and the kitchen's
 
-Personal culinary knowledge (the chef's own recipes, techniques, notes, journal) and workplace material (house recipes, menus, supplier prices and products) are kept distinguishable. Workplace material is never sent to an outside service, AI included, without the chef choosing to and the employer's permission (DECISIONS 63).
+Personal culinary knowledge (the chef's own recipes, techniques, notes, journal) and workplace material (house recipes, menus, supplier prices and products) are kept distinguishable. Workplace material is never sent to an outside service, AI included, without the chef choosing to and the employer's permission (DECISIONS 63). Captures and media are marked too, and start as "not known yet", treated as workplace for anything leaving the device (DECISION 76, `docs/WORKPLACE_CAPTURES.md`).
 
 ### Never guess
 
@@ -162,6 +162,7 @@ If capture is slower than paper, the app won't get used mid-shift.
 
 - The capture bar is on every main screen: text, photo, voice note or waste, one tap each, saved instantly, tagged with kitchen, section and time.
 - The inbox is sorted later: into a component, dish, technique or kitchen note, a new draft, or deleted. Two taps for the common case.
+- A capture's workplace marking starts as "not known yet" and is changed on the note ("Whose is it?"), never asked at capture or forced when sorting; a recipe made from a not-known capture is workplace until the chef says otherwise (DECISION 76, built).
 
 ## Culinary journal (Phase 15)
 
@@ -393,7 +394,6 @@ Free and open source, optional donation link, no subscription for chefs. A kitch
 ## Open questions
 
 - Sync and AI-assisted import: the DECISION 1 review (DECISIONS 65).
-- How workplace material is marked (DECISIONS 63).
-- How desktop and phone share a notebook before sync exists (BUILD_ORDER, Phase 14).
+- Workplace captures: the two questions waiting in `docs/WORKPLACE_CAPTURES.md`.
 - How each employer feels about house recipes on a personal phone; worth asking the head chef before logging house dishes in detail.
 - One chef only for the scheduler at first, or a section of two or three?

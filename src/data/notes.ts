@@ -6,6 +6,7 @@
 import { db as appDb, type MepDatabase } from './db';
 import { createDraftComponent } from './components';
 import { getPlace } from './kitchens';
+import { noteUnconfirmedWorkplace } from './workplace';
 import type { Id, KitchenId, Media, Note } from './types';
 
 // ─── Capture ──────────────────────────────────────────────────────────────
@@ -14,7 +15,7 @@ import type { Id, KitchenId, Media, Note } from './types';
 export async function createTextNote(body: string, database: MepDatabase = appDb): Promise<Id> {
   const { kitchenId } = await getPlace(database);
   const sectionId = null; // not asked any more (DECISIONS 48)
-  return database.notes.add({ kind: 'inbox', body, mediaIds: [], kitchenId, sectionId, links: [], journal: null });
+  return database.notes.add({ kind: 'inbox', body, mediaIds: [], kitchenId, sectionId, links: [], journal: null, workplace: null });
 }
 
 /** Saves the text as it's typed. */
@@ -33,8 +34,9 @@ export async function createMediaNote(blob: Blob, database: MepDatabase = appDb)
   const { kitchenId } = await getPlace(database);
   const sectionId = null; // not asked any more (DECISIONS 48)
   return database.transaction('rw', database.media, database.notes, async () => {
-    const mediaId = await database.media.add({ blob, type: blob.type || 'application/octet-stream' });
-    return database.notes.add({ kind: 'inbox', body: '', mediaIds: [mediaId], kitchenId, sectionId, links: [], journal: null });
+    // Every capture starts "not known yet", in any kitchen or none (DECISION 76).
+    const mediaId = await database.media.add({ blob, type: blob.type || 'application/octet-stream', workplace: null });
+    return database.notes.add({ kind: 'inbox', body: '', mediaIds: [mediaId], kitchenId, sectionId, links: [], journal: null, workplace: null });
   });
 }
 
@@ -70,7 +72,13 @@ export async function sortToNewComponent(id: Id, name: string, database: MepData
   return database.transaction('rw', database.tables, async () => {
     const note = await database.notes.get(id);
     if (!note) throw new Error('That note no longer exists.');
-    const { componentId, variationId } = await createDraftComponent(name, note.kitchenId, database);
+    // The recipe is restricted unless the chef has said the capture is theirs:
+    // a capture under "No kitchen" may still be a house recipe (DECISION 76).
+    // Nothing is asked here; the chef can change it on the recipe.
+    const workplace = note.workplace !== false;
+    const { componentId, variationId } = await createDraftComponent(name, note.kitchenId, database, 'Created from a note', workplace);
+    // Restricted, not confirmed: the recipe is listed so the chef can say whose it is later.
+    if (note.workplace === null) await noteUnconfirmedWorkplace(variationId, database);
     await database.notes.update(id, {
       kind: 'attempt',
       links: [...note.links, { kind: 'component', id: componentId }, { kind: 'variation', id: variationId }],

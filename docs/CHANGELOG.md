@@ -260,3 +260,23 @@ What happened on shift and what it taught, kept apart from recipes (DECISIONS 64
 - Menu → Journal: all entries, filtered by what they are or "To test"; "+ New entry". Inbox → Sort → The journal (2 taps, Undo). Search finds entries.
 - Library pages show "From your journal" (lessons first) and "Write in the journal about this".
 - Recent lessons are offered as weekly goal suggestions.
+
+## Workplace marking for captures and media (30 Nov 2026)
+
+A correction to DECISIONS 63 and 72 (DECISION 76, `docs/WORKPLACE_CAPTURES.md`). Schema v14.
+
+- Notes and media carry `workplace: true / false / null`. Every capture, journal entry and attempt starts not known (`null`), in any kitchen or none, with nothing asked.
+- Each note has "Whose is it? Not known / Mine / The kitchen's"; choosing sets its photos and recordings too. This is the only way a mark is loosened.
+- Media keeps its own mark, which automatic changes only make stricter: label and paper-sheet photos are workplace when taken; marking a dish workplace makes its photo workplace, and unmarking or Undo doesn't loosen it.
+- Copying a recipe keeps its mark; a recipe made from a not-known capture is workplace until the chef says otherwise (the sort sheet says so).
+- App settings warns, when relevant, that backups and moves include workplace and not-known material and are for the chef's own devices or storage. Nothing is left out of them.
+- v14 upgrade and import of older exports: notes and media not known; label, sheet and workplace-dish photos workplace; copies of workplace recipes (and copies of those) workplace again, listed for review. No data deleted; timestamps kept.
+- Tests: 14 new (`workplaceCaptures.test.ts`), 4 updated; 520 pass.
+
+Completed the same day:
+
+- "Whose is it?" in the journal editor, and on technique photos and a dish's plating photo (edit mode). A workplace dish, a product label or a paper sheet still restricts a photo marked "Mine".
+- A recipe sorted from a not-known note is restricted but marked unconfirmed (setting `workplace.unconfirmed`, no schema change); its switch says why. The note keeps "Not known".
+- App settings → "Whose is it: recipes to check": restored copies and unconfirmed recipes, Mine / The kitchen's in one tap. Today's Needs you points there for restored copies. Common path: Today → Needs you → tap → choose (3 taps).
+- Label and paper-sheet photos are workplace by what they are: the data layer keeps them workplace whatever is asked (`isInherentlyWorkplace`). A photo that only inherits a restriction can still be marked the chef's own.
+- Tests: 5 new; 525 pass.

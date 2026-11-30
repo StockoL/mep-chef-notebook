@@ -22,8 +22,9 @@ describe('workplace material (DECISION 72)', () => {
     const sauce = await createComponent('Beurre blanc', kitchenId, db);
     const house = (await getVariationInUse(sauce, kitchenId, db))!;
     expect(house.workplace).toBe(true);
+    // A copy keeps the house recipe's mark (DECISION 76); the chef can mark it their own.
     const mine = await forkVariation(house.id, db);
-    expect((await db.variations.get(mine))!.workplace).toBe(false);
+    expect((await db.variations.get(mine))!.workplace).toBe(true);
     const idea = await createVariation(sauce, { source: 'idea', sourceDetail: null }, db);
     expect((await db.variations.get(idea))!.workplace).toBe(false);
     const own = await createComponent('My dashi', NO_KITCHEN_ID, db);

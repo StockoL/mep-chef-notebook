@@ -62,8 +62,8 @@ describe('capture', () => {
 
 describe('inbox', () => {
   it('lists newest first', async () => {
-    await db.notes.add({ kind: 'inbox', body: 'older', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, links: [], createdAt: '2026-11-23T10:00:00.000Z' });
-    await db.notes.add({ kind: 'inbox', body: 'newer', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, links: [], createdAt: '2026-11-24T10:00:00.000Z' });
+    await db.notes.add({ kind: 'inbox', body: 'older', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, workplace: null, links: [], createdAt: '2026-11-23T10:00:00.000Z' });
+    await db.notes.add({ kind: 'inbox', body: 'newer', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, workplace: null, links: [], createdAt: '2026-11-24T10:00:00.000Z' });
     expect((await listInbox(db)).map((n) => n.body)).toEqual(['newer', 'older']);
   });
 

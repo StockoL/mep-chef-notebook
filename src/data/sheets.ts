@@ -193,7 +193,8 @@ export async function setSheetPhoto(sheetId: Id, photo: Blob, database: MepDatab
   await database.transaction('rw', database.sheets, database.media, async () => {
     const sheet = await database.sheets.get(sheetId);
     if (sheet?.photoId) await database.media.delete(sheet.photoId);
-    const photoId = await database.media.add({ blob: photo, type: photo.type || 'image/jpeg' });
+    // Chef's paper sheet is the kitchen's (DECISION 76).
+    const photoId = await database.media.add({ blob: photo, type: photo.type || 'image/jpeg', workplace: true });
     await database.sheets.update(sheetId, { photoId });
   });
 }

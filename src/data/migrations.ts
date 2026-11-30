@@ -164,7 +164,60 @@ export const ROW_FIXES: Record<number, Partial<Record<TableName, RowFix>>> = {
       row.journal ??= null;
     },
   },
+  // Schema v14 (DECISION 76): captures and media carry a workplace mark. Every
+  // note becomes "not known yet", whatever its kind or kitchen; media starts
+  // "not known yet" and is then made stricter from what uses it
+  // (markWorkplaceV14, which needs other tables).
+  14: {
+    notes: (row) => {
+      if (row.workplace === undefined) row.workplace = null;
+    },
+    media: (row) => {
+      if (row.workplace === undefined) row.workplace = null;
+    },
+  },
 };
+
+type MediaOwnerRows = {
+  media: readonly { id: string; workplace?: boolean | null }[];
+  products: readonly { labelPhotoId?: string | null }[];
+  sheets: readonly { photoId?: string | null }[];
+  dishes: readonly { platingPhotoId?: string | null; workplace?: boolean }[];
+  variations: readonly { id: string; forkedFromId?: string | null; workplace?: boolean }[];
+};
+
+/**
+ * Schema v14 (DECISION 76), the part that reads several tables. Pure: returns
+ * what to change, never anything less strict than what's there.
+ * - Media: a product label or a paper sheet photo is workplace; a plating
+ *   photo is workplace when its dish is; anything else stays "not known yet".
+ * - Copies of a workplace recipe (forks) become workplace again: before v14
+ *   a copy always dropped the mark, and copying or adapting must not lift a
+ *   restriction. The ids are returned so the chef can review them.
+ * Safe to run twice.
+ */
+export function markWorkplaceV14(rows: MediaOwnerRows): { workplaceMedia: string[]; restoredForks: string[] } {
+  const strict = new Set<string>();
+  for (const product of rows.products) if (product.labelPhotoId) strict.add(product.labelPhotoId);
+  for (const sheet of rows.sheets) if (sheet.photoId) strict.add(sheet.photoId);
+  for (const dish of rows.dishes) if (dish.platingPhotoId && dish.workplace === true) strict.add(dish.platingPhotoId);
+  const workplaceMedia = rows.media.filter((m) => strict.has(m.id) && m.workplace !== true).map((m) => m.id);
+
+  // Follow copies of copies: a copy of a restored copy is restored too.
+  const workplace = new Map(rows.variations.map((v) => [v.id, v.workplace === true]));
+  const restoredForks: string[] = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const v of rows.variations) {
+      if (workplace.get(v.id) || !v.forkedFromId || !workplace.get(v.forkedFromId)) continue;
+      workplace.set(v.id, true);
+      restoredForks.push(v.id);
+      changed = true;
+    }
+  }
+  return { workplaceMedia, restoredForks };
+}
 
 type Assignment = { id: string; menuDishId: string; dishLineId?: string | null; componentId?: string | null };
 type DishLineRow = { id: string; dishId: string; componentId?: string | null; order?: number };

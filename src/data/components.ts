@@ -18,6 +18,8 @@ export async function createDraftComponent(
   kitchenId: KitchenId,
   database: MepDatabase = appDb,
   changeNote = 'Created from a note',
+  /** Overrides the kitchen-based default (a sorted capture decides it; DECISION 76). */
+  workplace?: boolean,
 ): Promise<{ componentId: Id; variationId: Id }> {
   const cleaned = cleanName(name);
   if (!cleaned) throw new ListError('Give the component a name.');
@@ -30,7 +32,7 @@ export async function createDraftComponent(
       source: inKitchen ? 'house' : 'mine',
       sourceDetail: null,
       kitchenId: inKitchen ? kitchenId : null,
-      workplace: inKitchen,
+      workplace: workplace ?? inKitchen,
       forkedFromId: null,
       status: 'draft',
       baseYield: null,

@@ -3,6 +3,7 @@ import { getBackupStatus, REMINDER_CHOICES, setReminderDays, type ReminderDays }
 import { exportForHandover, getHandover, lockThisCopy, unlockThisCopy } from '../../data/handover';
 import { importData, ImportError } from '../../data/importData';
 import { checkPersistence, getStorageEstimate, readMarker, writeMarker } from '../../data/storage';
+import { chooseRecipeWorkplace, holdsRestricted, listWorkplaceReview, workplaceSummary, type ReviewItem } from '../../data/workplace';
 import { exportBackup } from '../backupActions';
 import { exportFileName } from '../../data/exportFormat';
 import { saveFile } from '../saveFile';
@@ -69,6 +70,7 @@ export function Settings() {
           <button class="button" type="button" data-variant="primary" onClick={exportBackup}>
             Back up now
           </button>
+          <PrivateFileNote />
           <div class="flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
             <p class="label">Remind me to back up</p>
             {backup && (
@@ -94,6 +96,8 @@ export function Settings() {
       </section>
 
       <MoveNotebook />
+
+      <WorkplaceReview />
 
       <section class="card" aria-labelledby="appearance-title">
         <div class="card__body flow">
@@ -154,6 +158,64 @@ export function Settings() {
 }
 
 /**
+ * Backups and moves keep everything, workplace and not-yet-known material
+ * included (DECISION 76): the file is for the chef's own storage and devices.
+ * Gus can't see where the share sheet sends it, so it says so.
+ */
+const REVIEW_REASON: Record<ReviewItem['reason'], string> = {
+  'restored-copy': 'A copy of a kitchen recipe. It was marked yours before; Mep now treats it as the kitchen’s.',
+  'unknown-capture': 'Made from a note that isn’t marked yet, so it’s treated as the kitchen’s.',
+};
+
+/**
+ * Recipes whose "whose is it" Mep chose for the chef (DECISION 76): copies
+ * of workplace recipes restored by the v14 upgrade, and recipes sorted from
+ * unmarked notes. One tap answers each; nothing here is ever loosened
+ * without that tap. Hidden when the list is empty.
+ */
+function WorkplaceReview() {
+  const items = useLiveQuery(() => listWorkplaceReview());
+  if (!items?.length) return null;
+  return (
+    <section class="card" id="workplace-review" aria-labelledby="workplace-review-title">
+      <div class="card__body flow">
+        <h2 class="section-label" id="workplace-review-title">Whose is it: recipes to check</h2>
+        <p class="field__hint">Until you choose, these stay out of anything shared.</p>
+        <ul class="flow" role="list">
+          {items.map((item) => (
+            <li key={item.variation.id} class="flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
+              <a href={`${paths.component(item.variation.componentId)}?v=${item.variation.id}`}>
+                {item.componentName}
+                {item.variation.sourceDetail ? ` (${item.variation.sourceDetail})` : ''}
+              </a>
+              <p class="field__hint">{REVIEW_REASON[item.reason]}</p>
+              <div class="cluster">
+                <button class="button" type="button" onClick={() => trackSave(chooseRecipeWorkplace(item.variation.id, false))}>
+                  Mine
+                </button>
+                <button class="button" type="button" onClick={() => trackSave(chooseRecipeWorkplace(item.variation.id, true))}>
+                  The kitchen’s
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function PrivateFileNote() {
+  const summary = useLiveQuery(() => workplaceSummary());
+  if (!summary || !holdsRestricted(summary)) return null;
+  return (
+    <p class="field__hint">
+      The file includes workplace material and notes not yet marked as yours. Keep it on your own devices or storage; it isn’t for sharing.
+    </p>
+  );
+}
+
+/**
  * "Move my notebook to another device" (DECISION 71): saves the whole
  * notebook as a file, then this copy goes read-only. Import the file on the
  * desktop (or the phone) and that copy is the live one. 2 taps plus saving.
@@ -174,6 +236,7 @@ function MoveNotebook() {
       <div class="card__body flow">
         <h2 class="section-label" id="move-title">Phone and desktop</h2>
         <p>Your notebook lives on one device at a time. Move it to work at a desk, then move it back the same way.</p>
+        <PrivateFileNote />
         <button class="button" type="button" onClick={move} disabled={getHandover() !== null}>
           Move my notebook to another device…
         </button>

@@ -73,7 +73,8 @@ export async function setProductLabelPhoto(id: Id, photo: Blob | null, database:
     const product = await database.products.get(id);
     if (!product) return;
     if (product.labelPhotoId) await database.media.delete(product.labelPhotoId);
-    const labelPhotoId = photo ? await database.media.add({ blob: photo, type: photo.type || 'image/jpeg' }) : null;
+    // Products always belong to a kitchen (DECISION 72), so their label photos are workplace material.
+    const labelPhotoId = photo ? await database.media.add({ blob: photo, type: photo.type || 'image/jpeg', workplace: true }) : null;
     await database.products.update(id, { labelPhotoId });
   });
 }

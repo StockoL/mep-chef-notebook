@@ -1,4 +1,5 @@
 import { useLocation } from 'preact-iso';
+import { MediaWhose } from '../components/Whose';
 import { JournalFor } from './Journal';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getKitchen, getPlace } from '../../data/kitchens';
@@ -133,6 +134,7 @@ export function TechniquePage({ id = '' }: { id?: string }) {
         {technique.mediaIds.map((mediaId) => (
           <div key={mediaId} class="flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
             <MediaView id={mediaId} />
+            <MediaWhose mediaId={mediaId} />
             <button class="button" type="button" data-variant="ghost" onClick={() => trackSave(removeTechniqueMedia(id, mediaId))}>
               Remove
             </button>

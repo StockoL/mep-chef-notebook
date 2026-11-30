@@ -26,7 +26,7 @@ function withTag(tagIds: Id[], change: BulkChange): Id[] {
  * many actually changed.
  */
 export async function bulkUpdateDishes(ids: Id[], change: BulkChange, database: MepDatabase = appDb): Promise<{ snapshot: Snapshot; changed: number }> {
-  return database.transaction('rw', database.dishes, async () => {
+  return database.transaction('rw', database.dishes, database.media, async () => {
     const before = (await database.dishes.bulkGet(ids)).filter((d) => d !== undefined);
     let changed = 0;
     for (const dish of before) {
@@ -40,6 +40,8 @@ export async function bulkUpdateDishes(ids: Id[], change: BulkChange, database: 
               : null;
       if (!next || Object.entries(next).every(([k, v]) => JSON.stringify((dish as unknown as Record<string, unknown>)[k]) === JSON.stringify(v))) continue;
       await database.dishes.update(dish.id, next);
+      // Marking a dish workplace makes its photo workplace; Undo and unmarking never loosen it (DECISION 76).
+      if (change.kind === 'workplace' && change.workplace && dish.platingPhotoId) await database.media.update(dish.platingPhotoId, { workplace: true });
       changed++;
     }
     return { snapshot: { dishes: before }, changed };

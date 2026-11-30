@@ -139,7 +139,10 @@ function SortNote({ note, onDone }: { note: Note; onDone: () => void }) {
             </button>
           </div>
           {error && <p class="field__error">{error}</p>}
-          <p class="field__hint">Saved as a draft. The note stays with it.</p>
+          <p class="field__hint">
+            Saved as a draft. The note stays with it.
+            {note.workplace !== false && ' Marked as workplace material until you say it’s yours.'}
+          </p>
         </form>
       ) : (
         <button class="button" type="button" onClick={() => setNaming(true)}>

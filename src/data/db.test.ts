@@ -60,7 +60,9 @@ describe('row hooks', () => {
       mediaIds: [],
       kitchenId: NO_KITCHEN_ID,
       sectionId: null,
-      journal: null, links: [],
+      journal: null,
+      workplace: null,
+      links: [],
     });
     const note = await db.notes.get(id);
     expect(note?.id).toMatch(/^[0-9a-f-]{36}$/);
@@ -85,7 +87,7 @@ describe('row hooks', () => {
 
   it('stores media as a Blob and gives it back', async () => {
     const blob = new Blob(['not really a photo'], { type: 'image/jpeg' });
-    const id = await db.media.add({ blob, type: 'image/jpeg' });
+    const id = await db.media.add({ blob, type: 'image/jpeg', workplace: null });
     const media = await db.media.get(id);
     expect(media?.blob).toBeInstanceOf(Blob);
     expect(await media?.blob.text()).toBe('not really a photo');

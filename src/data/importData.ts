@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate';
-import { ensureBuiltIns, SCHEMA_VERSION, TABLE_NAMES, db as appDb, type MepDatabase, type TableName } from './db';
+import { ensureBuiltIns, SCHEMA_VERSION, TABLE_NAMES, WORKPLACE_REVIEW_KEY, db as appDb, type MepDatabase, type TableName } from './db';
 import { DATA_FILE, EXPORT_FORMAT, EXPORT_FORMAT_VERSION, type ExportedMedia } from './exportFormat';
-import { linkAssignmentsToLines, upgradeRow } from './migrations';
+import { linkAssignmentsToLines, markWorkplaceV14, upgradeRow } from './migrations';
 import { findDishLineProblem } from './dishLines';
 import { fillMissingDishKitchens } from './dishOrigin';
 import { readUnreadSteps } from './steps';
@@ -113,6 +113,30 @@ function readExport(zipBytes: Uint8Array): Record<TableName, unknown[]> {
       dishComponents: result.dishComponents as { id: string; dishId: string }[],
     });
     for (const assignment of assignments) assignment.dishLineId = links.get(assignment.id) ?? assignment.dishLineId ?? null;
+  }
+  // From before v14 (DECISION 76): media and copies of recipes made stricter from what uses them.
+  if (fileVersion < 14) {
+    const media = result.media as { id: string; workplace: boolean | null }[];
+    const variations = result.variations as { id: string; forkedFromId: string | null; workplace: boolean }[];
+    const { workplaceMedia, restoredForks } = markWorkplaceV14({
+      media,
+      products: result.products as { labelPhotoId: string | null }[],
+      sheets: result.sheets as { photoId: string | null }[],
+      dishes: result.dishes as { platingPhotoId: string | null; workplace: boolean }[],
+      variations,
+    });
+    const strict = new Set(workplaceMedia);
+    for (const row of media) if (strict.has(row.id)) row.workplace = true;
+    const restored = new Set(restoredForks);
+    for (const row of variations) if (restored.has(row.id)) row.workplace = true;
+    if (restoredForks.length) {
+      const settings = result.settings as { key: string; value: unknown }[];
+      const existing = settings.find((s) => s.key === WORKPLACE_REVIEW_KEY);
+      const before = Array.isArray(existing?.value) ? (existing.value as string[]) : [];
+      const value = [...new Set([...before, ...restoredForks])];
+      if (existing) existing.value = value;
+      else settings.push({ key: WORKPLACE_REVIEW_KEY, value });
+    }
   }
   // Dish lines must keep their rules (DECISIONS 66): a file breaking one changes nothing.
   const problem = findDishLineProblem(result);

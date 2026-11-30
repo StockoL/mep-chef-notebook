@@ -1,4 +1,6 @@
 import { useLocation } from 'preact-iso';
+import { isUnconfirmedWorkplace } from '../../data/workplace';
+import { MediaWhose } from '../components/Whose';
 import { JournalFor, WriteAbout } from './Journal';
 import { errorText } from '../errorText';
 import type { ComponentChildren } from 'preact';
@@ -156,6 +158,7 @@ export function ComponentPage({ id = '', preview = false }: { id?: string; previ
             <Switch checked={variation.workplace} onChange={(workplace) => trackSave(setVariationWorkplace(variation.id, workplace))}>
               Workplace material: this kitchen’s, not my own
             </Switch>
+            <UnconfirmedHint variationId={variation.id} workplace={variation.workplace} />
           </div>
         )}
         {variation && kitchenId && <VariationChips componentId={id} kitchenId={kitchenId} shown={variation} />}
@@ -490,6 +493,9 @@ export function DishPage({ id = '', preview = false }: { id?: string; preview?: 
         <section class="flow" aria-labelledby="plating">
           <h2 class="section-label" id="plating">Plating</h2>
           {dish.platingPhotoId && <MediaView id={dish.platingPhotoId} />}
+          {dish.platingPhotoId && (
+            <MediaWhose mediaId={dish.platingPhotoId} restrictedBy={dish.workplace ? 'The dish is workplace material, so its photo stays restricted with it.' : undefined} />
+          )}
           <div class="cluster">
             <button class="button" type="button" onClick={() => photoInput.current?.click()}>
               <Icon name="camera" /> {dish.platingPhotoId ? 'Replace photo' : 'Add a plating photo'}
@@ -901,4 +907,15 @@ function DishAtWork({ dishId, kitchenId }: { dishId: string; kitchenId: string }
 function ComponentAllergens({ componentId, kitchenId, variationId, skipQuick }: { componentId: string; kitchenId: string; variationId: string; skipQuick?: string }) {
   const allergens = useLiveQuery(() => componentAllergens(componentId, kitchenId, variationId), [componentId, kitchenId, variationId]);
   return allergens ? <AllergenSummaryView allergens={allergens} kitchenId={kitchenId} skipQuick={skipQuick} /> : null;
+}
+
+/**
+ * A recipe made from a capture whose owner isn't known is treated as
+ * workplace, not confirmed as the kitchen's (DECISION 76). Flipping the
+ * switch either way is the chef's choice and clears this.
+ */
+function UnconfirmedHint({ variationId, workplace }: { variationId: string; workplace: boolean }) {
+  const unconfirmed = useLiveQuery(() => isUnconfirmedWorkplace(variationId), [variationId]);
+  if (!unconfirmed || !workplace) return null;
+  return <p class="field__hint">Treated as workplace because the note it came from isn’t marked yet. Choose either way to confirm.</p>;
 }

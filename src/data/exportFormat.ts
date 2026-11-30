@@ -22,6 +22,8 @@ export interface ExportedMedia {
   createdAt: string;
   updatedAt: string;
   type: string;
+  /** Schema v14 (DECISION 76): the media's own workplace mark. */
+  workplace: boolean | null;
   file: string;
 }
 

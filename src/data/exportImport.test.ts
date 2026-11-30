@@ -47,10 +47,12 @@ describe('export → import', () => {
     const photoId = await source.media.add({
       blob: new Blob(['jpeg bytes'], { type: 'image/jpeg' }),
       type: 'image/jpeg',
+      workplace: true,
     });
     const voiceId = await source.media.add({
       blob: new Blob(['audio bytes'], { type: 'audio/mp4' }),
       type: 'audio/mp4',
+      workplace: null,
     });
     await source.notes.add({
       kind: 'inbox',
@@ -58,7 +60,9 @@ describe('export → import', () => {
       mediaIds: [photoId, voiceId],
       kitchenId: NO_KITCHEN_ID,
       sectionId: null,
-      journal: null, links: [],
+      journal: null,
+      workplace: null,
+      links: [],
     });
     await source.listValues.add({
       list: 'waste-reasons',
@@ -145,7 +149,7 @@ describe('export → import', () => {
   });
 
   it('writes media as files beside data.json, not inside it', async () => {
-    const id = await source.media.add({ blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png' });
+    const id = await source.media.add({ blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', workplace: null });
     const files = unzipSync(await exportData(source));
     expect(Object.keys(files).sort()).toEqual(['data.json', `media/${id}.png`]);
     const data = JSON.parse(strFromU8(files['data.json']!));
@@ -155,7 +159,7 @@ describe('export → import', () => {
   });
 
   it('replaces what was there before', async () => {
-    await target.notes.add({ kind: 'inbox', body: 'old', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, links: [] });
+    await target.notes.add({ kind: 'inbox', body: 'old', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, workplace: null, links: [] });
     await importData(await exportData(source), target);
     expect(await target.notes.count()).toBe(0);
     expect(await target.kitchens.get(NO_KITCHEN_ID)).toBeDefined(); // built-ins restored
