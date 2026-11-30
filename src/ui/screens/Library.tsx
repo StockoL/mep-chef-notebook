@@ -1,3 +1,4 @@
+import { componentWorkplace } from '../../data/variations';
 import { useLocation } from 'preact-iso';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { componentOrigins, findSuffixedNames, MINE, originChoices, tidySuffixedNames, type Origin } from '../../data/dishOrigin';
@@ -195,15 +196,24 @@ function useFilters(
 ) {
   const tags = useLiveQuery(() => listTags());
   const collections = useLiveQuery(() => listCollections());
+  const recipes = useLiveQuery(() => (kind === 'component' ? componentWorkplace() : Promise.resolve(undefined)), [kind]);
+  // Workplace material or the chef's own (DECISION 72).
+  const [whose, setWhose] = useState<'workplace' | 'own' | null>(null);
   const [tagId, setTagId] = useState<string | null>(null);
   const [collectionId, setCollectionId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const collection = collections?.find((c) => c.id === collectionId);
 
-  const matches = (item: { id: string; tagIds: string[] }) =>
-    (!tagId || item.tagIds.includes(tagId)) && (!collection || inCollection(collection, kind, item.id));
-  const count = [tagId, collectionId, origin?.value, section?.value].filter(Boolean).length;
-  const hasChoices = Boolean((tags && tags.length) || (collections && collections.length) || origin?.controls || section);
+  const isWhose = (item: { id: string; workplace?: boolean }) => {
+    if (!whose) return true;
+    if (kind === 'dish') return whose === 'workplace' ? item.workplace === true : item.workplace === false;
+    const r = recipes?.get(item.id);
+    return whose === 'workplace' ? Boolean(r?.workplace) : Boolean(r?.own);
+  };
+  const matches = (item: { id: string; tagIds: string[]; workplace?: boolean }) =>
+    (!tagId || item.tagIds.includes(tagId)) && (!collection || inCollection(collection, kind, item.id)) && isWhose(item);
+  const count = [tagId, collectionId, origin?.value, section?.value, whose].filter(Boolean).length;
+  const hasChoices = true;
 
   const button = hasChoices ? (
     <button class="button library-filter" type="button" data-variant="ghost" onClick={() => setOpen(true)} aria-pressed={count > 0}>
@@ -226,6 +236,16 @@ function useFilters(
               <SectionFilter kitchenId={section.kitchenId} value={section.value} onChange={section.onChange} />
             </div>
           )}
+          <ChipChoice
+            label="Whose"
+            choices={[
+              { value: 'workplace' as const, label: 'Workplace' },
+              { value: 'own' as const, label: 'My own' },
+            ]}
+            value={whose}
+            onChange={setWhose}
+            allowNone
+          />
           {tags && tags.length > 0 && <ChipChoice label="Tag" choices={tags.map((t) => ({ value: t.id, label: t.name }))} value={tagId} onChange={setTagId} allowNone reel />}
           {collections && collections.length > 0 && (
             <ChipChoice label="Collection" choices={collections.map((c) => ({ value: c.id, label: c.name }))} value={collectionId} onChange={setCollectionId} allowNone reel />

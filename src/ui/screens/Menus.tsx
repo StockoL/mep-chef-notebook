@@ -24,7 +24,7 @@ import {
 } from '../../data/menus';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { Id, KitchenId, Menu, MenuStatus } from '../../data/types';
-import { ChipChoice, ChipToggles } from '../components/Controls';
+import { ChipChoice, ChipToggles, Switch } from '../components/Controls';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Sheet } from '../components/Sheet';
 import { showMessage } from '../components/UndoBar';
@@ -206,6 +206,7 @@ export function MenuScreen({ id = '' }: { id?: string }) {
     servedLabel(menu, serviceNames),
     menu.status === 'on-now' ? null : STATUS_LABELS[menu.status],
     view.typeName,
+    menu.workplace ? null : 'My own',
     kitchen?.name,
     `${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'}`,
     menu.starts && `from ${formatCalendarDate(menu.starts)}`,
@@ -389,6 +390,9 @@ function MenuSettings({ menu }: { menu: Menu }) {
         value={menu.status}
         onChange={(status) => status && trackSave(updateMenu(menu.id, { status }))}
       />
+      <Switch checked={menu.workplace} onChange={(workplace) => trackSave(updateMenu(menu.id, { workplace }))}>
+        Workplace material: this kitchen’s, not my own
+      </Switch>
       <ChipToggles label="Served on" choices={DAY_CHOICES} values={menu.days} onChange={(days) => trackSave(updateMenu(menu.id, { days }))} />
       {services && services.length > 0 && (
         <ChipToggles

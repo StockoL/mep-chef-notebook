@@ -194,6 +194,12 @@ export interface HouseRule extends Row {
 export type MenuStatus = 'coming-up' | 'on-now' | 'past';
 
 export interface Menu extends Row {
+  /**
+   * Workplace material (DECISION 72): the kitchen's, not the chef's own
+   * knowledge. Set from its kitchen when made, changeable; never sent outside
+   * the device (DECISIONS 63).
+   */
+  workplace: boolean;
   kitchenId: KitchenId;
   name: string;
   /** ListValue in 'menu-types'. */
@@ -239,6 +245,12 @@ export interface MenuSectionAssignment extends Row {
 // ─── Library ──────────────────────────────────────────────────────────────
 
 export interface Dish extends Row {
+  /**
+   * Workplace material (DECISION 72): the kitchen's, not the chef's own
+   * knowledge. Set from its kitchen when made, changeable; never sent outside
+   * the device (DECISIONS 63).
+   */
+  workplace: boolean;
   name: string;
   /**
    * Where the dish is from (schema v8, DECISIONS 54): a kitchen, or null for
@@ -294,6 +306,12 @@ export type VariationSource = 'house' | 'mine' | 'book' | 'idea';
 
 /** One way of making a component (DECISIONS 18: status and kitchen live here). */
 export interface Variation extends Row {
+  /**
+   * Workplace material (DECISION 72): the kitchen's, not the chef's own
+   * knowledge. Set from its kitchen when made, changeable; never sent outside
+   * the device (DECISIONS 63).
+   */
+  workplace: boolean;
   componentId: Id;
   source: VariationSource;
   /** Who or where it came from, for book/chef and ideas: "Leiths", "Chef Tom". */

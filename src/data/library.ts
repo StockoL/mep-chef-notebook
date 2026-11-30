@@ -333,7 +333,7 @@ export async function createDish(name: string, kitchenId: KitchenId | null, data
   const cleaned = cleanName(name);
   if (!cleaned) throw new ListError('Give the dish a name.');
   const kitchen = kitchenId && kitchenId !== NO_KITCHEN_ID ? kitchenId : null;
-  return database.dishes.add({ name: cleaned, kitchenId: kitchen, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
+  return database.dishes.add({ name: cleaned, kitchenId: kitchen, workplace: kitchen !== null, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
 }
 
 /** One line of a dish, with what it points at (DECISIONS 66). */
@@ -373,7 +373,7 @@ export async function getDishDetails(id: Id, database: MepDatabase = appDb): Pro
 
 export async function updateDish(
   id: Id,
-  changes: Partial<Pick<Dish, 'name' | 'description' | 'platingSpec' | 'tagIds'>>,
+  changes: Partial<Pick<Dish, 'name' | 'description' | 'platingSpec' | 'tagIds' | 'workplace'>>,
   database: MepDatabase = appDb,
 ) {
   if (changes.name !== undefined) {

@@ -59,6 +59,7 @@ export async function forkVariation(variationId: Id, database: MepDatabase = app
       source: 'mine',
       sourceDetail: null,
       kitchenId: null,
+      workplace: false,
       forkedFromId: from.id,
       status: 'draft',
       baseYield: from.baseYield,
@@ -99,6 +100,7 @@ export async function createVariation(
       source: origin.source,
       sourceDetail: origin.sourceDetail?.trim() || null,
       kitchenId: null,
+      workplace: false,
       forkedFromId: null,
       status: 'draft',
       baseYield: null,
@@ -110,6 +112,26 @@ export async function createVariation(
     await database.variations.update(id, { currentVersionId: versionId });
     return id;
   });
+}
+
+/**
+ * For the library's "Workplace / My own" filter (DECISION 72): per component,
+ * whether it has a workplace recipe and whether it has one of the chef's own.
+ */
+export async function componentWorkplace(database: MepDatabase = appDb): Promise<Map<Id, { workplace: boolean; own: boolean }>> {
+  const out = new Map<Id, { workplace: boolean; own: boolean }>();
+  for (const v of await database.variations.toArray()) {
+    const entry = out.get(v.componentId) ?? { workplace: false, own: false };
+    if (v.workplace) entry.workplace = true;
+    else entry.own = true;
+    out.set(v.componentId, entry);
+  }
+  return out;
+}
+
+/** Marks a recipe as workplace material or the chef's own (DECISION 72). */
+export async function setVariationWorkplace(variationId: Id, workplace: boolean, database: MepDatabase = appDb) {
+  await database.variations.update(variationId, { workplace });
 }
 
 /** The note on a variation: for an idea, the idea itself ("brown the butter first"). */

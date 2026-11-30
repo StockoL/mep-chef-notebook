@@ -146,6 +146,18 @@ export const ROW_FIXES: Record<number, Partial<Record<TableName, RowFix>>> = {
       if (!Array.isArray(row.allergens) || row.allergens.length === 0) row.allergens = null;
     },
   },
+  // Schema v12 (DECISION 72): workplace material, from its kitchen.
+  12: {
+    variations: (row) => {
+      row.workplace ??= row.kitchenId != null || row.source === 'house';
+    },
+    dishes: (row) => {
+      row.workplace ??= row.kitchenId != null;
+    },
+    menus: (row) => {
+      row.workplace ??= true;
+    },
+  },
 };
 
 type Assignment = { id: string; menuDishId: string; dishLineId?: string | null; componentId?: string | null };

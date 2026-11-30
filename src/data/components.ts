@@ -30,6 +30,7 @@ export async function createDraftComponent(
       source: inKitchen ? 'house' : 'mine',
       sourceDetail: null,
       kitchenId: inKitchen ? kitchenId : null,
+      workplace: inKitchen,
       forkedFromId: null,
       status: 'draft',
       baseYield: null,

@@ -135,7 +135,7 @@ export type TableName = keyof typeof SCHEMA_V1 | keyof typeof TABLES_ADDED;
  * v10: dishes use ingredients directly; assignments are for a dish line.
  * (Row changes are in migrations.ts.)
  */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** Every table name, in schema order. */
 export const TABLE_NAMES = [...Object.keys(SCHEMA_V1), ...Object.keys(TABLES_ADDED)] as TableName[];
@@ -249,19 +249,23 @@ export class MepDatabase extends Dexie {
           this.keepTimestamps = false;
         }
       });
-    // Schema v11 (DECISION 70): ingredients' allergens not recorded until set. Rows only.
-    this.version(11)
-      .stores({})
-      .upgrade(async (transaction) => {
-        this.keepTimestamps = true;
-        try {
-          for (const [table, fix] of Object.entries(ROW_FIXES[11] ?? {})) {
-            await transaction.table(table).toCollection().modify((row) => fix(row));
+    // Schema v11 (DECISION 70): ingredients' allergens not recorded until set.
+    // Schema v12 (DECISION 72): workplace material flagged on recipes, dishes, menus.
+    // Rows only, timestamps kept.
+    for (const version of [11, 12]) {
+      this.version(version)
+        .stores({})
+        .upgrade(async (transaction) => {
+          this.keepTimestamps = true;
+          try {
+            for (const [table, fix] of Object.entries(ROW_FIXES[version] ?? {})) {
+              await transaction.table(table).toCollection().modify((row) => fix(row));
+            }
+          } finally {
+            this.keepTimestamps = false;
           }
-        } finally {
-          this.keepTimestamps = false;
-        }
-      });
+        });
+    }
     this.addRowHooks();
   }
 

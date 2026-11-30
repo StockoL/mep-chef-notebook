@@ -40,6 +40,8 @@ export async function createMenu(
   if (!cleaned) throw new ListError('Give the menu a name.');
   return database.menus.add({
     kitchenId,
+    // A menu is the kitchen's unless the chef says it's their own (DECISION 72).
+    workplace: true,
     name: cleaned,
     typeId: options.typeId ?? null,
     status: options.status ?? 'on-now',
@@ -53,7 +55,7 @@ export async function createMenu(
 
 export async function updateMenu(
   id: Id,
-  changes: Partial<Pick<Menu, 'name' | 'typeId' | 'status' | 'starts' | 'ends' | 'days' | 'serviceIds'>>,
+  changes: Partial<Pick<Menu, 'name' | 'typeId' | 'status' | 'starts' | 'ends' | 'days' | 'serviceIds' | 'workplace'>>,
   database: MepDatabase = appDb,
 ) {
   if (changes.name !== undefined) {
@@ -86,7 +88,7 @@ export async function copyMenu(id: Id, name: string, database: MepDatabase = app
     const from = await database.menus.get(id);
     if (!from) throw new Error('That menu no longer exists.');
     const cleaned = cleanName(name) || `${from.name} (new)`;
-    const copyId = await database.menus.add({ kitchenId: from.kitchenId, name: cleaned, typeId: from.typeId, status: 'coming-up', starts: null, ends: null, copiedFromId: from.id, days: from.days ?? [], serviceIds: from.serviceIds ?? [] });
+    const copyId = await database.menus.add({ kitchenId: from.kitchenId, workplace: from.workplace, name: cleaned, typeId: from.typeId, status: 'coming-up', starts: null, ends: null, copiedFromId: from.id, days: from.days ?? [], serviceIds: from.serviceIds ?? [] });
     for (const { id: oldId, createdAt: _c, updatedAt: _u, ...menuDish } of await database.menuDishes.where('menuId').equals(id).toArray()) {
       const newId = await database.menuDishes.add({ ...menuDish, menuId: copyId });
       for (const { id: _id, createdAt: _c2, updatedAt: _u2, ...assignment } of await database.menuSectionAssignments.where('menuDishId').equals(oldId).toArray()) {

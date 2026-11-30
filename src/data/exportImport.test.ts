@@ -122,7 +122,7 @@ describe('export → import', () => {
     // Phase 13: a mixed dish. A component, a basic direct ingredient with a prep
     // note and in prep, a bought-in one with its product, the same ingredient on
     // two lines, and a section assignment for each line.
-    const dishId = await source.dishes.add({ name: 'Roast chicken', kitchenId: null, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
+    const dishId = await source.dishes.add({ name: 'Roast chicken', kitchenId: null, workplace: false, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
     const cremeId = await source.ingredients.add({ name: 'Crème fraîche', aliases: [], kind: 'bought-in', allergens: [], density: null, yieldLossPercent: null, unitWeights: {} });
     const cremeProduct = await source.products.add({ ingredientId: cremeId, kitchenId: NO_KITCHEN_ID, supplierId, brand: 'Longley Farm', pack: { amount: 1, unit: 'kg' }, contains: ['milk'], mayContain: [], labelPhotoId: null, checkedOn: '2026-11-25', price: 450, priceDate: '2026-11-25' });
     const lemonId = await source.ingredients.add({ name: 'Lemon', aliases: [], kind: 'basic', allergens: [], density: null, yieldLossPercent: null, unitWeights: { each: 110 } });

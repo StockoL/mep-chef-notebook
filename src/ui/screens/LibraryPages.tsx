@@ -31,7 +31,8 @@ import { getScaleChoice, setScaleChoice } from '../../data/scaling';
 import { recordView } from '../../data/search';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { Step, Variation } from '../../data/types';
-import { ChipChoice, Segmented } from '../components/Controls';
+import { ChipChoice, Segmented, Switch } from '../components/Controls';
+import { setVariationWorkplace } from '../../data/variations';
 import {
   AliasesField,
   CollectionToggles,
@@ -142,6 +143,11 @@ export function ComponentPage({ id = '' }: { id?: string }) {
         {empty && <p class="field__hint">Nothing written yet: add the ingredients and method.</p>}
         <NameField value={component.name} onSave={(name) => updateComponent(id, { name })} />
         {variation && <VariationLine variation={variation} editable />}
+        {variation && (
+          <Switch checked={variation.workplace} onChange={(workplace) => trackSave(setVariationWorkplace(variation.id, workplace))}>
+            Workplace material: this kitchen’s, not my own
+          </Switch>
+        )}
         {variation && kitchenId && <VariationChips componentId={id} kitchenId={kitchenId} shown={variation} />}
         {variation?.source === 'idea' && <IdeaFields key={variation.id} variation={variation} />}
         {variation && <YieldField key={variation.id} variation={variation} />}
@@ -231,7 +237,7 @@ function VariationLine({ variation, editable = false, steps = [], onEdit }: { va
   const [open, setOpen] = useState(false);
   const source = { house: 'House recipe', mine: 'Your own', book: 'From', idea: 'An idea' }[variation.source];
   const where = variation.source === 'house' ? kitchen?.name : variation.source === 'book' ? (variation.sourceDetail ?? 'a book or chef') : variation.sourceDetail;
-  const label = [variation.source === 'book' ? `${source} ${where}` : source, variation.source === 'book' ? null : where, variation.status === 'draft' ? 'Draft' : 'Ready']
+  const label = [variation.source === 'book' ? `${source} ${where}` : source, variation.source === 'book' ? null : where, variation.workplace ? 'Workplace' : null, variation.status === 'draft' ? 'Draft' : 'Ready']
     .filter(Boolean)
     .join(' · ');
   if (!editable) {
@@ -441,6 +447,9 @@ export function DishPage({ id = '' }: { id?: string }) {
         <ScreenHeader title={dish.name} back={back} action={{ label: 'Done', onClick: done }} />
         <NameField value={dish.name} onSave={(name) => updateDish(id, { name })} />
         <DishOriginLine dishId={id} kitchenId={dish.kitchenId} />
+        <Switch checked={dish.workplace} onChange={(workplace) => trackSave(updateDish(id, { workplace }))}>
+          Workplace material: this kitchen’s, not my own
+        </Switch>
         <TextAreaField
           id="dish-description"
           label="Description"
@@ -486,9 +495,10 @@ export function DishPage({ id = '' }: { id?: string }) {
   }
 
   const kitchenName = (kitchens ?? []).find((k) => k.id === dish.kitchenId)?.name ?? 'Your own';
+  const workplaceMark = dish.workplace ? 'Workplace' : null;
   return (
     <section class="flow mode-swap" key={id}>
-      <ScreenHeader title={dish.name} back={back} action={{ label: 'Edit', onClick: start }} meta={[kitchenName, dish.description || null].filter(Boolean).join(' · ')} />
+      <ScreenHeader title={dish.name} back={back} action={{ label: 'Edit', onClick: start }} meta={[kitchenName, workplaceMark, dish.description || null].filter(Boolean).join(' · ')} />
       {dish.platingPhotoId && <MediaView id={dish.platingPhotoId} />}
       {dish.platingSpec && <p class="dish-spec">{dish.platingSpec}</p>}
 
