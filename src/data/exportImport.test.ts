@@ -58,7 +58,7 @@ describe('export → import', () => {
       mediaIds: [photoId, voiceId],
       kitchenId: NO_KITCHEN_ID,
       sectionId: null,
-      links: [],
+      journal: null, links: [],
     });
     await source.listValues.add({
       list: 'waste-reasons',
@@ -155,7 +155,7 @@ describe('export → import', () => {
   });
 
   it('replaces what was there before', async () => {
-    await target.notes.add({ kind: 'inbox', body: 'old', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, links: [] });
+    await target.notes.add({ kind: 'inbox', body: 'old', mediaIds: [], kitchenId: NO_KITCHEN_ID, sectionId: null, journal: null, links: [] });
     await importData(await exportData(source), target);
     expect(await target.notes.count()).toBe(0);
     expect(await target.kitchens.get(NO_KITCHEN_ID)).toBeDefined(); // built-ins restored

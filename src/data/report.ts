@@ -10,6 +10,7 @@
  */
 
 import { ALLERGENS, type AllergenId } from '../core/allergens/allergens';
+import { recentLessons } from './journal';
 import { formatPence } from '../core/costing/costing';
 import { shortOfPar } from '../core/stock/stock';
 import { isoWeek, toCalendarDate } from '../core/time/calendar';
@@ -169,5 +170,10 @@ export async function goalSuggestions(kitchenId: KitchenId, now = new Date(), da
   const below = report.gp.find((g) => g.belowTarget);
   if (below) out.push({ text: `Get ${below.dishName.toLowerCase()} back to ${below.target}% GP`, from: `${below.gp}% last week` });
   if (report.stock.length === 0) out.push({ text: 'Count my section twice this week', from: 'no counts last week' });
+  // Lessons from the journal (Phase 15): what you said you'd do next time.
+  for (const lesson of (await recentLessons(now, 14, database)).slice(0, 2)) {
+    const text = lesson.body.split('\n')[0]!.trim();
+    if (text) out.push({ text: text.length > 80 ? `${text.slice(0, 77)}…` : text, from: 'a lesson in your journal' });
+  }
   return out;
 }

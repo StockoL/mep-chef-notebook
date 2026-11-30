@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ASSIGNMENTS_V10, DISH_LINES_V10, DISHES_V8, MepDatabase, SCHEMA_V1, TABLES_ADDED } from './db';
+import { ASSIGNMENTS_V10, DISH_LINES_V10, DISHES_V8, MepDatabase, SCHEMA_V1, SCHEMA_VERSION, TABLES_ADDED } from './db';
 import { newId } from './ids';
 import { importData } from './importData';
 
@@ -27,7 +27,7 @@ describe('upgrading a version 1 database already on the phone', () => {
 
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(12);
+    expect(upgraded.verno).toBe(SCHEMA_VERSION);
     expect(await upgraded.kitchens.get('none')).toMatchObject({ name: 'No kitchen', usualSectionId: null });
     expect(await upgraded.settings.get('storage.marker')).toEqual({ key: 'storage.marker', value: '2026-11-24T18:00:00.000Z' });
     expect(await upgraded.services.get('s1')).toMatchObject({
@@ -140,7 +140,7 @@ describe('dishes use ingredients directly (v10)', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(12);
+    expect(upgraded.verno).toBe(SCHEMA_VERSION);
     // Every old line is a component line, unchanged apart from the new fields.
     expect(await upgraded.dishComponents.get('dc-jus')).toEqual({
       ...v9.dishComponents[1],
@@ -217,7 +217,7 @@ describe('ingredients’ allergens not recorded until set (v11, DECISION 70)', (
 
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(12);
+    expect(upgraded.verno).toBe(SCHEMA_VERSION);
     expect(await upgraded.ingredients.get('butter')).toEqual(ingredients[0]);
     expect(await upgraded.ingredients.get('salt')).toEqual({ ...ingredients[1], allergens: null });
     upgraded.close();

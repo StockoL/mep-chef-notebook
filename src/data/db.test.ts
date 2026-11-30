@@ -1,7 +1,7 @@
 // fake-indexeddb puts an in-memory IndexedDB on globalThis, so Dexie can run in Node.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ensureBuiltIns, MepDatabase, TABLE_NAMES } from './db';
+import { ensureBuiltIns, MepDatabase, SCHEMA_VERSION, TABLE_NAMES } from './db';
 import { newId } from './ids';
 import { NO_KITCHEN_ID } from './types';
 
@@ -34,7 +34,7 @@ describe('schema', () => {
     ];
     expect([...TABLE_NAMES].sort()).toEqual([...expected].sort());
     expect(db.tables.map((table) => table.name).sort()).toEqual([...expected].sort());
-    expect(db.verno).toBe(12);
+    expect(db.verno).toBe(SCHEMA_VERSION);
   });
 
   it('stores and reads back a row in every table', async () => {
@@ -60,7 +60,7 @@ describe('row hooks', () => {
       mediaIds: [],
       kitchenId: NO_KITCHEN_ID,
       sectionId: null,
-      links: [],
+      journal: null, links: [],
     });
     const note = await db.notes.get(id);
     expect(note?.id).toMatch(/^[0-9a-f-]{36}$/);

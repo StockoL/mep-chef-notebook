@@ -480,12 +480,33 @@ export interface MethodTemplate extends Row {
 
 /** What a note is attached to once sorted. */
 export interface NoteLink {
-  kind: 'dish' | 'component' | 'variation' | 'ingredient' | 'technique' | 'kitchen';
+  /** 'sheet-item': a task on a sheet the entry is about (Phase 15). */
+  kind: 'dish' | 'component' | 'variation' | 'ingredient' | 'technique' | 'kitchen' | 'sheet-item';
   id: Id;
 }
 
+/** What a journal entry is (DECISION 64): what was seen, a guess, what was found, what to do next time. */
+export type JournalType = 'observation' | 'hypothesis' | 'finding' | 'lesson';
+
+/**
+ * A journal entry's own part (Phase 15, DECISION 73). A hypothesis stays
+ * open until the chef confirms or rules it out; the entry keeps its history,
+ * so a lesson can be traced back to what was first seen.
+ */
+export interface JournalInfo {
+  type: JournalType;
+  /** Hypotheses only: null for the other types. */
+  status: 'open' | 'confirmed' | 'ruled-out' | null;
+  /** What testing showed ("yes: smoking-hot pan, skin crisp every time"); '' until tested. */
+  outcome: string;
+  /** Each change after it was written, oldest first: "Was a hypothesis", "Confirmed: …". */
+  history: { at: string; what: string }[];
+}
+
 export interface Note extends Row {
-  kind: 'inbox' | 'kitchen' | 'attempt';
+  kind: 'inbox' | 'kitchen' | 'attempt' | 'journal';
+  /** Set when kind is 'journal' (schema v13); null otherwise. */
+  journal: JournalInfo | null;
   body: string;
   mediaIds: Id[];
   /** Where it was captured; "none" with no kitchen. */

@@ -158,6 +158,12 @@ export const ROW_FIXES: Record<number, Partial<Record<TableName, RowFix>>> = {
       row.workplace ??= true;
     },
   },
+  // Schema v13 (Phase 15, DECISION 73): journal entries are notes with a journal part.
+  13: {
+    notes: (row) => {
+      row.journal ??= null;
+    },
+  },
 };
 
 type Assignment = { id: string; menuDishId: string; dishLineId?: string | null; componentId?: string | null };

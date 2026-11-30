@@ -14,7 +14,7 @@ import type { Id, KitchenId, Media, Note } from './types';
 export async function createTextNote(body: string, database: MepDatabase = appDb): Promise<Id> {
   const { kitchenId } = await getPlace(database);
   const sectionId = null; // not asked any more (DECISIONS 48)
-  return database.notes.add({ kind: 'inbox', body, mediaIds: [], kitchenId, sectionId, links: [] });
+  return database.notes.add({ kind: 'inbox', body, mediaIds: [], kitchenId, sectionId, links: [], journal: null });
 }
 
 /** Saves the text as it's typed. */
@@ -34,7 +34,7 @@ export async function createMediaNote(blob: Blob, database: MepDatabase = appDb)
   const sectionId = null; // not asked any more (DECISIONS 48)
   return database.transaction('rw', database.media, database.notes, async () => {
     const mediaId = await database.media.add({ blob, type: blob.type || 'application/octet-stream' });
-    return database.notes.add({ kind: 'inbox', body: '', mediaIds: [mediaId], kitchenId, sectionId, links: [] });
+    return database.notes.add({ kind: 'inbox', body: '', mediaIds: [mediaId], kitchenId, sectionId, links: [], journal: null });
   });
 }
 

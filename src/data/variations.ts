@@ -182,7 +182,7 @@ export async function addAttempt(componentId: Id, variationId: Id, body: string,
     mediaIds: [],
     kitchenId,
     sectionId: null,
-    links: [
+    journal: null, links: [
       { kind: 'component', id: componentId },
       { kind: 'variation', id: variationId },
     ],
