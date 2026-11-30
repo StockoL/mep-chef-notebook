@@ -1,4 +1,5 @@
 import { useLocation } from 'preact-iso';
+import { errorText } from '../errorText';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { setDishKitchen } from '../../data/dishOrigin';
@@ -20,7 +21,7 @@ import {
   type VariationOrigin,
 } from '../../data/library';
 import { createKitchen, getKitchen, listKitchens, setKitchenArchived } from '../../data/kitchens';
-import { getListItems, ListError } from '../../data/lists';
+import { getListItems } from '../../data/lists';
 import { listComponentNotes } from '../../data/notes';
 import { addDishToMenu, getMenuView, listMenus, menusForComponent, menusForDish, removeDishFromMenu, tagSuggestions } from '../../data/menus';
 import { addDishToSheet } from '../../data/dishes';
@@ -129,7 +130,7 @@ export function ComponentPage({ id = '', preview = false }: { id?: string; previ
       route(paths.library);
       showMessage(`Deleted “${component.name}”.`, () => restoreSnapshot(snapshot));
     } catch (e) {
-      showMessage(e instanceof ListError ? e.message : 'Couldn’t delete it.');
+      showMessage(errorText(e, 'Couldn’t delete it.'));
     }
   }
 
@@ -305,7 +306,7 @@ function OriginEditor({ variation, onDone }: { variation: Variation; onDone: () 
       setNewKitchen('');
       onDone();
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add it.');
+      setError(errorText(e, 'Couldn’t add it.'));
     }
   }
 
@@ -689,7 +690,7 @@ export function IngredientPage({ id = '' }: { id?: string }) {
       route(paths.library);
       if (deleted) showMessage(`Deleted “${deleted.name}”.`, () => restoreSnapshot({ ingredients: [deleted] }));
     } catch (e) {
-      showMessage(e instanceof ListError ? e.message : 'Couldn’t delete it.');
+      showMessage(errorText(e, 'Couldn’t delete it.'));
     }
   }
 

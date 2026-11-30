@@ -1,4 +1,5 @@
 import { useId, useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import {
   createKitchen,
   getKitchen,
@@ -15,7 +16,6 @@ import {
   getService,
   updateService,
 } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 import { listKitchenNotes } from '../../data/notes';
 import { NO_KITCHEN_ID, type DayOfWeek, type ServiceWindow } from '../../data/types';
 import { ChipToggles, Switch } from '../components/Controls';
@@ -49,7 +49,7 @@ export function Kitchens() {
       await setPlace(id);
       showMessage(`Added ${name.trim()}. You’re there now.`);
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add that kitchen.');
+      setError(errorText(e, 'Couldn’t add that kitchen.'));
     }
   }
 
@@ -105,7 +105,7 @@ export function KitchenSettings({ id = '' }: { id?: string }) {
       await trackSave(renameKitchen(id, name));
       setError('');
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t rename it.');
+      setError(errorText(e, 'Couldn’t rename it.'));
     }
   }
 

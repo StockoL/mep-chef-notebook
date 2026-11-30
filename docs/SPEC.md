@@ -169,7 +169,13 @@ A place to record what happened and what it taught, without logging every shift.
 
 ## Desktop (Phase 14)
 
-The phone is for the shift; the desk is for editing, importing, comparing and tidying the library. Same data, wider layouts. How the two share data waits on the sync review (DECISIONS 62, 65).
+The phone is for the shift; the desk is for editing, importing, comparing and tidying the library. Same data, wider layouts (DECISION 62).
+
+- **One live copy, handed over** (DECISION 71). Until sync, the notebook lives on one device at a time. App settings → "Move my notebook to another device" saves the whole notebook as a file; once it's saved, this copy goes read-only, with a banner on every screen saying when it moved. Importing the file on the other device makes that copy the live one; moving it back is the same, the other way. "Use this copy anyway" unlocks without importing, after a warning that the copies will drift apart. The lock belongs to the device, not the notebook, so it never travels in an export.
+- **Wider layouts** (from about 900 px). The library list stays in a column beside the dish, component or ingredient you're reading, so moving between them keeps your place. In edit mode the page shows how it will read beside the editor. Phone screens are unchanged.
+- **Keyboard.** "/" searches the library, "n" starts something new, "e" edits the page you're reading, and Esc, Ctrl/⌘+Enter or Ctrl/⌘+S is Done (saving what's being typed first).
+- **Library management.** "Select several…" (desk only) turns the list's rows into toggles. "Change…" sets a component type, adds or takes off a tag, sets a dish's kitchen, or marks workplace or own, for all of them at once. "Merge…" makes two duplicate components or ingredients one: everything that used either uses the kept one, the other's name becomes an also-called name, and a component's ways of making it move across. Every change has one Undo. Two variations compare side by side, methods included.
+- **Workplace material** (DECISION 72). Each recipe (variation), dish and menu says whether it's the kitchen's or the chef's own: set from its kitchen when made, changed with a switch in edit mode, shown as "Workplace" (or "My own" on a menu), and filterable in the library ("Whose"). Products and prices always belong to a kitchen. Nothing marked as workplace material is sent outside the device (DECISIONS 63).
 
 ## Step language and parser
 

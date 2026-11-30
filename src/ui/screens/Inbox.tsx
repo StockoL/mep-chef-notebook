@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { listKitchens, listSections } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 import { createTechnique, sortToTechnique } from '../../data/techniques';
 import { TechniquePicker } from '../components/Techniques';
 import { deleteNote, listInbox, restoreNote, returnToInbox, sortToKitchenNote, sortToNewComponent } from '../../data/notes';
@@ -84,7 +84,7 @@ function SortNote({ note, onDone }: { note: Note; onDone: () => void }) {
       onDone();
       showMessage(`Added “${name.trim()}” to the Library as a draft.`, { view: { href: paths.library } });
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t create that.');
+      setError(errorText(e, 'Couldn’t create that.'));
     }
   }
 

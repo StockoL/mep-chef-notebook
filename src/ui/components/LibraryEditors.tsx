@@ -4,12 +4,12 @@
  */
 
 import { useRef, useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { findByName } from '../../core/ingredients/names';
 import { formatShorthand, parseShorthand } from '../../core/ingredients/shorthand';
 import { formatQuantity } from '../../core/units/units';
 import { listComponents } from '../../data/components';
 import { createComponent, deleteUnusedIngredients, listIngredients, saveLines, type LineView } from '../../data/library';
-import { ListError } from '../../data/lists';
 import { createCollection, ensureTag, listCollections, listTags, tagNames, toggleInCollection } from '../../data/tags';
 import type { CollectionMember, Id, KitchenId } from '../../data/types';
 import { useAutosave } from '../hooks/useAutosave';
@@ -200,7 +200,7 @@ export function CollectionToggles({ member }: { member: CollectionMember }) {
       setName('');
       setError('');
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t create it.');
+      setError(errorText(e, 'Couldn’t create it.'));
     }
   }
 
@@ -349,7 +349,7 @@ export function NameField({ value, onSave }: { value: string; onSave: (name: str
             await trackSave(onSave(text));
             setError('');
           } catch (e) {
-            setError(e instanceof ListError ? e.message : 'Couldn’t rename it.');
+            setError(errorText(e, 'Couldn’t rename it.'));
           }
         }}
       />

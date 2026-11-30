@@ -1,4 +1,5 @@
 import { componentWorkplace } from '../../data/variations';
+import { errorText } from '../errorText';
 import { SelectBar, SelectionContext, useSelection, useSelectionState, type SelectKind } from '../components/LibrarySelect';
 import { useWide } from '../hooks/useWide';
 import { useLocation } from 'preact-iso';
@@ -10,7 +11,7 @@ import { trackSave } from '../saveStatus';
 import { getPlace, listKitchens } from '../../data/kitchens';
 import { getSetting, setSetting } from '../../data/settings';
 import { createComponent, createDish, createIngredient, listComponentSummaries, listDishSummaries, listIngredients } from '../../data/library';
-import { getListItems, ListError } from '../../data/lists';
+import { getListItems } from '../../data/lists';
 import { getMenuView, listMenus } from '../../data/menus';
 import { listRecent, searchLibrary } from '../../data/search';
 import { listCollections, listTags } from '../../data/tags';
@@ -716,7 +717,7 @@ function NewItemForm({ initialKind, initialName, onCreated }: NewItemProps) {
       if (kind === 'ingredient') onCreated(paths.ingredient(await createIngredient(name)));
       if (kind === 'technique') onCreated(`${paths.technique(await createTechnique(name))}?edit=1`);
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t create it.');
+      setError(errorText(e, 'Couldn’t create it.'));
     }
   }
 

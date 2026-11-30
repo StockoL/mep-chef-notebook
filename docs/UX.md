@@ -71,6 +71,14 @@ For working through the sheet in the hours before service, not for service itsel
 
 One current task, large; countdown (into negative); one big "done" button. Next two tasks shown smaller. Running passive jobs as a strip. "X min behind" when late. Nothing editable.
 
+### At a desk (Phase 14)
+
+From about 900 px: the library list in a column on the left, the page you're reading on the right; Edit puts the editor on the left and "How it reads" on the right. "Select several…" above a library list turns rows into toggles, with a bar: "N selected", Change…, Merge… (two components or ingredients), Done. Shortcuts: / search, n new, e edit, Esc or Ctrl/⌘+Enter or Ctrl/⌘+S Done. Nothing here changes a phone screen.
+
+### Phone and desktop (App settings)
+
+"Move my notebook to another device…" (confirm, then save the file): this copy goes read-only, and a banner on every screen says when it moved, links to import, and offers "Use this copy anyway" (confirm). Importing here makes it live again. A change tried while read-only says why.
+
 ## Navigation
 
 Four tabs, plus three things that are always there. A navigation map is on the design canvas.

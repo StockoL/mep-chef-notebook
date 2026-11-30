@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import type { ListItem } from '../../core/lists/lists';
 import {
   addListItem,
   getListItems,
-  ListError,
   mergeListItem,
   moveListItem,
   renameListItem,
@@ -52,7 +52,7 @@ export function ListEditor({ listRef, itemName, usual, detailLink }: ListEditorP
       setNewName('');
       setError('');
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add that.');
+      setError(errorText(e, 'Couldn’t add that.'));
     }
   }
 
@@ -133,7 +133,7 @@ function ItemSheetBody(props: {
       await trackSave(renameListItem(listRef, item.id, name));
       setError('');
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t rename that.');
+      setError(errorText(e, 'Couldn’t rename that.'));
     }
   }
 
@@ -141,7 +141,7 @@ function ItemSheetBody(props: {
     try {
       await trackSave(setListItemHidden(listRef, item.id, !item.hidden));
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t change that.');
+      setError(errorText(e, 'Couldn’t change that.'));
     }
   }
 

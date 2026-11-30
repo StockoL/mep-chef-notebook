@@ -53,6 +53,9 @@ From `src/data/types.ts`:
 - A dish's lines are in `dishComponents` (the table keeps its first name; in code it's a dish line, schema v10). Each line has exactly one of `componentId` (a prepared component) or `ingredientId` (an ingredient used directly), never both or neither, plus `quantityPerPortion`, `order` (one order across both kinds), `prepNote` (`""` when none), `inPrep` (ingredient lines: `true` goes on the sheet as a to-do, `false` never, `null` not decided; always `null` on component lines) and `productId` (a bought-in ingredient's product for this dish; always one of that ingredient's products; `null` on component lines).
 - A section assignment (`menuSectionAssignments`) is for a dish line: `dishLineId`, with that line's `componentId` or `ingredientId` copied from it. An assignment from before v10 is matched to its line on import (the first line on the dish with the same component); one with no matching line keeps `dishLineId: null` and is ignored.
 
+- A variation's, dish's and menu's `workplace` (schema v12) is `true` for workplace material (DECISION 72). In an export from before v12 it's worked out on import: a house variation or one with a kitchen, a dish with a kitchen, and every menu are workplace material.
+- The handover lock (DECISION 71) is kept on the device, not in the notebook, so it's never in an export.
+
 ## Import
 
 Import checks the whole file before changing anything. A file that isn't a Mep export, is damaged, comes from a newer Mep, names a table Mep doesn't know, has a row without an id, is missing a media file, or has a dish line or section assignment breaking the rules above (a line with both or neither of component and ingredient, a product from another ingredient, an in-prep choice or product on a component line, an assignment to a missing line or not matching its line) is refused with a message saying which, and the notebook is left as it was.

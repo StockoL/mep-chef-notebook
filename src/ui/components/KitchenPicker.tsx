@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { createKitchen, getPlace, listKitchens, setPlace } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 import { NO_KITCHEN_ID } from '../../data/types';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { Icon } from '../icons';
@@ -27,7 +27,7 @@ export function KitchenPicker({ onChosen }: { onChosen: () => void }) {
       setError('');
       onChosen();
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add that kitchen.');
+      setError(errorText(e, 'Couldn’t add that kitchen.'));
     }
   }
 

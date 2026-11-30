@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { UNIT_CHOICES, type Unit } from '../../core/units/units';
-import { getListItems, ListError } from '../../data/lists';
+import { getListItems } from '../../data/lists';
 import type { WasteEntry } from '../../data/types';
 import { deleteWaste, logWaste, restoreWaste, updateWaste } from '../../data/waste';
 import { useLiveQuery } from '../hooks/useLiveQuery';
@@ -55,7 +56,7 @@ function WasteForm({ entry, onDone }: { entry?: WasteEntry; onDone: () => void }
         showMessage('Waste logged.', { undo: async () => void (await deleteWaste(id)), view: { href: paths.waste } });
       }
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t save that.');
+      setError(errorText(e, 'Couldn’t save that.'));
     }
   }
 

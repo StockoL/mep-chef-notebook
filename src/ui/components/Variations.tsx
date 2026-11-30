@@ -8,9 +8,9 @@
  */
 
 import { useLocation } from 'preact-iso';
+import { errorText } from '../errorText';
 import { useState } from 'preact/hooks';
 import { toCalendarDate } from '../../core/time/calendar';
-import { ListError } from '../../data/lists';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { Id, KitchenId, Variation } from '../../data/types';
 import { addAttempt, createVariation, deleteVariation, forkVariation, listVariations, setSuggestedToChef, setVariationNote } from '../../data/variations';
@@ -188,7 +188,7 @@ export function VariationActions({ componentId, kitchenId, shown }: { componentI
       route(paths.component(componentId));
       showMessage('Deleted that way of making it.', () => restoreSnapshot(snapshot));
     } catch (e) {
-      showMessage(e instanceof ListError ? e.message : 'Couldn’t delete it.');
+      showMessage(errorText(e, 'Couldn’t delete it.'));
     }
   }
 

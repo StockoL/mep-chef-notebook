@@ -12,13 +12,14 @@
  */
 
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { STEP_MODES, type StepMode } from '../../core/parser/parseStep';
 import { whatsMissing, type Missing } from '../../core/parser/readiness';
 import { readTypedMinutes } from '../../core/parser/tokens';
 import { formatMinuteRange } from '../../core/time/formatMinutes';
 import { saveSteps } from '../../data/library';
 import { confirmAllSteps, confirmStep, equipmentKitchenId, learnWord, listEquipment, unconfirmSteps, unlearnWord, updateStepPart, type StatusChange } from '../../data/steps';
-import { addListItem, ListError } from '../../data/lists';
+import { addListItem } from '../../data/lists';
 import type { Id, KitchenId, ListValue, Step, StepPart, Variation } from '../../data/types';
 import { createTechnique } from '../../data/techniques';
 import { getTargets } from '../../data/foodSafety';
@@ -458,7 +459,7 @@ function AddEquipment({ kitchenId, onAdded }: { kitchenId: KitchenId | null; onA
       setName('');
       setError('');
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add it.');
+      setError(errorText(e, 'Couldn’t add it.'));
     }
   }
   return (

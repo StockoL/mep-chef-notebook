@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { completeFirstRun } from '../../data/firstRun';
 import { createKitchen, setPlace } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 
 /**
  * First run (F1, UX → First run): one screen, skippable. "Where do you
@@ -33,7 +33,7 @@ function WhereDoYouWork({ onDone }: { onDone: () => void }) {
       await setPlace(id);
       onDone();
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t save that.');
+      setError(errorText(e, 'Couldn’t save that.'));
     }
   }
 

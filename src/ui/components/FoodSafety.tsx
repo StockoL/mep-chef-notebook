@@ -24,6 +24,7 @@ import { formatCalendarDate } from '../format';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { Icon } from '../icons';
 import { shrinkPhoto } from '../media';
+import { errorText } from '../errorText';
 import { paths } from '../router';
 import { trackSave } from '../saveStatus';
 import { ChipChoice } from './Controls';
@@ -104,6 +105,8 @@ export function AllergenSummaryView({ allergens, kitchenId, skipQuick }: { aller
   const { contains, mayContain, toConfirm, complete, empty, unrecorded, notRecorded, ingredientsToRecord } = allergens;
   const emptyParts = allergens.emptyParts.filter((p) => p.componentId !== skipQuick);
   const [recording, setRecording] = useState<{ ingredientId: Id; name: string } | null>(null);
+  // Reading pages have nothing to type into (FEEL_PASS 2): the box is in a sheet.
+  const [filling, setFilling] = useState<{ componentId: Id; name: string } | null>(null);
   // Why it isn't complete, in the chef's words: unconfirmed lines and parts with nothing recorded.
   const missing = [
     toConfirm.length ? `${toConfirm.length} ${toConfirm.length === 1 ? 'ingredient isn’t' : 'ingredients aren’t'} confirmed` : null,
@@ -202,11 +205,23 @@ export function AllergenSummaryView({ allergens, kitchenId, skipQuick }: { aller
       {emptyParts.length > 0 && (
         <>
           <h3 class="section-label">Nothing recorded yet</h3>
-          {emptyParts.map((part) => (
-            <WhatGoesIn key={part.componentId} componentId={part.componentId} name={part.name} kitchenId={kitchenId} />
-          ))}
+          <ul class="row-list" role="list">
+            {emptyParts.map((part) => (
+              <li key={part.componentId}>
+                <button class="list-row" type="button" onClick={() => setFilling(part)}>
+                  <span class="list-row__main">
+                    <span class="list-row__title">{part.name}: what goes in it?</span>
+                  </span>
+                  <Icon name="chevron-right" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
+      <Sheet open={filling !== null} onClose={() => setFilling(null)} title={filling ? `${filling.name}: what goes in it?` : ''}>
+        {filling && <WhatGoesIn key={filling.componentId} componentId={filling.componentId} name={filling.name} kitchenId={kitchenId} onDone={() => setFilling(null)} />}
+      </Sheet>
       <Sheet open={fixing !== null} onClose={() => setFixing(null)} title={fixing ? `Which ${fixing.ingredientName.toLowerCase()}?` : ''}>
         {fixing && <ProductChooser line={fixing} kitchenId={kitchenId} onDone={() => setFixing(null)} />}
       </Sheet>
@@ -222,7 +237,7 @@ export function AllergenSummaryView({ allergens, kitchenId, skipQuick }: { aller
  * amounts optional, become its draft recipe so its allergens can be worked
  * out. 1 tap to save after typing.
  */
-function WhatGoesIn({ componentId, name, kitchenId }: { componentId: Id; name: string; kitchenId: KitchenId }) {
+function WhatGoesIn({ componentId, name, kitchenId, onDone }: { componentId: Id; name: string; kitchenId: KitchenId; onDone: () => void }) {
   const [text, setText] = useState('');
   const inputId = `goes-in-${componentId}`;
   async function save(event: Event) {
@@ -230,22 +245,24 @@ function WhatGoesIn({ componentId, name, kitchenId }: { componentId: Id; name: s
     try {
       const count = await trackSave(writeWhatGoesIn(componentId, kitchenId, text));
       setText('');
+      onDone();
       showMessage(`Added ${count} ${count === 1 ? 'ingredient' : 'ingredients'} to ${name}.`, { view: { label: 'View', href: paths.component(componentId) } });
     } catch (error) {
-      showMessage(error instanceof Error ? error.message : 'That couldn’t be saved.');
+      showMessage(errorText(error, 'That couldn’t be saved.'));
     }
   }
   return (
-    <form class="flow" style={{ '--flow-space': 'var(--space-3xs)' }} onSubmit={save}>
-      <label class="label" for={inputId}>
-        {name}: what goes in it?
-      </label>
-      <div class="cluster" style={{ '--gutter': 'var(--space-2xs)' }}>
-        <input class="input" id={inputId} autocomplete="off" placeholder="Ingredients, separated by commas" value={text} onInput={(e) => setText(e.currentTarget.value)} />
-        <button class="button" type="submit" disabled={!text.trim()}>
-          Save
-        </button>
+    <form class="flow" onSubmit={save}>
+      <div class="field">
+        <label class="label" for={inputId}>
+          Ingredients
+        </label>
+        <input class="input" id={inputId} autocomplete="off" placeholder="Separated by commas: shallot, white wine, butter" value={text} onInput={(e) => setText(e.currentTarget.value)} />
+        <p class="field__hint">Amounts are optional. They become {name}’s draft recipe, and its allergens follow from them.</p>
       </div>
+      <button class="button" type="submit" data-variant="primary" disabled={!text.trim()}>
+        Save
+      </button>
     </form>
   );
 }

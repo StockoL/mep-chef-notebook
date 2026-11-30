@@ -8,9 +8,9 @@
  */
 
 import { useState } from 'preact/hooks';
+import { errorText } from '../errorText';
 import { findMentions } from '../../core/techniques/mentions';
 import { getPlace } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 import type { Id } from '../../data/types';
 import { applyTemplate, getTechniqueDetails, hasOwnNotes, listTechniques, listTemplates, namesNotTechniques, saveAsTemplate } from '../../data/techniques';
 import { useLiveQuery } from '../hooks/useLiveQuery';
@@ -143,7 +143,7 @@ export function SaveTemplate({ variationId, componentName, onDone }: { variation
       onDone();
       showMessage(`Saved as a template for ${name}.`);
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t save it.');
+      setError(errorText(e, 'Couldn’t save it.'));
     }
   }
 

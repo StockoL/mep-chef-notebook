@@ -1,9 +1,9 @@
 import { useLocation } from 'preact-iso';
+import { errorText } from '../errorText';
 import { useId, useState } from 'preact/hooks';
 import { toCalendarDate } from '../../core/time/calendar';
 import { addEventService, createEvent, deleteEvent, getEvent, listEvents, removeEventService, updateEvent, updateEventService } from '../../data/events';
 import { getKitchen, listServices } from '../../data/kitchens';
-import { ListError } from '../../data/lists';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { EventService } from '../../data/types';
 import { ChipChoice } from '../components/Controls';
@@ -31,7 +31,7 @@ export function Events({ id = '' }: { id?: string }) {
       const eventId = await createEvent(id, date, name);
       route(paths.event(id, eventId));
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add it.');
+      setError(errorText(e, 'Couldn’t add it.'));
     }
   }
 

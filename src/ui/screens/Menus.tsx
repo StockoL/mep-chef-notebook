@@ -1,10 +1,11 @@
 import { useLocation } from 'preact-iso';
+import { errorText } from '../errorText';
 import { useState } from 'preact/hooks';
 import { formatPrice, parsePrice } from '../../core/money/money';
 import { toCalendarDate } from '../../core/time/calendar';
 import { createDish, listDishSummaries } from '../../data/library';
 import { getPlace, getKitchen, listKitchens, listSections, listServices } from '../../data/kitchens';
-import { getListItems, ListError } from '../../data/lists';
+import { getListItems } from '../../data/lists';
 import {
   addDishToMenu,
   copyMenu,
@@ -80,7 +81,7 @@ export function MenusList() {
       // A new menu opens ready to add dishes to.
       route(`${paths.menu(id)}?edit=1`);
     } catch (e) {
-      setError(e instanceof ListError ? e.message : 'Couldn’t add it.');
+      setError(errorText(e, 'Couldn’t add it.'));
     }
   }
 

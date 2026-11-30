@@ -240,3 +240,13 @@ A dish is made of components and ingredients used directly, in the order the che
 - Allergens (DECISION 70, schema v11): an ingredient's allergens are "not recorded" until set; "None of the 14" records none. Anything using a not-recorded ingredient isn't complete, and says which. Existing empty lists become not recorded.
 - Removed the pre-Phase 13 aliases (`DishComponent`, `removeComponentFromDish`, `moveDishComponent`, `menuComponentsForSection`).
 - Allergens on dishes and components are one step from complete: each empty part asks "what goes in it?" (the names become its draft recipe), and each ingredient not recorded opens a sheet to record it; a component shows its allergens on the page in both modes, no longer folded.
+
+## Phase 14: Desktop editing and library management (30 Nov 2026)
+
+Editing and tidying the library is comfortable at a desk (DECISIONS 62, 71, 72).
+
+- Phone and desktop share one notebook by handing it over: "Move my notebook to another device" saves it as a file and makes this copy read-only, with a banner, until it's imported back; "Use this copy anyway" unlocks after a warning. A change tried while read-only says why.
+- Workplace material (schema v12): recipes, dishes and menus are flagged from their kitchen and changeable with a switch; marked on the page; "Whose" filter in the library.
+- From 900 px: library list beside its pages; the reading view beside the editor; keyboard shortcuts (/, n, e, Esc, Ctrl/⌘+Enter, Ctrl/⌘+S).
+- Select several to change type, tags, kitchen or workplace at once; merge duplicate components or ingredients (everything moves across, the other name becomes an also-called name); Undo for both. Compared methods sit side by side.
+- "What goes in it?" for an empty part now opens a sheet, so reading pages keep nothing to type into.

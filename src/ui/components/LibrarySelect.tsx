@@ -6,10 +6,11 @@
  */
 
 import { createContext } from 'preact';
+import { errorText } from '../errorText';
 import { useContext, useState } from 'preact/hooks';
 import { bulkUpdateComponents, bulkUpdateDishes, type BulkChange } from '../../data/bulk';
 import { getPlace, listKitchens } from '../../data/kitchens';
-import { getListItems, ListError } from '../../data/lists';
+import { getListItems } from '../../data/lists';
 import { mergeComponents, mergeIngredients } from '../../data/merge';
 import { restoreSnapshot } from '../../data/snapshot';
 import { ensureTag, listTags } from '../../data/tags';
@@ -204,7 +205,7 @@ function MergeForm({ selection, onDone }: { selection: Selection; onDone: () => 
       showMessage(`Merged “${result.goneName}” into “${result.keptName}”.`, () => restoreSnapshot(result.snapshot));
       onDone();
     } catch (error) {
-      showMessage(error instanceof ListError ? error.message : 'Those couldn’t be merged.');
+      showMessage(errorText(error, 'Those couldn’t be merged.'));
     }
   }
   return (
