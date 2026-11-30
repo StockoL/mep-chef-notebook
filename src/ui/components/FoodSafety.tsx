@@ -35,7 +35,23 @@ import { showMessage } from './UndoBar';
 const SUBS = SUB_TYPES as Partial<Record<AllergenId, readonly { id: string; label: string }[]>>;
 
 /** The 14 as chips; picking cereals or tree nuts offers which ones (DECISIONS 52). */
-export function AllergenPicker({ label, value, onChange }: { label: string; value: readonly AllergenCode[]; onChange: (codes: AllergenCode[]) => void }) {
+/**
+ * The 14 as chips, with sub-types. With `onNone`, a "None of the 14" chip
+ * records "none" on purpose (an ingredient's allergens start not recorded).
+ */
+export function AllergenPicker({
+  label,
+  value,
+  onChange,
+  noneChosen = false,
+  onNone,
+}: {
+  label: string;
+  value: readonly AllergenCode[];
+  onChange: (codes: AllergenCode[]) => void;
+  noneChosen?: boolean;
+  onNone?: () => void;
+}) {
   const has = (id: AllergenId) => value.some((c) => baseAllergen(c) === id);
   const toggleBase = (id: AllergenId) => onChange(has(id) ? value.filter((c) => baseAllergen(c) !== id) : [...value, id]);
   const toggleSub = (id: AllergenId, sub: string) => {
@@ -52,6 +68,11 @@ export function AllergenPicker({ label, value, onChange }: { label: string; valu
             {a.label}
           </button>
         ))}
+        {onNone && (
+          <button class="chip" type="button" aria-pressed={noneChosen} onClick={onNone}>
+            None of the 14
+          </button>
+        )}
       </div>
       {ALLERGENS.filter((a) => SUBS[a.id] && has(a.id)).map((a) => (
         <div key={a.id} class="flow" style={{ '--flow-space': 'var(--space-3xs)' }}>
@@ -79,11 +100,12 @@ export function allergenList(codes: readonly string[]): string {
 /** Contains / may contain, where from, and what isn't confirmed (FS1, FS5). */
 export function AllergenSummaryView({ allergens, kitchenId }: { allergens: Allergens; kitchenId: KitchenId }) {
   const [fixing, setFixing] = useState<UnconfirmedLine | null>(null);
-  const { contains, mayContain, toConfirm, complete, empty, unrecorded } = allergens;
+  const { contains, mayContain, toConfirm, complete, empty, unrecorded, notRecorded } = allergens;
   // Why it isn't complete, in the chef's words: unconfirmed lines and parts with nothing recorded.
   const missing = [
     toConfirm.length ? `${toConfirm.length} ${toConfirm.length === 1 ? 'ingredient isn’t' : 'ingredients aren’t'} confirmed` : null,
     unrecorded.length ? `no ingredients recorded for ${unrecorded.join(', ')}` : null,
+    notRecorded.length ? `allergens not recorded for ${notRecorded.join(', ')}` : null,
   ].filter(Boolean);
   return (
     <section class="flow allergens" aria-labelledby="allergens-title">

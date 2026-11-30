@@ -74,7 +74,7 @@ async function walk(
     const ingredient = await database.ingredients.get(line.ingredientId);
     if (!ingredient) continue;
     if (ingredient.kind === 'basic') {
-      sources.push({ ingredient: ingredient.name, via, contains: ingredient.allergens, mayContain: [], unconfirmed: false });
+      sources.push({ ingredient: ingredient.name, via, contains: ingredient.allergens ?? [], mayContain: [], unconfirmed: false, notRecorded: ingredient.allergens === null });
       continue;
     }
     const product = productForLine(line, products, productKitchen);
@@ -120,7 +120,7 @@ export async function dishAllergens(dishId: Id, kitchenId: KitchenId, database: 
     }
     const { line, ingredient } = entry;
     if (ingredient.kind === 'basic') {
-      sources.push({ ingredient: ingredient.name, via: [], contains: ingredient.allergens, mayContain: [], unconfirmed: false, onDish: true });
+      sources.push({ ingredient: ingredient.name, via: [], contains: ingredient.allergens ?? [], mayContain: [], unconfirmed: false, notRecorded: ingredient.allergens === null, onDish: true });
       continue;
     }
     const product = productForLine(line, products, productKitchen);

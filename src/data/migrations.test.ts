@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DISHES_V8, MepDatabase, SCHEMA_V1, TABLES_ADDED } from './db';
+import { ASSIGNMENTS_V10, DISH_LINES_V10, DISHES_V8, MepDatabase, SCHEMA_V1, TABLES_ADDED } from './db';
 import { newId } from './ids';
 import { importData } from './importData';
 
@@ -27,7 +27,7 @@ describe('upgrading a version 1 database already on the phone', () => {
 
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(10);
+    expect(upgraded.verno).toBe(11);
     expect(await upgraded.kitchens.get('none')).toMatchObject({ name: 'No kitchen', usualSectionId: null });
     expect(await upgraded.settings.get('storage.marker')).toEqual({ key: 'storage.marker', value: '2026-11-24T18:00:00.000Z' });
     expect(await upgraded.services.get('s1')).toMatchObject({
@@ -140,7 +140,7 @@ describe('dishes use ingredients directly (v10)', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(10);
+    expect(upgraded.verno).toBe(11);
     // Every old line is a component line, unchanged apart from the new fields.
     expect(await upgraded.dishComponents.get('dc-jus')).toEqual({
       ...v9.dishComponents[1],
@@ -196,5 +196,44 @@ describe('dishes use ingredients directly (v10)', () => {
       expect((await database.dishes.toArray()).map((d) => d.name)).toEqual(['Kept']);
       database.close();
     });
+  });
+});
+
+describe('ingredients’ allergens not recorded until set (v11, DECISION 70)', () => {
+  const row = (fields: object) => ({ createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-02-02T00:00:00.000Z', ...fields });
+  const ingredients = [
+    row({ id: 'butter', name: 'Butter', aliases: [], kind: 'basic', allergens: ['milk'], density: null, yieldLossPercent: null, unitWeights: {} }),
+    row({ id: 'salt', name: 'Salt', aliases: [], kind: 'basic', allergens: [], density: null, yieldLossPercent: null, unitWeights: {} }),
+  ];
+
+  it('on the phone: an empty list becomes not recorded, a recorded one stays, timestamps kept', async () => {
+    const name = `v10-${newId()}`;
+    names.push(name);
+    const old = new Dexie(name);
+    old.version(10).stores({ ...SCHEMA_V1, dishes: DISHES_V8, dishComponents: DISH_LINES_V10, menuSectionAssignments: ASSIGNMENTS_V10, ...TABLES_ADDED });
+    await old.open();
+    await old.table('ingredients').bulkAdd(ingredients);
+    old.close();
+
+    const upgraded = new MepDatabase(name);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(11);
+    expect(await upgraded.ingredients.get('butter')).toEqual(ingredients[0]);
+    expect(await upgraded.ingredients.get('salt')).toEqual({ ...ingredients[1], allergens: null });
+    upgraded.close();
+  });
+
+  it('the same from an older export; a v11 export keeps a chosen “none”', async () => {
+    for (const [schemaVersion, expected] of [[10, null], [11, []]] as const) {
+      const name = `import-v${schemaVersion}-${newId()}`;
+      names.push(name);
+      const database = new MepDatabase(name);
+      await database.open();
+      const file = { format: 'mep-export', formatVersion: 1, schemaVersion, tables: { ingredients } };
+      await importData(zipSync({ 'data.json': strToU8(JSON.stringify(file)) }), database);
+      expect((await database.ingredients.get('salt'))!.allergens).toEqual(expected);
+      expect((await database.ingredients.get('butter'))!.allergens).toEqual(['milk']);
+      database.close();
+    }
   });
 });

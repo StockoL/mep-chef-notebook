@@ -132,7 +132,7 @@ Lines are stored against a base yield. Components scale by yield ("make 3 litres
 
 ## Ingredients
 
-- Basic ingredients have fixed allergens and need no brand.
+- Basic ingredients have fixed allergens and need no brand. A new ingredient's allergens are "not recorded" until the chef picks them or "None of the 14"; until then nothing using it reads as complete (DECISION 70).
 - Bought-in ingredients point at a specific product per kitchen: supplier, brand, pack, "contains" and "may contain" (kept separate, at the detail a matrix needs: which cereal, which tree nut), a photo of the label or spec sheet, and the date checked.
 - A house variation's lines point at the product that kitchen actually uses. A line using a bought-in ingredient with no product chosen shows "Not confirmed: which mayonnaise?"; allergens are only shown as complete when every line is confirmed. Changing a product re-checks every component that uses it.
 - Each ingredient has its own page: every dish and component that uses it (dishes using it directly marked "on the dish"), the techniques applied to it in the book (from steps and prep notes: "celeriac, julienne"; "beets, pickled"), ideas that mention it, its products and prices, and its allergens. Looking up "carrot" shows every way it's been used, and therefore ways it could be used, all drawn from the chef's own book. No outside suggestions.
@@ -337,7 +337,7 @@ Phase 0 creates this whole schema, including entities whose screens arrive later
 | Version | variation, parent, created, change note | Every edit |
 | Line | version, ingredient or component, product, quantity, unit, prep note, order | |
 | Step | version, order, text, mode, minutes min/max, equipment type + setting, depends on, scales with, hold, pausable, pause blocker, critical point, at service, confirmed | |
-| Ingredient | name, aliases, kind (basic/bought-in), allergens (basic only), density, yield loss | |
+| Ingredient | name, aliases, kind (basic/bought-in), allergens (basic only; `null` = not recorded yet, `[]` = none, DECISION 70), density, yield loss | |
 | Product | ingredient, kitchen, supplier, brand, pack + unit, contains, may contain, label photo, checked on, price, price date | |
 | Technique | name, aliases, category, notes, mistakes, media | |
 | TechniqueVariant | technique, context, notes | |

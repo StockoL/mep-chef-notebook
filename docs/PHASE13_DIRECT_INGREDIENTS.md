@@ -265,7 +265,7 @@ Since DECISION 69:
 ### The seed
 
 - Louis checks `seed/proposed-split.json` (its "unsure" entries first: cucumber on the mackerel, hazelnut on the burrata, bread and butter).
-- Then `seed/dumbleton-hall.json` moves to the split format: each dish has `components: [{ name, type }]` and `ingredients: [name or { name, prepNote }]`. `loadSeed` reads it, creating typed components and direct ingredients; the old format is no longer read (the seed is test data, not a chef's notebook).
+- Then `seed/dumbleton-hall.json` moves to the split format. Done 30 Nov 2026, as one ordered list per dish so the menu's order is kept: `lines: [{ component, type } | { ingredient }]`; the two new types (Pastry and desserts, Ices and sorbets) are added by `loadSeed`; `proposed-split.json` is removed. `loadSeed` reads it, creating typed components and direct ingredients; the old format is no longer read (the seed is test data, not a chef's notebook).
 - Update tests that rely on seed counts and overlaps.
 - Louis's own notebook isn't reseeded: anything he loaded from the old seed is tidied through the review list.
 

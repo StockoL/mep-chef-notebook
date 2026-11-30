@@ -430,7 +430,7 @@ export async function deleteDish(id: Id, database: MepDatabase = appDb): Promise
 // ─── Ingredients ──────────────────────────────────────────────────────────
 
 function newIngredient(name: string): Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'> {
-  return { name: capitalise(cleanName(name)), aliases: [], kind: 'basic', allergens: [], density: null, yieldLossPercent: null, unitWeights: {} };
+  return { name: capitalise(cleanName(name)), aliases: [], kind: 'basic', allergens: null, density: null, yieldLossPercent: null, unitWeights: {} };
 }
 
 /** Finds an ingredient by name or alias, or creates it. */

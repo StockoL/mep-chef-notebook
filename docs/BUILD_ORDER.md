@@ -177,7 +177,7 @@ Goal: a dish holds the ingredients it uses directly (watercress, butter, finishi
   - "also used elsewhere"
   - section lists, counts and draft orders, where a direct ingredient is something the section keeps
 - Adding a dish to today's sheet still adds its components; whether direct ingredients appear as "check you have" items is decided in the proposal.
-- Nothing converts one-ingredient components automatically. Optionally, a review list shows one-ingredient components so the chef can turn artificial ones (e.g. "Basil" from the seed) into direct ingredients, one at a time, with undo. `seed/proposed-split.json` from the feel pass feeds this once Louis has checked it.
+- Nothing converts one-ingredient components automatically. Optionally, a review list shows one-ingredient components so the chef can turn artificial ones (e.g. "Basil" from the seed) into direct ingredients, one at a time, with undo. The seed now uses the split Louis checked (dish `lines`, components typed).
 - Tests: migration, export round trip, and allergens, costing and scaling for dishes that mix both.
 
 Done when: a dish can list "watercress, to finish" without a component, its allergens, cost and scaled amounts include it, and every existing dish looks and costs exactly as before.

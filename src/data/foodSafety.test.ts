@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseShorthand } from '../core/ingredients/shorthand';
 import { componentAllergens, dishAllergens } from './allergens';
+import { addDishLine } from './dishLines';
 import type { MepDatabase } from './db';
 import { getBatchLabel, getTargets, makeBatch, setInitials, setShelfLife, setTarget, shelfLifeFor } from './foodSafety';
 import { createKitchen, setPlace } from './kitchens';
-import { addComponentToDish, createComponent, createDish, getComponentDetails, getVariationInUse, saveLines, updateComponent, updateIngredient } from './library';
+import { addComponentToDish, createComponent, createDish, createIngredient, getComponentDetails, getVariationInUse, saveLines, updateComponent, updateIngredient } from './library';
 import { getListItems } from './lists';
 import { createProduct, deleteProduct, markChecked, setLineProduct, updateProduct } from './products';
 import { restoreSnapshot } from './snapshot';
@@ -34,6 +35,7 @@ describe('allergens through components (FS1, FS5)', () => {
     const mayo = await ingredient('Mayonnaise');
     await updateIngredient(mayo.id, { kind: 'bought-in' }, db);
     await updateIngredient((await ingredient('Dijon')).id, { allergens: ['mustard'] }, db);
+    await updateIngredient((await ingredient('Celeriac')).id, { allergens: [] }, db); // "None of the 14"
 
     let allergens = await componentAllergens(remoulade, kitchenId, null, db);
     expect(allergens.complete).toBe(false);
@@ -104,10 +106,29 @@ describe('allergens are never “none” when nothing is recorded (FEEL_PASS 1)'
     const garnish = await createComponent('Garnish', kitchenId, db);
     const allergens = await dishOf(chips, garnish);
     expect(allergens).toMatchObject({ empty: false, complete: false, unrecorded: ['Garnish'] });
+    await updateIngredient((await ingredient('Potatoes')).id, { allergens: [] }, db);
     expect((await dishOf(chips)).complete).toBe(true);
   });
 
-  it('nothing in the Dumbleton seed (all drafts, no lines) reads as confirmed or “none”', async () => {
+  it('a basic ingredient is "not recorded" until the chef sets its allergens, "None of the 14" included (DECISION 70)', async () => {
+    const chips = await recipe('Chips', 'potatoes 1kg');
+    const potatoes = await ingredient('Potatoes');
+    expect(potatoes.allergens).toBeNull();
+    expect(await componentAllergens(chips, kitchenId, null, db)).toMatchObject({ complete: false, notRecorded: ['Potatoes'], contains: [] });
+
+    // Used directly on a dish: named "on the dish".
+    const dish = await createDish('Warm croissant', kitchenId, db);
+    const croissant = await createIngredient('Croissant', db);
+    await addDishLine(dish, { kind: 'ingredient', id: croissant }, {}, db);
+    expect(await dishAllergens(dish, kitchenId, db)).toMatchObject({ complete: false, notRecorded: ['Croissant (on the dish)'] });
+
+    await updateIngredient(croissant, { allergens: [] }, db);
+    expect(await dishAllergens(dish, kitchenId, db)).toMatchObject({ complete: true, notRecorded: [], contains: [] });
+    await updateIngredient(croissant, { allergens: ['cereals-gluten:wheat', 'milk', 'eggs'] }, db);
+    expect((await dishAllergens(dish, kitchenId, db)).contains.map((c) => c.label)).toEqual(['Cereals containing gluten', 'Eggs', 'Milk']);
+  });
+
+  it('nothing in the Dumbleton seed (draft components, ingredients with nothing recorded) reads as confirmed or “none”', async () => {
     const seedKitchen = await loadSeed(db);
     for (const dish of await db.dishes.toArray()) expect((await dishAllergens(dish.id, seedKitchen, db)).complete, dish.name).toBe(false);
     for (const c of await db.components.toArray()) expect((await componentAllergens(c.id, seedKitchen, null, db)).complete, c.name).toBe(false);

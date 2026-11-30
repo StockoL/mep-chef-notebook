@@ -392,9 +392,13 @@ export interface Ingredient extends Row {
   name: string;
   aliases: string[];
   kind: 'basic' | 'bought-in';
-  /** For basic ingredients; bought-in ones get theirs from a Product. */
-  /** The 14, or a sub-type: "tree-nuts:hazelnut" (DECISIONS 52). */
-  allergens: AllergenCode[];
+  /**
+   * For basic ingredients; bought-in ones get theirs from a Product. The 14,
+   * or a sub-type: "tree-nuts:hazelnut" (DECISIONS 52). [] is "none", recorded
+   * by the chef; null is not recorded yet, so nothing using it reads as
+   * complete (schema v11, DECISION 70).
+   */
+  allergens: AllergenCode[] | null;
   /** Grams per millilitre, for volume ↔ weight. */
   density: number | null;
   /**

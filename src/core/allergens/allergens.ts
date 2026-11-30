@@ -96,6 +96,8 @@ export interface AllergenSource {
   mayContain: readonly string[];
   /** A bought-in ingredient with no product chosen: its allergens aren't known (FS5). */
   unconfirmed: boolean;
+  /** A basic ingredient whose allergens nobody has recorded yet (not even "none"). */
+  notRecorded?: boolean;
   /** Used directly on the dish, not inside a component (DECISIONS 66): "Watercress (on the dish)". */
   onDish?: boolean;
 }
@@ -121,11 +123,14 @@ export interface AllergenSummary {
    * Cod)"): their allergens aren't known, so the whole isn't either.
    */
   unrecorded: string[];
+  /** "Croissant (on the dish)": a basic ingredient whose allergens aren't recorded yet. */
+  notRecorded: string[];
   /** No ingredients recorded anywhere: nothing is known yet. */
   empty: boolean;
   /**
    * Complete only when there is at least one ingredient, every part has
-   * ingredients, and every line is confirmed. Never vacuously true.
+   * ingredients, every basic ingredient's allergens are recorded, and every
+   * line is confirmed. Never vacuously true.
    */
   complete: boolean;
 }
@@ -168,7 +173,8 @@ export function summariseAllergens(sources: readonly AllergenSource[], unrecorde
     mayContain: findings(sources, (s) => s.mayContain).filter((m) => !known.has(m.allergen)),
     unconfirmed: [...new Set(sources.filter((s) => s.unconfirmed).map(sourceName))],
     unrecorded: [...new Set(unrecorded)],
+    notRecorded: [...new Set(sources.filter((s) => s.notRecorded).map(sourceName))],
     empty,
-    complete: !empty && unrecorded.length === 0 && sources.every((s) => !s.unconfirmed),
+    complete: !empty && unrecorded.length === 0 && sources.every((s) => !s.unconfirmed && !s.notRecorded),
   };
 }

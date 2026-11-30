@@ -55,7 +55,7 @@ Library → ••• → Tidy one-ingredient components. Each candidate with wh
 
 ### Ingredient
 
-Everything that uses it (dishes, those using it directly marked "on the dish", and components), techniques applied to it (prep notes on dishes included), ideas that mention it, then products, prices and allergens.
+Everything that uses it (dishes, those using it directly marked "on the dish", and components), techniques applied to it (prep notes on dishes included), ideas that mention it, then products, prices and allergens. A basic ingredient's allergens start "Not recorded yet"; "None of the 14" records none on purpose (DECISION 70).
 
 ### Plan
 

@@ -236,3 +236,6 @@ A dish is made of components and ingredients used directly, in the order the che
 - Library → ••• → Tidy one-ingredient components: offers "Basil" (no method, one line of basil) but never a preparation or anything with a method, history or another use; one tap converts it with Undo, or keeps it.
 - Deleting a component a dish uses is now refused (it used to take it off the dish).
 - After testing on a real notebook (DECISION 69): the tidy list splits cut names ("Chopped parsley" → parsley, chopped), lists empty "sounds made" components apart for the chef to mark as bought in, and converts components used in other recipes everywhere (Butter), with Undo.
+- Seed: each dish's lines are components (typed) and ingredients used directly, as Louis checked the split; `proposed-split.json` removed.
+- Allergens (DECISION 70, schema v11): an ingredient's allergens are "not recorded" until set; "None of the 14" records none. Anything using a not-recorded ingredient isn't complete, and says which. Existing empty lists become not recorded.
+- Removed the pre-Phase 13 aliases (`DishComponent`, `removeComponentFromDish`, `moveDishComponent`, `menuComponentsForSection`).

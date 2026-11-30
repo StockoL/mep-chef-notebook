@@ -698,7 +698,16 @@ export function IngredientPage({ id = '' }: { id?: string }) {
 
       {ingredient.kind === 'basic' ? (
         <div class="flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
-          <AllergenPicker label="Allergens" value={ingredient.allergens} onChange={(allergens) => trackSave(updateIngredient(id, { allergens }))} />
+          <AllergenPicker
+            label="Allergens"
+            value={ingredient.allergens ?? []}
+            onChange={(allergens) => trackSave(updateIngredient(id, { allergens }))}
+            noneChosen={ingredient.allergens?.length === 0}
+            onNone={() => trackSave(updateIngredient(id, { allergens: [] }))}
+          />
+          {ingredient.allergens === null && (
+            <p class="field__hint">Not recorded yet: anything using it won’t read as complete until you pick its allergens or “None of the 14”.</p>
+          )}
           <Hint name="allergen-picker">Every recipe using it gathers these.</Hint>
         </div>
       ) : (

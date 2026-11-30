@@ -135,7 +135,7 @@ export type TableName = keyof typeof SCHEMA_V1 | keyof typeof TABLES_ADDED;
  * v10: dishes use ingredients directly; assignments are for a dish line.
  * (Row changes are in migrations.ts.)
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** Every table name, in schema order. */
 export const TABLE_NAMES = [...Object.keys(SCHEMA_V1), ...Object.keys(TABLES_ADDED)] as TableName[];
@@ -245,6 +245,19 @@ export class MepDatabase extends Dexie {
         this.keepTimestamps = true;
         try {
           await this.upgradeToV10(transaction);
+        } finally {
+          this.keepTimestamps = false;
+        }
+      });
+    // Schema v11 (DECISION 70): ingredients' allergens not recorded until set. Rows only.
+    this.version(11)
+      .stores({})
+      .upgrade(async (transaction) => {
+        this.keepTimestamps = true;
+        try {
+          for (const [table, fix] of Object.entries(ROW_FIXES[11] ?? {})) {
+            await transaction.table(table).toCollection().modify((row) => fix(row));
+          }
         } finally {
           this.keepTimestamps = false;
         }

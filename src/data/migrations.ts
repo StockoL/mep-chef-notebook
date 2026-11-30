@@ -138,6 +138,14 @@ export const ROW_FIXES: Record<number, Partial<Record<TableName, RowFix>>> = {
       row.dishLineId ??= null;
     },
   },
+  // Schema v11 (DECISION 70): an ingredient's allergens are "not recorded"
+  // (null) until the chef sets them. Before, [] meant both "none" and "never
+  // set"; it can't be told apart, so it becomes not recorded, the safe side.
+  11: {
+    ingredients: (row) => {
+      if (!Array.isArray(row.allergens) || row.allergens.length === 0) row.allergens = null;
+    },
+  },
 };
 
 type Assignment = { id: string; menuDishId: string; dishLineId?: string | null; componentId?: string | null };
