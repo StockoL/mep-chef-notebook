@@ -235,3 +235,4 @@ A dish is made of components and ingredients used directly, in the order the che
 - Ingredient page lists dishes using it directly; search finds a dish by a direct ingredient; techniques read dish prep notes; "also used elsewhere" covers direct ingredients and works from an ingredient on the sheet.
 - Library → ••• → Tidy one-ingredient components: offers "Basil" (no method, one line of basil) but never a preparation or anything with a method, history or another use; one tap converts it with Undo, or keeps it.
 - Deleting a component a dish uses is now refused (it used to take it off the dish).
+- After testing on a real notebook (DECISION 69): the tidy list splits cut names ("Chopped parsley" → parsley, chopped), lists empty "sounds made" components apart for the chef to mark as bought in, and converts components used in other recipes everywhere (Butter), with Undo.

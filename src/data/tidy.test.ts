@@ -42,7 +42,7 @@ async function onDish(dishName: string, componentId: Id, per = { amount: 5, unit
 const candidates = async () => (await listTidyCandidates(kitchenId, db)).map((c) => [c.component.name, c.reason]);
 
 describe('the review list (DECISION 68)', () => {
-  it('offers "Basil" and an empty "Apple", never "Pickled shallot", one with a method, history or another use', async () => {
+  it('offers "Basil", an empty "Apple" and one another recipe uses, never "Pickled shallot", one with a method or history', async () => {
     await onDish('Burrata', await component('Basil', 'basil 50g'));
     await onDish('Pork', await component('Apple'));
     await onDish('Pork', await component('Pickled shallot', 'shallot 200g'));
@@ -61,6 +61,17 @@ describe('the review list (DECISION 68)', () => {
     expect(await candidates()).toEqual([
       ['Apple', 'empty: no recipe yet, on 1 dish'],
       ['Basil', 'no method, one ingredient: basil, on 1 dish'],
+      ['Tarragon', 'no method, one ingredient: tarragon, on 1 dish and in 1 recipe'],
+    ]);
+  });
+
+  it('a cut name is likely; an empty one that sounds made is listed to check', async () => {
+    await onDish('Lamb', await component('Chopped parsley'));
+    await onDish('Lamb', await component('Chive oil'));
+    const list = await listTidyCandidates(kitchenId, db);
+    expect(list.map((c) => [c.component.name, c.group, c.ingredientName, c.prepNote])).toEqual([
+      ['Chive oil', 'check', 'Chive oil', ''],
+      ['Chopped parsley', 'likely', 'Parsley', 'chopped'],
     ]);
   });
 
@@ -133,6 +144,48 @@ describe('Use basil directly', () => {
     const result = await useIngredientDirectly(basil, kitchenId, db);
     expect(result).toMatchObject({ removed: false, stillUsedBy: ['the Fish section list'] });
     expect(await db.components.get(basil)).toBeDefined();
+  });
+
+  it('"Chopped parsley" becomes parsley, chopped (with the line’s own note), using the Parsley already there', async () => {
+    await component('Salsa verde', 'parsley 50g');
+    const parsleyId = (await db.ingredients.where('name').equals('Parsley').first())!.id;
+    const chopped = await component('Chopped parsley');
+    const dish = await onDish('Lamb', chopped);
+    const line = (await db.dishComponents.where('dishId').equals(dish).first())!;
+    await db.dishComponents.update(line.id, { prepNote: 'to finish' });
+    const result = await useIngredientDirectly(chopped, kitchenId, db);
+    expect(result).toMatchObject({ removed: true, createdIngredientId: null });
+    expect(await db.dishComponents.get(line.id)).toMatchObject({ componentId: null, ingredientId: parsleyId, prepNote: 'chopped, to finish', inPrep: null });
+    await undoTidy(result, db);
+    expect(await db.dishComponents.get(line.id)).toMatchObject({ componentId: chopped, ingredientId: null, prepNote: 'to finish' });
+  });
+
+  it('"Chive oil", bought in: the dish uses a new Chive oil ingredient', async () => {
+    const oil = await component('Chive oil');
+    const dish = await onDish('Mackerel', oil);
+    const result = await useIngredientDirectly(oil, kitchenId, db);
+    expect((await getDishDetails(dish, db))!.ingredients.map((i) => i.ingredient.name)).toEqual(['Chive oil']);
+    expect(await db.components.get(oil)).toBeUndefined();
+    await undoTidy(result, db);
+    expect(await db.ingredients.get(result.createdIngredientId!)).toBeUndefined();
+  });
+
+  it('"Butter" used in another recipe: that recipe’s lines (every version) become butter too, and the component goes; Undo restores', async () => {
+    const butter = await component('Butter');
+    await onDish('Steak', butter);
+    const sauce = await component('Beurre blanc', 'shallot 20g');
+    const versionId = (await getVariationInUse(sauce, kitchenId, db))!.currentVersionId!;
+    const recipeLine = await db.lines.add({ versionId, ingredientId: null, componentId: butter, productId: null, quantity: 250, unit: 'g', prepNote: 'cold, diced', order: 1 });
+    const before = (await db.lines.get(recipeLine))!;
+
+    const result = await useIngredientDirectly(butter, kitchenId, db);
+    expect(result).toMatchObject({ removed: true, dishLines: 1, recipeLines: 1 });
+    expect(await db.lines.get(recipeLine)).toMatchObject({ componentId: null, ingredientId: result.createdIngredientId, quantity: 250, unit: 'g', prepNote: 'cold, diced' });
+    expect(await db.components.get(butter)).toBeUndefined();
+
+    await undoTidy(result, db);
+    expect(await db.lines.get(recipeLine)).toEqual(before);
+    expect(await db.components.get(butter)).toBeDefined();
   });
 
   it('refuses one that may not be offered', async () => {

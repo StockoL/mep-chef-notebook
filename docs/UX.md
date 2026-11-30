@@ -51,7 +51,7 @@ Add to the dish: one search box for components and ingredients, labelled; shorth
 
 ### Tidy one-ingredient components
 
-Library → ••• → Tidy one-ingredient components. Each candidate with why it's offered ("no method, one ingredient: basil, on 2 dishes"), "Use basil directly" and "Keep as a component". One tap each, Undo on every conversion, no "all"; "Export a backup first" at the top. Anything with a method, history, records or another use is never listed (DECISION 68).
+Library → ••• → Tidy one-ingredient components. Each candidate with why it's offered ("no method, one ingredient: basil, on 2 dishes"), "Use basil directly" and "Keep as a component". One tap each, Undo on every conversion, no "all"; "Export a backup first" at the top. A cut in the name becomes the prep note ("Use parsley, chopped"). Below, "Sounds made here: check these": empty components whose name sounds made ("Chive oil"), with "It's bought in: use as an ingredient". Anything with a method, history or records is never listed (DECISIONS 68–69).
 
 ### Ingredient
 

@@ -9,7 +9,7 @@
  * gathers what's known about each component and does the conversion.
  */
 
-import { eligibility, type ComponentFacts } from '../core/dishes/artificial';
+import { eligibility, type ComponentFacts, type Eligibility } from '../core/dishes/artificial';
 import { mentionedIds } from '../core/techniques/mentions';
 import { db as appDb, type MepDatabase } from './db';
 import { createIngredient, deleteUnusedIngredients, getVariationInUse } from './library';
@@ -21,11 +21,20 @@ const KEPT_KEY = 'tidy.kept';
 
 export interface TidyCandidate {
   component: Component;
+  /**
+   * 'likely': only an ingredient as far as Mep can tell. 'check': empty, but
+   * its name sounds made here ("Chive oil"); the chef says if it's bought in.
+   */
+  group: 'likely' | 'check';
   /** "no method, one ingredient: basil, on 2 dishes". */
   reason: string;
   /** The ingredient its dish lines would use ("Basil"). */
   ingredientName: string;
+  /** The prep note its lines would get, from a cut in the name ("chopped"), or ''. */
+  prepNote: string;
   dishCount: number;
+  /** Other recipes using it, whose lines become the ingredient too. */
+  recipeCount: number;
   /** What would still use the component afterwards, so it would stay: "the Fish section list". */
   stillUsedBy: string[];
 }
@@ -42,7 +51,7 @@ async function factsFor(component: Component, kitchenId: KitchenId, database: Me
   const stepKey = (k: string | null) => Boolean(k?.startsWith(`${id}|`));
   const [steps, usedIn, notes, batches, timings, partRuns, sheetItems, waste, rules, items] = await Promise.all([
     database.steps.where('versionId').anyOf(versionIds).count(),
-    database.lines.where('componentId').equals(id).count(),
+    recipesUsing(id, database),
     database.notes.filter((n) => n.links.some((l) => (l.kind === 'component' && l.id === id) || (l.kind === 'variation' && variations.some((v) => v.id === l.id)))).count(),
     database.batches.where('componentId').equals(id).count(),
     database.timings.filter((t) => stepKey(t.stepKey)).count(),
@@ -82,6 +91,14 @@ async function factsFor(component: Component, kitchenId: KitchenId, database: Me
   };
 }
 
+/** How many other components' recipes (any version) use this one. */
+async function recipesUsing(componentId: Id, database: MepDatabase): Promise<number> {
+  const lines = await database.lines.where('componentId').equals(componentId).toArray();
+  const versions = await database.versions.bulkGet([...new Set(lines.map((l) => l.versionId))]);
+  const variations = await database.variations.bulkGet([...new Set(versions.map((v) => v?.variationId ?? ''))]);
+  return new Set(variations.map((v) => v?.componentId).filter(Boolean)).size;
+}
+
 /** What else, after converting its dish lines, would still use a component (so it stays). */
 async function stillUsedBy(componentId: Id, database: MepDatabase): Promise<string[]> {
   const items = await database.sectionItems.where('componentId').equals(componentId).toArray();
@@ -98,14 +115,42 @@ export async function listTidyCandidates(kitchenId: KitchenId, database: MepData
     if (kept.has(component.id)) continue;
     const dishCount = new Set(lines.filter((l) => l.componentId === component.id).map((l) => l.dishId)).size;
     if (dishCount === 0) continue;
-    const verdict = eligibility(await factsFor(component, kitchenId, database));
+    const facts = await factsFor(component, kitchenId, database);
+    const verdict = eligibility(facts);
     if (!verdict.offer) continue;
-    const ingredientName = verdict.kind === 'one-ingredient' ? verdict.ingredientName : component.name;
-    const on = `on ${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'}`;
-    const reason = verdict.kind === 'empty' ? `empty: no recipe yet, ${on}` : `no method, one ingredient: ${ingredientName.toLowerCase()}, ${on}`;
-    out.push({ component, reason, ingredientName, dishCount, stillUsedBy: await stillUsedBy(component.id, database) });
+    const { ingredientName, prepNote } = target(verdict, component.name);
+    const recipeCount = facts.usedInComponents;
+    const on = `on ${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'}${recipeCount ? ` and in ${recipeCount} ${recipeCount === 1 ? 'recipe' : 'recipes'}` : ''}`;
+    const reason =
+      verdict.kind === 'cut'
+        ? `${ingredientName.toLowerCase()}, ${prepNote}: ${on}`
+        : verdict.kind === 'one-ingredient'
+          ? `no method, one ingredient: ${ingredientName.toLowerCase()}, ${on}`
+          : `empty: no recipe yet, ${on}`;
+    out.push({
+      component,
+      group: verdict.offer === 'check' ? 'check' : 'likely',
+      reason,
+      ingredientName,
+      prepNote,
+      dishCount,
+      recipeCount,
+      stillUsedBy: await stillUsedBy(component.id, database),
+    });
   }
   return out;
+}
+
+/** The ingredient and prep note a component would become. */
+function target(verdict: Exclude<Eligibility, { offer: false }>, componentName: string): { ingredientName: string; prepNote: string } {
+  if (verdict.kind === 'cut') return { ingredientName: verdict.ingredientName, prepNote: verdict.prepNote };
+  if (verdict.kind === 'one-ingredient') return { ingredientName: verdict.ingredientName, prepNote: '' };
+  return { ingredientName: componentName, prepNote: '' };
+}
+
+/** "chopped" + "to finish" → "chopped, to finish"; either alone as it is. */
+function joinNotes(cut: string, own: string): string {
+  return [cut, own.trim()].filter(Boolean).join(', ');
 }
 
 /** "Keep as a component": remembered, and hidden from the list. */
@@ -124,6 +169,8 @@ export interface TidyResult {
   /** Otherwise, what still uses it. */
   stillUsedBy: string[];
   dishLines: number;
+  /** Lines in other recipes that now use the ingredient. */
+  recipeLines: number;
 }
 
 /**
@@ -137,12 +184,15 @@ export async function useIngredientDirectly(componentId: Id, kitchenId: KitchenI
   const component = await database.components.get(componentId);
   if (!component) throw new Error('That component no longer exists.');
   const verdict = eligibility(await factsFor(component, kitchenId, database));
-  if (!verdict.offer) throw new Error(`“${component.name}” can’t be tidied: ${verdict.why}.`);
+  if (verdict.offer === false) throw new Error(`“${component.name}” can’t be tidied: ${verdict.why}.`);
 
+  const { ingredientName, prepNote } = target(verdict, component.name);
   const variation = await getVariationInUse(componentId, kitchenId, database);
-  const recipeLine = verdict.kind === 'one-ingredient' && variation?.currentVersionId ? (await database.lines.where('versionId').equals(variation.currentVersionId).toArray())[0] : undefined;
+  const ownLines = variation?.currentVersionId ? await database.lines.where('versionId').equals(variation.currentVersionId).toArray() : [];
+  const recipeLine = verdict.kind === 'empty' || verdict.kind === 'sounds-made' ? undefined : ownLines[0];
   const before = new Set((await database.ingredients.toArray()).map((i) => i.id));
-  const ingredientId = recipeLine?.ingredientId ?? (await createIngredient(component.name, database));
+  // An existing ingredient of that name is used ("Parsley"); otherwise one is made.
+  const ingredientId = recipeLine?.ingredientId ?? (await createIngredient(ingredientName, database));
   const createdIngredientId = before.has(ingredientId) ? null : ingredientId;
   // A product chosen on the recipe line is one of this ingredient's: the dish keeps it.
   const productId = recipeLine?.productId ?? null;
@@ -151,11 +201,17 @@ export async function useIngredientDirectly(componentId: Id, kitchenId: KitchenI
     const dishComponents = await database.dishComponents.where('componentId').equals(componentId).toArray();
     const menuSectionAssignments = await database.menuSectionAssignments.where('dishLineId').anyOf(dishComponents.map((l) => l.id)).toArray();
     for (const line of dishComponents) {
-      await database.dishComponents.update(line.id, { componentId: null, ingredientId, productId, inPrep: null });
+      await database.dishComponents.update(line.id, { componentId: null, ingredientId, productId, prepNote: joinNotes(prepNote, line.prepNote), inPrep: null });
     }
     for (const a of menuSectionAssignments) await database.menuSectionAssignments.update(a.id, { componentId: null, ingredientId });
+    // Other recipes using it ("Butter" in a sauce), in every version so history
+    // never points at a component that's gone: the line becomes the ingredient.
+    const recipeLines = await database.lines.where('componentId').equals(componentId).toArray();
+    for (const line of recipeLines) {
+      await database.lines.update(line.id, { componentId: null, ingredientId, productId, prepNote: joinNotes(prepNote, line.prepNote) });
+    }
 
-    const snapshot: Snapshot = { dishComponents, menuSectionAssignments };
+    const snapshot: Snapshot = { dishComponents, menuSectionAssignments, lines: recipeLines };
     const users = await stillUsedBy(componentId, database);
     if (users.length === 0) {
       const variations = await database.variations.where('componentId').equals(componentId).toArray();
@@ -165,9 +221,9 @@ export async function useIngredientDirectly(componentId: Id, kitchenId: KitchenI
       await database.variations.bulkDelete(variations.map((v) => v.id));
       await database.versions.bulkDelete(versions.map((v) => v.id));
       await database.lines.bulkDelete(lines.map((l) => l.id));
-      Object.assign(snapshot, { components: [component], variations, versions, lines });
+      Object.assign(snapshot, { components: [component], variations, versions, lines: [...recipeLines, ...lines] });
     }
-    return { snapshot, createdIngredientId, removed: users.length === 0, stillUsedBy: users, dishLines: dishComponents.length };
+    return { snapshot, createdIngredientId, removed: users.length === 0, stillUsedBy: users, dishLines: dishComponents.length, recipeLines: recipeLines.length };
   });
 }
 

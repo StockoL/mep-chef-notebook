@@ -225,7 +225,7 @@ Any of these makes a component ineligible, and it is never offered:
 - it has a method (any step)
 - it has a template applied
 - it has more than one line, or one line plus a prep note that is a technique ("julienne", "pickled")
-- it's used inside another component
+- ~~it's used inside another component~~ (allowed since DECISION 69: those recipe lines are converted too)
 - it has history beyond creation: versions with edits (renames included), variations, attempts, ideas, batches or labels, timings, partRuns, sheet items, waste entries
 - it has a house rule (shelf life) or a section-list par of its own
 - its name says it's a preparation: a word in the step reader's verb list or a known preparation word (pickled, cured, confit, roasted, brown, purée, gel, crumb, oil, butter as a made thing, sorbet, ice cream, sauce, dressing, dough). This list is in `src/core/` and testable.
@@ -233,6 +233,10 @@ Any of these makes a component ineligible, and it is never offered:
 It's offered for conversion only when none of those hold and it is:
 - empty (no lines, no method), or
 - one line naming an ingredient with the same or nearly the same name ("Basil" → basil) and nothing else.
+
+Since DECISION 69:
+- a name that is an ingredient plus a cut ("Chopped parsley", "Parsley chopped", "Shallot dice", "Shallot (thinly sliced)") is offered as that ingredient, with the cut as the prep note ("parsley, chopped"); a cut is knife work or picking, never cooking (`splitCutName`);
+- an empty component whose name says it's a preparation is listed apart, under "Sounds made here: check these", with "It's bought in: use as an ingredient" and "Keep as a component".
 
 ### The review list
 

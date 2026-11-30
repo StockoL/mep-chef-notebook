@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eligibility, nameSaysPreparation, type ComponentFacts } from './artificial';
+import { eligibility, nameSaysPreparation, splitCutName, type ComponentFacts } from './artificial';
 
 const facts = (fields: Partial<ComponentFacts> = {}, history: Partial<ComponentFacts['history']> = {}): ComponentFacts => ({
   name: 'Basil',
@@ -23,7 +23,7 @@ describe('nameSaysPreparation', () => {
     '"%s" is a preparation',
     (name) => expect(nameSaysPreparation(name)).toBe(true),
   );
-  it.each(['Basil', 'Apple', 'Olive oil', 'Butter', 'Watercress', 'Maldon salt', 'Double cream', 'Crème fraîche', 'Lemon', 'Honey', 'Sesame oil', 'Lemon juice', 'Cotswold Brie', 'Pumpkin seeds', 'Cavolo nero', 'Pine nuts'])('"%s" is not', (name) =>
+  it.each(['Basil', 'Apple', 'Olive oil', 'Butter', 'Watercress', 'Maldon salt', 'Double cream', 'Crème fraîche', 'Lemon', 'Honey', 'Sesame oil', 'Lemon juice', 'Cotswold Brie', 'Pumpkin seeds', 'Cavolo nero', 'Pine nuts', 'Micro mix cress'])('"%s" is not', (name) =>
     expect(nameSaysPreparation(name)).toBe(false),
   );
 });
@@ -58,9 +58,42 @@ describe('eligibility (DECISION 68)', () => {
     expect(eligibility(facts({}, history))).toMatchObject({ offer: false });
   });
 
-  it('never offers one used in another recipe, with a house rule or a par', () => {
-    expect(eligibility(facts({ usedInComponents: 1 }))).toMatchObject({ offer: false });
+  it('never offers one with a house rule or a par; another recipe using it is fine (converted too)', () => {
     expect(eligibility(facts({ houseRules: 1 }))).toMatchObject({ offer: false });
     expect(eligibility(facts({ parItems: 1 }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ name: 'Butter', usedInComponents: 1 }))).toEqual({ offer: true, kind: 'empty' });
   });
+
+  it('offers a cut name as the ingredient with that prep note', () => {
+    expect(eligibility(facts({ name: 'Chopped parsley' }))).toEqual({ offer: true, kind: 'cut', ingredientName: 'Parsley', prepNote: 'chopped' });
+    expect(eligibility(facts({ name: 'Chopped parsley', lines: [line('Parsley')] }))).toEqual({ offer: true, kind: 'cut', ingredientName: 'Parsley', prepNote: 'chopped' });
+    expect(eligibility(facts({ name: 'Chopped parsley', hasMethod: true }))).toMatchObject({ offer: false });
+  });
+
+  it('lists an empty one that sounds made apart, for the chef to check; never one with a line', () => {
+    expect(eligibility(facts({ name: 'Chive oil' }))).toEqual({ offer: 'check', kind: 'sounds-made' });
+    expect(eligibility(facts({ name: 'Brioche' }))).toEqual({ offer: 'check', kind: 'sounds-made' });
+    expect(eligibility(facts({ name: 'Chive oil', lines: [line('Chives')] }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ name: 'Chive oil' }, { edited: true }))).toMatchObject({ offer: false });
+  });
+});
+
+describe('splitCutName', () => {
+  it.each([
+    ['Chopped parsley', 'Parsley', 'chopped'],
+    ['Parsley chopped', 'Parsley', 'chopped'],
+    ['Picked parsley', 'Parsley', 'picked'],
+    ['Finely chopped chives', 'Chives', 'finely chopped'],
+    ['Shallot dice', 'Shallot', 'diced'],
+    ['Red pepper dice', 'Red pepper', 'diced'],
+    ['Sliced fennel', 'Fennel', 'sliced'],
+    ['New potatoes (chopped)', 'New potatoes', 'chopped'],
+    ['Shallot (thinly sliced)', 'Shallot', 'thinly sliced'],
+    ['Pink grapefruit segments', 'Pink grapefruit', 'segmented'],
+    ['Lemon wedge', 'Lemon', 'wedges'],
+  ])('"%s" → %s, %s', (name, ingredientName, prepNote) => expect(splitCutName(name)).toEqual({ ingredientName, prepNote }));
+
+  it.each(['Parsley', 'Sourdough dice', 'Roasted beetroot wedges', 'Crushed peas', 'Pork jus (whole grain mustard)', 'Tuna (soy/sesame marinated)', 'Chopped'])('"%s" is not split', (name) =>
+    expect(splitCutName(name)).toBeNull(),
+  );
 });
