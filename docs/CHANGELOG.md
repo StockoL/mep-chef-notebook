@@ -239,3 +239,4 @@ A dish is made of components and ingredients used directly, in the order the che
 - Seed: each dish's lines are components (typed) and ingredients used directly, as Louis checked the split; `proposed-split.json` removed.
 - Allergens (DECISION 70, schema v11): an ingredient's allergens are "not recorded" until set; "None of the 14" records none. Anything using a not-recorded ingredient isn't complete, and says which. Existing empty lists become not recorded.
 - Removed the pre-Phase 13 aliases (`DishComponent`, `removeComponentFromDish`, `moveDishComponent`, `menuComponentsForSection`).
+- Allergens on dishes and components are one step from complete: each empty part asks "what goes in it?" (the names become its draft recipe), and each ingredient not recorded opens a sheet to record it; a component shows its allergens on the page in both modes, no longer folded.

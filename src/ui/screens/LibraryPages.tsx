@@ -146,6 +146,8 @@ export function ComponentPage({ id = '' }: { id?: string }) {
         {variation?.source === 'idea' && <IdeaFields key={variation.id} variation={variation} />}
         {variation && <YieldField key={variation.id} variation={variation} />}
         {variation && <LinesEditor key={`lines-${variation.id}`} variationId={variation.id} componentId={id} lines={lines} />}
+        {/* Its own lines are typed just above, so no "what goes in it?" box for itself. */}
+        {variation && kitchenId && <ComponentAllergens componentId={id} kitchenId={kitchenId} variationId={variation.id} skipQuick={id} />}
         {variation && <MethodEditor key={`steps-${variation.id}`} variation={variation} steps={steps} componentName={component.name} />}
         <ChipChoice
           label="Type"
@@ -180,9 +182,11 @@ export function ComponentPage({ id = '' }: { id?: string }) {
         <>
           {kitchenId && choice !== undefined && <ScaleControl componentId={id} kitchenId={kitchenId} choice={choice} variationId={variation?.id ?? null} />}
           {kitchenId && choice !== undefined && <IngredientRows componentId={id} kitchenId={kitchenId} choice={choice} variationId={variation?.id ?? null} />}
-          {variation && <MethodSteps variation={variation} steps={steps} onEdit={start} />}
         </>
       )}
+      {/* Allergens on the page itself, never folded away: what a guest asks about. */}
+      {variation && kitchenId && <ComponentAllergens componentId={id} kitchenId={kitchenId} variationId={variation.id} />}
+      {!empty && variation && <MethodSteps variation={variation} steps={steps} onEdit={start} />}
 
       {/* Everything else about the recipe, folded away (DECISIONS 54): the page opens on what you cook from. */}
       <MoreAbout storageKey="more.component" title="More about this recipe">
@@ -209,7 +213,6 @@ export function ComponentPage({ id = '' }: { id?: string }) {
           ))}
         </section>
 
-        {variation && kitchenId && <ComponentAllergens componentId={id} kitchenId={kitchenId} variationId={variation.id} />}
         {variation && kitchenId && <VariationActions componentId={id} kitchenId={kitchenId} shown={variation} />}
       </MoreAbout>
     </section>
@@ -845,7 +848,7 @@ function DishAtWork({ dishId, kitchenId }: { dishId: string; kitchenId: string }
 }
 
 /** A component's allergens, through every component it uses (FS1), for the variation shown. */
-function ComponentAllergens({ componentId, kitchenId, variationId }: { componentId: string; kitchenId: string; variationId: string }) {
+function ComponentAllergens({ componentId, kitchenId, variationId, skipQuick }: { componentId: string; kitchenId: string; variationId: string; skipQuick?: string }) {
   const allergens = useLiveQuery(() => componentAllergens(componentId, kitchenId, variationId), [componentId, kitchenId, variationId]);
-  return allergens ? <AllergenSummaryView allergens={allergens} kitchenId={kitchenId} /> : null;
+  return allergens ? <AllergenSummaryView allergens={allergens} kitchenId={kitchenId} skipQuick={skipQuick} /> : null;
 }

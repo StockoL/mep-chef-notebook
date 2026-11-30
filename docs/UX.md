@@ -40,8 +40,8 @@ Common path for a note: tap the bar → type → done.
 
 ### Component
 
-Reading: name; type, dishes and tags as one small line; whose recipe it is and its status ("House recipe · Dumbleton Hall · Draft: step 3: no time", the missing item a link into edit mode); variation chips when there are two or more; one scale control ("Makes 1kg · as written", tap for the scaling sheet); ingredients as rows (name left, amount right); the method as numbered steps with their chips and technique links; "More about this recipe" folded at the bottom (made a batch, used in, notes and attempts, allergens, versions).
-Edit: name, origin, another way, makes, the ingredients box and the method box, each with what Mep read straight underneath; type, tags, aliases, collections, delete.
+Reading: name; type, dishes and tags as one small line; whose recipe it is and its status ("House recipe · Dumbleton Hall · Draft: step 3: no time", the missing item a link into edit mode); variation chips when there are two or more; one scale control ("Makes 1kg · as written", tap for the scaling sheet); ingredients as rows (name left, amount right); allergens, never folded away; the method as numbered steps with their chips and technique links; "More about this recipe" folded at the bottom (made a batch, used in, notes and attempts, versions).
+Edit: name, origin, another way, makes, the ingredients box and the method box, each with what Mep read straight underneath, allergens between them; type, tags, aliases, collections, delete.
 
 ### Dish
 
@@ -52,6 +52,10 @@ Add to the dish: one search box for components and ingredients, labelled; shorth
 ### Tidy one-ingredient components
 
 Library → ••• → Tidy one-ingredient components. Each candidate with why it's offered ("no method, one ingredient: basil, on 2 dishes"), "Use basil directly" and "Keep as a component". One tap each, Undo on every conversion, no "all"; "Export a backup first" at the top. A cut in the name becomes the prep note ("Use parsley, chopped"). Below, "Sounds made here: check these": empty components whose name sounds made ("Chive oil"), with "It's bought in: use as an ingredient". Anything with a method, history or records is never listed (DECISIONS 68–69).
+
+### Allergens (dish and component)
+
+What it contains and may contain, each with where it comes from, and why it isn't complete, as counts in one line. Underneath, each gap is one step to fill: "Which mayonnaise?" (product), "Butter: record its allergens" (a sheet with the 14 and "None of the 14", saved as you tap), and for each part with nothing recorded "Roasted butternut: what goes in it?" (type the ingredients, amounts optional, Save: they become its draft recipe; only for an empty recipe). Allergens are still worked out from ingredients, never ticked on a component (DECISION 52).
 
 ### Ingredient
 

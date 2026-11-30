@@ -440,6 +440,10 @@ export async function createIngredient(name: string, database: MepDatabase = app
   return existing ? existing.id : database.ingredients.add(newIngredient(name));
 }
 
+export function getIngredient(id: Id, database: MepDatabase = appDb): Promise<Ingredient | undefined> {
+  return database.ingredients.get(id);
+}
+
 export function listIngredients(database: MepDatabase = appDb): Promise<Ingredient[]> {
   return database.ingredients.orderBy('name').toArray();
 }

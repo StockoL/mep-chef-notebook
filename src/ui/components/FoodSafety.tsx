@@ -11,11 +11,12 @@ import { useRef, useState } from 'preact/hooks';
 import { ALLERGENS, SUB_TYPES, allergenLabel, baseAllergen, type AllergenCode, type AllergenId } from '../../core/allergens/allergens';
 import { parsePrice } from '../../core/money/money';
 import { UNIT_CHOICES } from '../../core/units/units';
-import type { Allergens, UnconfirmedLine } from '../../data/allergens';
+import { writeWhatGoesIn, type Allergens, type UnconfirmedLine } from '../../data/allergens';
 import { setDishLineProduct } from '../../data/dishLines';
 import { menuGps } from '../../data/costing';
 import { deleteBatch, getBatchLabel, makeBatch, setInitials } from '../../data/foodSafety';
 import { getPlace } from '../../data/kitchens';
+import { getIngredient, updateIngredient } from '../../data/library';
 import { createProduct, deleteProduct, ensureSupplier, listProducts, listSuppliers, markChecked, setLineProduct, setProductLabelPhoto, updateProduct } from '../../data/products';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { Id, KitchenId, Product } from '../../data/types';
@@ -98,14 +99,21 @@ export function allergenList(codes: readonly string[]): string {
 // ─── The summary ──────────────────────────────────────────────────────────
 
 /** Contains / may contain, where from, and what isn't confirmed (FS1, FS5). */
-export function AllergenSummaryView({ allergens, kitchenId }: { allergens: Allergens; kitchenId: KitchenId }) {
+export function AllergenSummaryView({ allergens, kitchenId, skipQuick }: { allergens: Allergens; kitchenId: KitchenId; skipQuick?: Id }) {
   const [fixing, setFixing] = useState<UnconfirmedLine | null>(null);
-  const { contains, mayContain, toConfirm, complete, empty, unrecorded, notRecorded } = allergens;
+  const { contains, mayContain, toConfirm, complete, empty, unrecorded, notRecorded, ingredientsToRecord } = allergens;
+  const emptyParts = allergens.emptyParts.filter((p) => p.componentId !== skipQuick);
+  const [recording, setRecording] = useState<{ ingredientId: Id; name: string } | null>(null);
   // Why it isn't complete, in the chef's words: unconfirmed lines and parts with nothing recorded.
   const missing = [
     toConfirm.length ? `${toConfirm.length} ${toConfirm.length === 1 ? 'ingredient isn’t' : 'ingredients aren’t'} confirmed` : null,
-    unrecorded.length ? `no ingredients recorded for ${unrecorded.join(', ')}` : null,
-    notRecorded.length ? `allergens not recorded for ${notRecorded.join(', ')}` : null,
+    // Named in the lists below when they're there; otherwise named here.
+    unrecorded.length
+      ? allergens.emptyParts.length
+        ? `${allergens.emptyParts.length} ${allergens.emptyParts.length === 1 ? 'part has' : 'parts have'} nothing recorded`
+        : `no ingredients recorded for ${unrecorded.join(', ')}`
+      : null,
+    notRecorded.length ? `${ingredientsToRecord.length} ${ingredientsToRecord.length === 1 ? 'ingredient’s' : 'ingredients’'} allergens not recorded` : null,
   ].filter(Boolean);
   return (
     <section class="flow allergens" aria-labelledby="allergens-title">
@@ -174,10 +182,89 @@ export function AllergenSummaryView({ allergens, kitchenId }: { allergens: Aller
           </ul>
         </>
       )}
+      {ingredientsToRecord.length > 0 && (
+        <>
+          <h3 class="section-label">Allergens not recorded</h3>
+          <ul class="row-list" role="list">
+            {ingredientsToRecord.map((i) => (
+              <li key={i.ingredientId}>
+                <button class="list-row" type="button" onClick={() => setRecording(i)}>
+                  <span class="list-row__main">
+                    <span class="list-row__title">{i.name}: record its allergens</span>
+                  </span>
+                  <Icon name="chevron-right" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {emptyParts.length > 0 && (
+        <>
+          <h3 class="section-label">Nothing recorded yet</h3>
+          {emptyParts.map((part) => (
+            <WhatGoesIn key={part.componentId} componentId={part.componentId} name={part.name} kitchenId={kitchenId} />
+          ))}
+        </>
+      )}
       <Sheet open={fixing !== null} onClose={() => setFixing(null)} title={fixing ? `Which ${fixing.ingredientName.toLowerCase()}?` : ''}>
         {fixing && <ProductChooser line={fixing} kitchenId={kitchenId} onDone={() => setFixing(null)} />}
       </Sheet>
+      <Sheet open={recording !== null} onClose={() => setRecording(null)} title={recording ? `${recording.name}: allergens` : ''}>
+        {recording && <RecordIngredientAllergens ingredientId={recording.ingredientId} />}
+      </Sheet>
     </section>
+  );
+}
+
+/**
+ * "Roasted butternut: what goes in it?" for an empty component: names,
+ * amounts optional, become its draft recipe so its allergens can be worked
+ * out. 1 tap to save after typing.
+ */
+function WhatGoesIn({ componentId, name, kitchenId }: { componentId: Id; name: string; kitchenId: KitchenId }) {
+  const [text, setText] = useState('');
+  const inputId = `goes-in-${componentId}`;
+  async function save(event: Event) {
+    event.preventDefault();
+    try {
+      const count = await trackSave(writeWhatGoesIn(componentId, kitchenId, text));
+      setText('');
+      showMessage(`Added ${count} ${count === 1 ? 'ingredient' : 'ingredients'} to ${name}.`, { view: { label: 'View', href: paths.component(componentId) } });
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'That couldn’t be saved.');
+    }
+  }
+  return (
+    <form class="flow" style={{ '--flow-space': 'var(--space-3xs)' }} onSubmit={save}>
+      <label class="label" for={inputId}>
+        {name}: what goes in it?
+      </label>
+      <div class="cluster" style={{ '--gutter': 'var(--space-2xs)' }}>
+        <input class="input" id={inputId} autocomplete="off" placeholder="Ingredients, separated by commas" value={text} onInput={(e) => setText(e.currentTarget.value)} />
+        <button class="button" type="submit" disabled={!text.trim()}>
+          Save
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The ingredient's allergens, picked here without leaving the dish or recipe (DECISION 70). */
+function RecordIngredientAllergens({ ingredientId }: { ingredientId: Id }) {
+  const ingredient = useLiveQuery(() => getIngredient(ingredientId), [ingredientId]);
+  if (!ingredient) return null;
+  return (
+    <div class="flow">
+      <AllergenPicker
+        label="Contains"
+        value={ingredient.allergens ?? []}
+        onChange={(allergens) => trackSave(updateIngredient(ingredientId, { allergens }))}
+        noneChosen={ingredient.allergens?.length === 0}
+        onNone={() => trackSave(updateIngredient(ingredientId, { allergens: [] }))}
+      />
+      <p class="field__hint">Saved as you tap. Every recipe and dish using {ingredient.name.toLowerCase()} gathers these.</p>
+    </div>
   );
 }
 

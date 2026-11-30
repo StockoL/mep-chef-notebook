@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseShorthand } from '../core/ingredients/shorthand';
-import { componentAllergens, dishAllergens } from './allergens';
+import { componentAllergens, dishAllergens, writeWhatGoesIn } from './allergens';
 import { addDishLine } from './dishLines';
 import type { MepDatabase } from './db';
 import { getBatchLabel, getTargets, makeBatch, setInitials, setShelfLife, setTarget, shelfLifeFor } from './foodSafety';
@@ -126,6 +126,38 @@ describe('allergens are never “none” when nothing is recorded (FEEL_PASS 1)'
     expect(await dishAllergens(dish, kitchenId, db)).toMatchObject({ complete: true, notRecorded: [], contains: [] });
     await updateIngredient(croissant, { allergens: ['cereals-gluten:wheat', 'milk', 'eggs'] }, db);
     expect((await dishAllergens(dish, kitchenId, db)).contains.map((c) => c.label)).toEqual(['Cereals containing gluten', 'Eggs', 'Milk']);
+  });
+
+  it('names the empty parts and the ingredients to record, so each is one step from the dish', async () => {
+    const dish = await createDish('Baby potatoes', kitchenId, db);
+    const potatoes = await createComponent('Baby potatoes', kitchenId, db);
+    const parsley = await createComponent('Chopped parsley', kitchenId, db);
+    await addComponentToDish(dish, potatoes, db);
+    await addComponentToDish(dish, parsley, db);
+    expect(await dishAllergens(dish, kitchenId, db)).toMatchObject({
+      empty: true,
+      emptyParts: [
+        { componentId: potatoes, name: 'Baby potatoes' },
+        { componentId: parsley, name: 'Chopped parsley' },
+      ],
+      ingredientsToRecord: [],
+    });
+
+    // "What goes in it?": the names become the draft recipe; amounts optional.
+    expect(await writeWhatGoesIn(potatoes, kitchenId, 'baby potatoes, butter, lemon juice', db)).toBe(3);
+    const after = await dishAllergens(dish, kitchenId, db);
+    expect(after.emptyParts.map((p) => p.name)).toEqual(['Chopped parsley']);
+    expect(after.ingredientsToRecord.map((i) => i.name)).toEqual(['Baby potatoes', 'Butter', 'Lemon juice']);
+    expect(after.notRecorded).toEqual(['Baby potatoes (via Baby potatoes)', 'Butter (via Baby potatoes)', 'Lemon juice (via Baby potatoes)']);
+
+    await updateIngredient((await ingredient('Butter')).id, { allergens: ['milk'] }, db);
+    const withButter = await dishAllergens(dish, kitchenId, db);
+    expect(withButter.contains.map((c) => [c.label, c.from])).toEqual([['Milk', ['Butter (via Baby potatoes)']]]);
+    expect(withButter.complete).toBe(false);
+
+    // Only an empty recipe is filled this way.
+    await expect(writeWhatGoesIn(potatoes, kitchenId, 'salt', db)).rejects.toThrow(/already has ingredients/);
+    await expect(writeWhatGoesIn(parsley, kitchenId, '  ', db)).rejects.toThrow(/Type what goes in it/);
   });
 
   it('nothing in the Dumbleton seed (draft components, ingredients with nothing recorded) reads as confirmed or “none”', async () => {
