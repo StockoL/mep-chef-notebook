@@ -87,10 +87,11 @@ A dish is linked to menus, not owned by one: the same dish can be on the à la c
 ## Menus and dishes
 
 - A menu belongs to a kitchen: name, menu type (à la carte, Sunday lunch, breakfast, set, event; editable list), status (coming up, on now, past) and dates.
-- A menu lists dishes by course (editable list), each with its price, target GP% and which section makes each of its components.
+- A menu lists dishes by course (editable list), each with its price, target GP% and which section makes or looks after each line of the dish: its components, and the ingredients it uses directly (the section that picks the watercress, keeps the Maldon).
 - The menu view shows every dish by course, filterable to "mine". Each dish shows the sections it touches and whether its components are ready.
-- A dish page shows the plating spec, its components (each opens its recipe), allergens gathered from all of them, and a button to add components to today's sheet.
-- Section item lists come from the menus on now plus standing items (stocks, staples), so a new menu updates what the chef counts and orders.
+- A dish page shows the plating spec, what's on the dish in the order the chef writes it: prepared components (each opens its recipe, "draft" if it is one) and ingredients used directly ("watercress 10 g, picked and washed"; each opens its ingredient page), allergens gathered from all of them, and a button to add it to today's sheet. A one-ingredient component stays a component when it's a real preparation (pickled shallot, brown butter); readiness counts components only, so a dish of only ingredients (a cheese board) is complete with no readiness count.
+- Adding a dish to today's sheet adds its components, and each ingredient the chef has marked "in prep" as a plain to-do ("Watercress, picked and washed: 200 g"). Mep suggests in prep or not from the prep note ("picked" yes, "to finish" or "to order" no); the chef decides, once per line. Two dishes needing the same ingredient with the same prep share one to-do when the units can be added.
+- Section item lists come from the menus on now (assigned components and directly used ingredients) plus standing items (stocks, staples), so a new menu updates what the chef counts and orders.
 
 ### Changeover
 
@@ -134,7 +135,7 @@ Lines are stored against a base yield. Components scale by yield ("make 3 litres
 - Basic ingredients have fixed allergens and need no brand.
 - Bought-in ingredients point at a specific product per kitchen: supplier, brand, pack, "contains" and "may contain" (kept separate, at the detail a matrix needs: which cereal, which tree nut), a photo of the label or spec sheet, and the date checked.
 - A house variation's lines point at the product that kitchen actually uses. A line using a bought-in ingredient with no product chosen shows "Not confirmed: which mayonnaise?"; allergens are only shown as complete when every line is confirmed. Changing a product re-checks every component that uses it.
-- Each ingredient has its own page: every dish and component that uses it, the techniques applied to it in the book (from steps and prep notes: "celeriac, julienne"; "beets, pickled"), ideas that mention it, its products and prices, and its allergens. Looking up "carrot" shows every way it's been used, and therefore ways it could be used, all drawn from the chef's own book. No outside suggestions.
+- Each ingredient has its own page: every dish and component that uses it (dishes using it directly marked "on the dish"), the techniques applied to it in the book (from steps and prep notes: "celeriac, julienne"; "beets, pickled"), ideas that mention it, its products and prices, and its allergens. Looking up "carrot" shows every way it's been used, and therefore ways it could be used, all drawn from the chef's own book. No outside suggestions.
 - Ingredient names have aliases ("tom puree" = tomato purée) so search and the step reader find them.
 
 ## Techniques
@@ -280,7 +281,7 @@ Run your own section the way a sous chef runs a kitchen, so the habits are in pl
 - Pars and stock: section items with par levels; a quick count in shelf order with a large number pad, showing below-par items and stock value. The app may suggest a new par from counts and waste.
 - Draft orders: below-par items plus upcoming sheets, grouped by supplier with cut-off times. Drafts only; the app never orders.
 - Waste log: one tap from the capture bar (item, quantity, reason from an editable list), logged from the first release; costed once prices exist. Feeds GP, par suggestions and over-prep notes.
-- Also used elsewhere: when the chef adds or ticks prep using a lot of an ingredient that other dishes use, a quiet line says where ("Chalk stream trout is also on breakfast"). At most it prompts the chef to tell whoever is responsible; their call. No stock estimates for other sections. `seed/dumbleton-hall.json` lists 13 such overlaps as test cases.
+- Also used elsewhere: when the chef adds or ticks prep using a lot of an ingredient that other dishes use, directly or inside one of their components, a quiet line says where ("Chalk stream trout is also on breakfast"). At most it prompts the chef to tell whoever is responsible; their call. No stock estimates for other sections. `seed/dumbleton-hall.json` lists 13 such overlaps as test cases.
 - Allergen matrix: a dish × allergen grid exported as PDF or spreadsheet, marked as the chef's working copy. The house matrix rests on supplier spec sheets and the head chef's sign-off.
 - Checklists: opening and closing, per section, one tap per item. Official temperature records stay in the kitchen's own system.
 - Weekly goal: one line in the chef's words, shown quietly on Today and the Section tab; an end-of-week check-in; history kept. The app may suggest a goal from patterns; the chef writes or chooses it.
@@ -328,9 +329,9 @@ Phase 0 creates this whole schema, including entities whose screens arrive later
 | HouseRule | kitchen, kind (shelf life, label), applies to (component or type), value | |
 | Menu | kitchen, name, type, status, starts, ends, copied from | |
 | MenuDish | menu, dish, course, order, price, target GP% | A dish's place on a menu |
-| MenuSectionAssignment | menu dish, component, section | Which section makes what |
+| MenuSectionAssignment | menu dish, dish line, component or ingredient, section | Which section makes or looks after what; saved against the dish line (schema v10) |
 | Dish | name, description, plating photo, plating spec, tags | Exists with or without a menu |
-| DishComponent | dish, component, quantity per portion, order | Phase 13 adds direct ingredients (DECISIONS 61) |
+| DishLine (table `dishComponents`) | dish, component or ingredient (exactly one), product (a bought-in ingredient's, for this dish), quantity per portion, prep note, in prep (ingredient lines: yes, no or not decided), order | One order across components and ingredients used directly (DECISIONS 61, 66; schema v10) |
 | Component | name, type, tags, aliases | The thing; methods live in variations |
 | Variation | component, source (house, mine, book/chef, idea), kitchen, forked from, status (draft/ready), base yield + unit, note, suggested to chef (date, response) | |
 | Version | variation, parent, created, change note | Every edit |

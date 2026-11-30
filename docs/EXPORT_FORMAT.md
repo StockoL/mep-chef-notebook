@@ -50,9 +50,11 @@ From `src/data/types.ts`:
 - Stock counts are in `stockCounts` (one row per section and day, `counts` by section-list item). Opening and closing checklists are in `checklists`, each day's ticks in `checklistRuns` (schema v7). Prices are on `products` (`price` in pence for the `pack`); costs and GP are never stored.
 - A menu's `days` (1–7 from Monday) and `serviceIds` say when it's served; empty means every day / every service (schema v9).
 - A dish's `kitchenId` (schema v8) is the kitchen it's from, or `null` for the chef's own. An older export without it is filled in on import from the dish's menus or its components' house recipes.
+- A dish's lines are in `dishComponents` (the table keeps its first name; in code it's a dish line, schema v10). Each line has exactly one of `componentId` (a prepared component) or `ingredientId` (an ingredient used directly), never both or neither, plus `quantityPerPortion`, `order` (one order across both kinds), `prepNote` (`""` when none), `inPrep` (ingredient lines: `true` goes on the sheet as a to-do, `false` never, `null` not decided; always `null` on component lines) and `productId` (a bought-in ingredient's product for this dish; always one of that ingredient's products; `null` on component lines).
+- A section assignment (`menuSectionAssignments`) is for a dish line: `dishLineId`, with that line's `componentId` or `ingredientId` copied from it. An assignment from before v10 is matched to its line on import (the first line on the dish with the same component); one with no matching line keeps `dishLineId: null` and is ignored.
 
 ## Import
 
-Import checks the whole file before changing anything. A file that isn't a Mep export, is damaged, comes from a newer Mep, names a table Mep doesn't know, has a row without an id, or is missing a media file is refused with a message saying which, and the notebook is left as it was.
+Import checks the whole file before changing anything. A file that isn't a Mep export, is damaged, comes from a newer Mep, names a table Mep doesn't know, has a row without an id, is missing a media file, or has a dish line or section assignment breaking the rules above (a line with both or neither of component and ingredient, a product from another ingredient, an in-prep choice or product on a component line, an assignment to a missing line or not matching its line) is refused with a message saying which, and the notebook is left as it was.
 
 In this version, import replaces everything in one step. Merging an export into an existing notebook comes later.

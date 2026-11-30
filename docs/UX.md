@@ -45,12 +45,17 @@ Edit: name, origin, another way, makes, the ingredients box and the method box, 
 
 ### Dish
 
-Reading: plating photo and spec, components (each opens its recipe, scaled to the dish's covers when set), allergens gathered from all of them, "add to today's sheet" (the one orange button), and the menus it's on as a small line of links with "Add to a menu": pick a menu on now or coming up, then its course (the courses that menu uses first). 3 taps, with Undo. Price and who makes what are set on the menu, in its edit mode.
-Edit: name, kitchen, description, add a component, amounts/order/remove, how many, plating photo and spec, tags, collections, delete.
+Reading: plating photo and spec, "On the dish": components and ingredients used directly in the written order (a component opens its recipe, scaled to the dish's covers when set, and says "draft"; an ingredient shows its amount and prep note and opens the ingredient; a missing amount says "amount not set"), allergens gathered from all of them, "add to today's sheet" (the one orange button), and the menus it's on as a small line of links with "Add to a menu": pick a menu on now or coming up, then its course (the courses that menu uses first). 3 taps, with Undo. Price and who makes what are set on the menu, in its edit mode.
+Edit: name, kitchen, description, the dish's lines (amount, up/down, remove; an ingredient also has its prep note and product in a sheet, and "In prep? Yes / No" with Mep's suggestion), "Add to the dish", how many, plating photo and spec, tags, collections, delete.
+Add to the dish: one search box for components and ingredients, labelled; shorthand sets the amount and prep note ("watercress 5g, to finish"). A name that matches neither offers New ingredient first, then New component. 3 taps from the dish page for a known ingredient (Edit, Add to the dish, pick), the same for a new one.
+
+### Tidy one-ingredient components
+
+Library → ••• → Tidy one-ingredient components. Each candidate with why it's offered ("no method, one ingredient: basil, on 2 dishes"), "Use basil directly" and "Keep as a component". One tap each, Undo on every conversion, no "all"; "Export a backup first" at the top. Anything with a method, history, records or another use is never listed (DECISION 68).
 
 ### Ingredient
 
-Everything that uses it (dishes and components), techniques applied to it, ideas that mention it, then products, prices and allergens.
+Everything that uses it (dishes, those using it directly marked "on the dish", and components), techniques applied to it (prep notes on dishes included), ideas that mention it, then products, prices and allergens.
 
 ### Plan
 

@@ -221,3 +221,17 @@ Calm to use on a shift. No new features (docs/FEEL_PASS.md).
 - Menus say when they're served (schema v9, DECISIONS 57): days and services, chosen when the menu is made or in its details. "Sunday lunch · Sundays · Lunch" instead of "on now"; "Current" for a menu in use. The library opens on a menu served today; dates are optional and folded away.
 - Library → Dishes: one "Show" control (DECISIONS 58): each kitchen's menus and all its dishes, your own dishes, or Everything, the whole library with where each dish is from. The where-from filter on dishes is gone; it stays on Components.
 - Spacing: nothing touches at the default or largest text size. Section labels no longer sit on the lists under them, labels have room above their fields, segmented controls clear what's above them, and an amount that wraps under its name keeps a gap. `.flow` now wins over blocks' own margins.
+
+## Phase 13: Direct ingredients in dishes (30 Nov 2026)
+
+A dish is made of components and ingredients used directly, in the order the chef writes them (DECISIONS 61, 66–68; docs/PHASE13_DIRECT_INGREDIENTS.md).
+
+- Schema v10: dish lines (still the `dishComponents` table) point at a component or an ingredient, with a prep note, an "in prep" choice and, for a bought-in ingredient, its product. Section assignments are for a dish line. The upgrade only adds fields: every existing dish reads, costs, scales and shows allergens as before, and timestamps are kept. An assignment with no matching line is kept, logged and ignored.
+- The data layer keeps the rules on every write, and import refuses a file that breaks one (a line with both or neither, another ingredient's product, an assignment to a missing line). Removing a line removes its assignments on every menu; a component or ingredient on a dish can't be deleted.
+- Dish page: one list, "On the dish". Edit mode adds both kinds from one box with shorthand ("watercress 5g, to finish": 3 taps), and sets amount, order, prep note, product and "In prep? Yes / No" per line, with Mep's suggestion from the prep note.
+- Allergens include direct ingredients ("Watercress (on the dish)"); a bought-in one with no confirmed product leaves the dish incomplete, fixed from the dish. Costs and GP add them (Money lists their missing prices). Scaling shows them for any number of covers; no amount stays "amount not set".
+- Today's sheet: adding a dish adds its components and each in-prep ingredient as a plain to-do ("Watercress, picked (for Roast chicken, Sea bass): 300g"), combined across dishes when the prep and units match.
+- Menus: "Who makes what" covers every line; section lists, counts and draft orders include ingredients a section looks after; readiness counts components only, so a cheese board shows none.
+- Ingredient page lists dishes using it directly; search finds a dish by a direct ingredient; techniques read dish prep notes; "also used elsewhere" covers direct ingredients and works from an ingredient on the sheet.
+- Library → ••• → Tidy one-ingredient components: offers "Basil" (no method, one line of basil) but never a preparation or anything with a method, history or another use; one tap converts it with Undo, or keeps it.
+- Deleting a component a dish uses is now refused (it used to take it off the dish).
