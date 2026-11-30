@@ -344,19 +344,6 @@ export async function menuItemsForSection(sectionId: Id, database: MepDatabase =
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export interface MenuComponentForSection {
-  component: Component;
-  /** "À la carte, Dessert". */
-  menuNames: string[];
-}
-
-/** @deprecated Use menuItemsForSection: components only, as before Phase 13. */
-export async function menuComponentsForSection(sectionId: Id, database: MepDatabase = appDb): Promise<MenuComponentForSection[]> {
-  const items = (await menuItemsForSection(sectionId, database)).filter((i) => i.kind === 'component');
-  const components = await database.components.bulkGet(items.map((i) => i.id));
-  return items.flatMap((item, i) => (components[i] ? [{ component: components[i], menuNames: item.menuNames }] : []));
-}
-
 // ─── Tag suggestions (R3) ─────────────────────────────────────────────────
 
 /** Tags suggested from where a dish or component appears: its menus, courses and menu types. Only suggestions. */

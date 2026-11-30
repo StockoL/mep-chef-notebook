@@ -4,7 +4,7 @@
  * importing an older export (dishOrigin.ts → fillMissingDishKitchens).
  */
 
-import { NO_KITCHEN_ID, type Dish, type DishComponent, type Id, type KitchenId, type Menu, type MenuDish, type Variation } from './types';
+import { NO_KITCHEN_ID, type Dish, type DishLine, type Id, type KitchenId, type Menu, type MenuDish, type Variation } from './types';
 
 const realKitchen = (kitchenId: KitchenId | null | undefined): KitchenId | null => (kitchenId && kitchenId !== NO_KITCHEN_ID ? kitchenId : null);
 
@@ -17,7 +17,7 @@ export function inferDishKitchens(rows: {
   dishes: Pick<Dish, 'id'>[];
   menus: Pick<Menu, 'id' | 'kitchenId' | 'createdAt'>[];
   menuDishes: Pick<MenuDish, 'menuId' | 'dishId'>[];
-  dishComponents: Pick<DishComponent, 'dishId' | 'componentId'>[];
+  dishComponents: Pick<DishLine, 'dishId' | 'componentId'>[];
   variations: Pick<Variation, 'componentId' | 'source' | 'kitchenId'>[];
 }): Map<Id, KitchenId | null> {
   const menus = new Map(rows.menus.map((m) => [m.id, m]));

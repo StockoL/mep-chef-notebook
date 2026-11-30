@@ -280,9 +280,6 @@ export interface DishLine extends Row {
   order: number;
 }
 
-/** @deprecated The old name, until Phase 13 ends: use DishLine. */
-export type DishComponent = DishLine;
-
 /** The thing itself ("chicken jus"). How to make it lives in its variations. */
 export interface Component extends Row {
   name: string;

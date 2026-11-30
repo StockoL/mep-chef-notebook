@@ -16,7 +16,7 @@ import { ListError } from './lists';
 import type { Snapshot } from './snapshot';
 import { refreshStatus, writeSteps, type StatusChange } from './steps';
 import { versionForEditing } from './versions';
-import { addDishLine, moveDishLine, removeDishLine } from './dishLines';
+import { addDishLine } from './dishLines';
 import { NO_KITCHEN_ID, type Component, type Dish, type DishLine, type Id, type Ingredient, type KitchenId, type Line, type Quantity, type Step, type Variation } from './types';
 
 // ─── Variations ───────────────────────────────────────────────────────────
@@ -400,10 +400,6 @@ export async function addComponentToDish(dishId: Id, componentId: Id, database: 
   await addDishLine(dishId, { kind: 'component', id: componentId }, {}, database);
 }
 
-/** @deprecated Use dishLines.ts → removeDishLine (also removes the line's assignments). */
-export const removeComponentFromDish = removeDishLine;
-/** @deprecated Use dishLines.ts → moveDishLine. */
-export const moveDishComponent = moveDishLine;
 
 export async function listDishSummaries(database: MepDatabase = appDb) {
   const [dishes, links] = await Promise.all([database.dishes.orderBy('name').toArray(), database.dishComponents.toArray()]);

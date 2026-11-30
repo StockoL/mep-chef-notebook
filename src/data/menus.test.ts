@@ -14,7 +14,7 @@ import {
   getMenuView,
   launchMenu,
   listMenus,
-  menuComponentsForSection,
+  menuItemsForSection,
   menusForComponent,
   menusForDish,
   setComponentSection,
@@ -111,11 +111,11 @@ describe('changeover (MS4)', () => {
     const cod = await dish('Cornish cod', ['Cod portions', 'Charred leek']);
     const place = await addDishToMenu(menu, cod.dishId, null, db);
     await setComponentSection(place, cod.componentIds[0]!, await section('Fish'), db);
-    expect((await menuComponentsForSection(await section('Fish'), db)).map((c) => [c.component.name, c.menuNames])).toEqual([['Cod portions', ['À la carte']]]);
+    expect((await menuItemsForSection(await section('Fish'), db)).map((c) => [c.kind, c.name, c.menuNames])).toEqual([['component', 'Cod portions', ['À la carte']]]);
     const next = await createMenu(kitchenId, 'Spring', { status: 'coming-up' }, db);
     const p2 = await addDishToMenu(next, cod.dishId, null, db);
     await setComponentSection(p2, cod.componentIds[1]!, await section('Fish'), db);
-    expect(await menuComponentsForSection(await section('Fish'), db)).toHaveLength(1);
+    expect(await menuItemsForSection(await section('Fish'), db)).toHaveLength(1);
   });
 });
 
