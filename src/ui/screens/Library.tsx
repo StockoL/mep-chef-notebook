@@ -457,13 +457,13 @@ function DishesLens() {
       {filters.sheet}
       {shown.length === 0 && <Empty text="Nothing here yet." />}
       <RowList
-        rows={shown.map(({ dish, componentCount }) => ({
+        rows={shown.map(({ dish, componentCount, ingredientCount }) => ({
           href: paths.dish(dish.id),
           title: dish.name,
           // Under Everything, say where each is from: two dishes can share a name.
           meta: [
             showing.kind === 'everything' ? (dish.kitchenId ? kitchenName.get(dish.kitchenId) : 'Mine') : null,
-            dish.description || (componentCount === 1 ? '1 component' : `${componentCount} components`),
+            dish.description || lineCounts(componentCount, ingredientCount),
           ]
             .filter(Boolean)
             .join(' · '),
@@ -722,4 +722,13 @@ function Empty({ text }: { text: string }) {
       <p>{text}</p>
     </div>
   );
+}
+
+/** "2 components, 3 ingredients"; "Nothing on it yet". */
+function lineCounts(components: number, ingredients: number): string {
+  const parts = [
+    components ? `${components} ${components === 1 ? 'component' : 'components'}` : null,
+    ingredients ? `${ingredients} ${ingredients === 1 ? 'ingredient' : 'ingredients'}` : null,
+  ].filter(Boolean);
+  return parts.join(', ') || 'Nothing on it yet';
 }

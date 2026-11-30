@@ -23,7 +23,7 @@ import {
   type ScaleChoice,
   type ScaledLine,
 } from '../../data/scaling';
-import type { DishComponent, Id, Ingredient, KitchenId, Quantity } from '../../data/types';
+import type { DishLine, Id, Ingredient, KitchenId, Quantity } from '../../data/types';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { Icon } from '../icons';
 import { paths } from '../router';
@@ -287,30 +287,45 @@ export function PortionsPanel({ dishId, kitchenId }: { dishId: Id; kitchenId: Ki
       </div>
       {portions && needs && needs.length > 0 && (
         <ul class="row-list" role="list" aria-label={`For ${portions}`}>
-          {needs.map((need) => (
-            <li key={need.link.id}>
-              <a
-                class="list-row"
-                href={need.amount !== null && need.unit ? paths.componentMaking(need.component.id, need.amount, need.unit) : paths.component(need.component.id)}
-              >
-                <span class="list-row__main">
-                  <span class="list-row__title">{need.component.name}</span>
-                  <span class="list-row__meta">
-                    {[need.needed ? `${need.needed} for ${portions}` : 'No amount per portion yet', need.isDraft ? 'Draft' : null].filter(Boolean).join(' · ')}
+          {needs.map((need) =>
+            need.kind === 'component' ? (
+              <li key={need.link.id}>
+                <a
+                  class="list-row"
+                  href={need.amount !== null && need.unit ? paths.componentMaking(need.component.id, need.amount, need.unit) : paths.component(need.component.id)}
+                >
+                  <span class="list-row__main">
+                    <span class="list-row__title">{need.component.name}</span>
+                    <span class="list-row__meta">
+                      {[need.needed ? `${need.needed} for ${portions}` : 'amount not set', need.isDraft ? 'Draft' : null].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
-                </span>
-                <Icon name="chevron-right" />
-              </a>
-            </li>
-          ))}
+                  <Icon name="chevron-right" />
+                </a>
+              </li>
+            ) : (
+              // An ingredient used directly: no recipe to open scaled, so it opens the ingredient.
+              <li key={need.line.id}>
+                <a class="list-row" href={paths.ingredient(need.ingredient.id)}>
+                  <span class="list-row__main">
+                    <span class="list-row__title">{need.ingredient.name}</span>
+                    <span class="list-row__meta">
+                      {[need.needed ? `${need.needed} for ${portions}${need.estimate ? ` (${need.estimate})` : ''}` : 'amount not set', need.line.prepNote || null].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <Icon name="chevron-right" />
+                </a>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </section>
   );
 }
 
-/** "30ml a portion": how much of a component goes on one plate. */
-export function PerPortionButton({ link, name }: { link: DishComponent; name: string }) {
+/** "30ml a portion": how much of a component or ingredient goes on one plate. */
+export function PerPortionButton({ link, name }: { link: DishLine; name: string }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(link.quantityPerPortion ? String(link.quantityPerPortion.amount) : '');
   const [unit, setUnit] = useState(link.quantityPerPortion?.unit ?? 'g');

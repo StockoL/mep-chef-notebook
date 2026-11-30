@@ -2,26 +2,21 @@ import { useLocation } from 'preact-iso';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { setDishKitchen } from '../../data/dishOrigin';
-import { formatAmount } from '../../core/scaling/rounding';
 import { UNIT_CHOICES, type Unit } from '../../core/units/units';
 import { getPlace } from '../../data/kitchens';
 import {
-  addComponentToDish,
   deleteComponent,
   deleteDish,
   deleteIngredient,
   getComponentDetails,
   getDishDetails,
   getIngredientDetails,
-  moveDishComponent,
-  removeComponentFromDish,
   setBaseYield,
   setDishPhoto,
   updateComponent,
   updateDish,
   updateIngredient,
   setVariationOrigin,
-  type DishDetails,
   type VariationOrigin,
 } from '../../data/library';
 import { createKitchen, getKitchen, listKitchens, setKitchenArchived } from '../../data/kitchens';
@@ -31,7 +26,7 @@ import { addDishToMenu, getMenuView, listMenus, menusForComponent, menusForDish,
 import { addDishToSheet } from '../../data/dishes';
 import { componentAllergens, dishAllergens } from '../../data/allergens';
 import { AllergenPicker, AllergenSummaryView, MadeButton, ProductsSection } from '../components/FoodSafety';
-import { getDishNeeds, getDishPortions } from '../../data/scaling';
+import { getDishPortions } from '../../data/scaling';
 import { getScaleChoice, setScaleChoice } from '../../data/scaling';
 import { recordView } from '../../data/search';
 import { restoreSnapshot } from '../../data/snapshot';
@@ -40,7 +35,6 @@ import { ChipChoice, Segmented } from '../components/Controls';
 import {
   AliasesField,
   CollectionToggles,
-  ComponentPicker,
   LinesEditor,
   NameField,
   TagEditor,
@@ -55,8 +49,9 @@ import { tagNames } from '../../data/tags';
 import { techniquesForIngredient } from '../../data/techniques';
 import { menuLabel } from './Menus';
 import { AttemptLog, IdeaFields, VariationActions, VariationChips } from '../components/Variations';
-import { IngredientRows, IngredientWeights, PerPortionButton, PortionsPanel, ScaleControl } from '../components/Scaling';
+import { IngredientRows, IngredientWeights, PortionsPanel, ScaleControl } from '../components/Scaling';
 import { NoteEditor } from '../components/NoteEditor';
+import { AddToDishSheet, DishLineRows, DishLinesEditor } from '../components/DishLines';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Sheet } from '../components/Sheet';
 import { showMessage } from '../components/UndoBar';
@@ -414,7 +409,6 @@ export function DishPage({ id = '' }: { id?: string }) {
   const dishTagHints = useLiveQuery(() => tagSuggestions({ kind: 'dish', id }), [id]);
   const kitchens = useLiveQuery(() => listKitchens());
   const [picking, setPicking] = useState(false);
-  const [editingList, setEditingList] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const { route } = useLocation();
   const { editing, start, done } = useEditMode();
@@ -423,7 +417,7 @@ export function DishPage({ id = '' }: { id?: string }) {
   useEffect(() => void recordView({ kind: 'dish', id }), [id]);
 
   if (!details) return <ScreenHeader title="" back={back} />;
-  const { dish, components } = details;
+  const { dish, lines } = details;
 
   async function onPhoto(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
@@ -451,15 +445,8 @@ export function DishPage({ id = '' }: { id?: string }) {
           placeholder="As it reads on the menu"
           onSave={(description) => updateDish(id, { description })}
         />
-        <DishComponents
-          dishId={id}
-          dishName={dish.name}
-          components={components}
-          onAdd={() => setPicking(true)}
-          editing={editingList}
-          onToggleEditing={() => setEditingList(!editingList)}
-        />
-        {components.length > 0 && place && <PortionsPanel dishId={id} kitchenId={place.kitchenId} />}
+        {place && <DishLinesEditor dishId={id} dishName={dish.name} kitchenId={dish.kitchenId ?? place.kitchenId} lines={lines} onAdd={() => setPicking(true)} />}
+        {lines.length > 0 && place && <PortionsPanel dishId={id} kitchenId={place.kitchenId} />}
 
         <section class="flow" aria-labelledby="plating">
           <h2 class="section-label" id="plating">Plating</h2>
@@ -490,18 +477,7 @@ export function DishPage({ id = '' }: { id?: string }) {
           Delete dish
         </button>
 
-        {place && (
-          <ComponentPicker
-            open={picking}
-            onClose={() => setPicking(false)}
-            kitchenId={place.kitchenId}
-            exclude={components.map((c) => c.component.id)}
-            onPick={async (componentId, name) => {
-              await trackSave(addComponentToDish(id, componentId));
-              showMessage(`Added ${name} to ${dish.name}.`);
-            }}
-          />
-        )}
+        {place && <AddToDishSheet open={picking} onClose={() => setPicking(false)} dishId={id} dishName={dish.name} kitchenId={place.kitchenId} lines={lines} />}
       </section>
     );
   }
@@ -513,18 +489,18 @@ export function DishPage({ id = '' }: { id?: string }) {
       {dish.platingPhotoId && <MediaView id={dish.platingPhotoId} />}
       {dish.platingSpec && <p class="dish-spec">{dish.platingSpec}</p>}
 
-      {components.length === 0 ? (
+      {lines.length === 0 ? (
         <p class="field__hint">
-          No components yet.{' '}
+          Nothing on it yet.{' '}
           <button class="link-button" type="button" onClick={start}>
-            Add the purée, the sauce, the garnish
+            Add the purée, the sauce, the watercress
           </button>
         </p>
       ) : (
-        place && <DishComponentRows dishId={id} kitchenId={place.kitchenId} components={components} />
+        place && <DishLineRows dishId={id} kitchenId={place.kitchenId} lines={lines} />
       )}
 
-      {components.length > 0 && place && <DishAtWork dishId={id} kitchenId={place.kitchenId} />}
+      {lines.length > 0 && place && <DishAtWork dishId={id} kitchenId={place.kitchenId} />}
       {place && <DishMenus dishId={id} dishName={dish.name} kitchenId={dish.kitchenId ?? place.kitchenId} />}
     </section>
   );
@@ -651,117 +627,6 @@ function DishMenus({ dishId, dishName, kitchenId }: { dishId: string; dishName: 
   );
 }
 
-/**
- * A dish's components to read: tap one for its recipe, scaled to the dish's
- * covers when they're set ("1.2l for 40"), else as written.
- */
-function DishComponentRows({ dishId, kitchenId, components }: { dishId: string; kitchenId: string; components: DishDetails['components'] }) {
-  const portions = useLiveQuery(() => getDishPortions(dishId), [dishId]);
-  const needs = useLiveQuery(async () => (portions ? getDishNeeds(dishId, kitchenId, portions) : []), [dishId, kitchenId, portions]);
-  return (
-    <section class="flow" aria-labelledby="dish-components" style={{ '--flow-space': 'var(--space-2xs)' }}>
-      <h2 id="dish-components" class="section-label">
-        Components{portions ? ` · for ${portions}` : ''}
-      </h2>
-      <ul class="row-list" role="list">
-        {components.map(({ link, component }) => {
-          const need = needs?.find((n) => n.link.id === link.id);
-          const from = `dish:${dishId}`;
-          const href = need && need.amount !== null && need.unit ? paths.componentMaking(component.id, need.amount, need.unit, from) : paths.component(component.id, from);
-          const meta = need?.needed ?? (link.quantityPerPortion ? `${formatAmount(link.quantityPerPortion.amount, link.quantityPerPortion.unit)} a portion` : null);
-          return (
-            <li key={link.id}>
-              <a class="list-row" href={href}>
-                <span class="list-row__main">
-                  <span class="list-row__title">{component.name}</span>
-                  {meta && <span class="list-row__meta">{meta}</span>}
-                </span>
-                <Icon name="chevron-right" />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** A dish's components: tap one to open it; "Amounts, order, remove" to edit the list. */
-function DishComponents({
-  dishId,
-  dishName,
-  components,
-  onAdd,
-  editing,
-  onToggleEditing,
-}: {
-  dishId: string;
-  dishName: string;
-  components: DishDetails['components'];
-  onAdd: () => void;
-  editing: boolean;
-  onToggleEditing: () => void;
-}) {
-  return (
-      <section class="flow" aria-labelledby="dish-components">
-        <h2 class="section-label" id="dish-components">Components</h2>
-        {components.length === 0 && <p class="field__hint">Add each part of the dish: the purée, the sauce, the garnish.</p>}
-        <ul class="row-list" role="list">
-          {components.map(({ link, component }, index) => (
-            <li key={link.id}>
-              {editing ? (
-                <div class="list-row" data-static>
-                  <span class="list-row__main">
-                    <span class="list-row__title">{component.name}</span>
-                    <PerPortionButton link={link} name={component.name} />
-                  </span>
-                  <button class="button" type="button" data-variant="ghost" aria-label={`Move ${component.name} up`} disabled={index === 0} onClick={() => trackSave(moveDishComponent(dishId, link.id, -1))}>
-                    ↑
-                  </button>
-                  <button class="button" type="button" data-variant="ghost" aria-label={`Move ${component.name} down`} disabled={index === components.length - 1} onClick={() => trackSave(moveDishComponent(dishId, link.id, 1))}>
-                    ↓
-                  </button>
-                  <button
-                    class="button"
-                    type="button"
-                    data-variant="ghost"
-                    aria-label={`Take ${component.name} off this dish`}
-                    onClick={async () => {
-                      const removed = await removeComponentFromDish(link.id);
-                      if (removed) showMessage(`Took ${component.name} off ${dishName}.`, () => restoreSnapshot({ dishComponents: [removed] }));
-                    }}
-                  >
-                    <Icon name="bin" />
-                  </button>
-                </div>
-              ) : (
-                <a class="list-row" href={paths.component(component.id)}>
-                  <span class="list-row__main">
-                    <span class="list-row__title">{component.name}</span>
-                    {link.quantityPerPortion && (
-                      <span class="list-row__meta">{formatAmount(link.quantityPerPortion.amount, link.quantityPerPortion.unit)} a portion</span>
-                    )}
-                  </span>
-                  <Icon name="chevron-right" />
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div class="cluster">
-          <button class="button" type="button" data-variant="primary" onClick={onAdd}>
-            Add a component
-          </button>
-          {components.length > 0 && (
-            <button class="button" type="button" onClick={onToggleEditing} aria-pressed={editing}>
-              {editing ? 'Done' : 'Amounts, order, remove'}
-            </button>
-          )}
-        </div>
-      </section>
-  );
-}
-
 // ─── Ingredient ───────────────────────────────────────────────────────────
 
 /** An ingredient's page (I1, UX → Ingredient): /library/ingredient/:id */
@@ -773,7 +638,7 @@ export function IngredientPage({ id = '' }: { id?: string }) {
   useEffect(() => void recordView({ kind: 'ingredient', id }), [id]);
 
   if (!details) return <ScreenHeader title="" back={BACK} />;
-  const { ingredient, components, dishes } = details;
+  const { ingredient, components, dishes, onDish } = details;
 
   async function remove() {
     try {
@@ -791,7 +656,7 @@ export function IngredientPage({ id = '' }: { id?: string }) {
 
       <UsedIn
         groups={[
-          { label: 'In dishes', items: dishes.map((d) => ({ href: paths.dish(d.id), name: d.name })) },
+          { label: 'In dishes', items: dishes.map((d) => ({ href: paths.dish(d.id), name: d.name, meta: onDish.has(d.id) ? 'on the dish' : undefined })) },
           { label: 'In components', items: components.map((c) => ({ href: paths.component(c.id), name: c.name })) },
         ]}
         empty="Nothing in your book uses it yet."
@@ -801,12 +666,12 @@ export function IngredientPage({ id = '' }: { id?: string }) {
         <section class="flow" aria-labelledby="applied-title">
           <h2 class="section-label" id="applied-title">Techniques applied</h2>
           <ul class="row-list" role="list">
-            {applied.map(({ technique, components }) => (
+            {applied.map(({ technique, components, dishes: onDishes }) => (
               <li key={technique.id}>
                 <a class="list-row" href={paths.technique(technique.id)}>
                   <span class="list-row__main">
                     <span class="list-row__title">{technique.name}</span>
-                    <span class="list-row__meta">{components.map((c) => c.name).join(', ')}</span>
+                    <span class="list-row__meta">{[...components.map((c) => c.name), ...onDishes.map((d) => `${d.name} (on the dish)`)].join(', ')}</span>
                   </span>
                   <Icon name="chevron-right" />
                 </a>
@@ -917,7 +782,7 @@ function DishOriginLine({ dishId, kitchenId }: { dishId: string; kitchenId: stri
 }
 
 /** "Used in" lists, built automatically (UX → Editing rule 8: shown, never asked for). */
-function UsedIn({ groups, empty }: { groups: { label: string; items: { href: string; name: string }[] }[]; empty: string }) {
+function UsedIn({ groups, empty }: { groups: { label: string; items: { href: string; name: string; meta?: string }[] }[]; empty: string }) {
   const any = groups.some((g) => g.items.length > 0);
   return (
     <section class="flow" aria-label="Used in">
@@ -933,6 +798,7 @@ function UsedIn({ groups, empty }: { groups: { label: string; items: { href: str
                   <a class="list-row" href={item.href}>
                     <span class="list-row__main">
                       <span class="list-row__title">{item.name}</span>
+                      {item.meta && <span class="list-row__meta">{item.meta}</span>}
                     </span>
                     <Icon name="chevron-right" />
                   </a>
@@ -956,7 +822,7 @@ function DishAtWork({ dishId, kitchenId }: { dishId: string; kitchenId: string }
 
   async function addToSheet() {
     const { added } = await trackSave(addDishToSheet(dishId, portions ?? null));
-    showMessage(`Put ${added} ${added === 1 ? 'component' : 'components'} on today’s sheet${portions ? ` for ${portions}` : ''}.`, { view: { label: 'View', href: paths.today } });
+    showMessage(`Put ${added} ${added === 1 ? 'item' : 'items'} on today’s sheet${portions ? ` for ${portions}` : ''}.`, { view: { label: 'View', href: paths.today } });
   }
 
   return (

@@ -12,6 +12,7 @@ import { ALLERGENS, SUB_TYPES, allergenLabel, baseAllergen, type AllergenCode, t
 import { parsePrice } from '../../core/money/money';
 import { UNIT_CHOICES } from '../../core/units/units';
 import type { Allergens, UnconfirmedLine } from '../../data/allergens';
+import { setDishLineProduct } from '../../data/dishLines';
 import { menuGps } from '../../data/costing';
 import { deleteBatch, getBatchLabel, makeBatch, setInitials } from '../../data/foodSafety';
 import { getPlace } from '../../data/kitchens';
@@ -133,7 +134,7 @@ export function AllergenSummaryView({ allergens, kitchenId }: { allergens: Aller
                   <a class="list-row" href={paths.ingredient(line.ingredientId)}>
                     <span class="list-row__main">
                       <span class="list-row__title">{line.ingredientName}: check the label</span>
-                      <span class="list-row__meta">in {line.componentName}</span>
+                      <span class="list-row__meta">{line.onDish ? 'on the dish' : `in ${line.componentName}`}</span>
                     </span>
                     <Icon name="chevron-right" />
                   </a>
@@ -141,7 +142,7 @@ export function AllergenSummaryView({ allergens, kitchenId }: { allergens: Aller
                   <button class="list-row" type="button" onClick={() => setFixing(line)}>
                     <span class="list-row__main">
                       <span class="list-row__title">Which {line.ingredientName.toLowerCase()}?</span>
-                      <span class="list-row__meta">in {line.componentName}</span>
+                      <span class="list-row__meta">{line.onDish ? 'on the dish' : `in ${line.componentName}`}</span>
                     </span>
                     <Icon name="chevron-right" />
                   </button>
@@ -163,7 +164,8 @@ function ProductChooser({ line, kitchenId, onDone }: { line: UnconfirmedLine; ki
   const products = useLiveQuery(() => listProducts(line.ingredientId, kitchenId), [line.ingredientId, kitchenId]);
   const [brand, setBrand] = useState('');
   async function choose(productId: Id) {
-    await trackSave(setLineProduct(line.lineId, productId));
+    // A dish line's product is the dish's own choice (DECISIONS 66); a recipe line's is the recipe's.
+    await trackSave(line.onDish ? setDishLineProduct(line.lineId, productId) : setLineProduct(line.lineId, productId));
     onDone();
   }
   return (

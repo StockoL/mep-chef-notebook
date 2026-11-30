@@ -13,7 +13,7 @@ import { ChipChoice, Segmented } from './Controls';
 import { Sheet } from './Sheet';
 import { showMessage } from './UndoBar';
 import { MadeButton } from './FoodSafety';
-import { AlsoUsedNote } from './AlsoUsed';
+import { AlsoUsedNote, AlsoUsedIngredientNote } from './AlsoUsed';
 
 /**
  * A shift sheet's items (SH1): progress at the top, then each item with a
@@ -159,6 +159,7 @@ function ItemEditor({ view, kitchenId, onDone }: { view: SheetItemView; kitchenI
       {view.componentId && <MadeButton componentId={view.componentId} />}
       {/* Where else it, or what's in it, is used (A9): a quiet note, their call. */}
       {view.componentId && <AlsoUsedNote componentId={view.componentId} kitchenId={kitchenId} />}
+      {!view.componentId && view.ingredientId && <AlsoUsedIngredientNote ingredientId={view.ingredientId} kitchenId={kitchenId} forDishes={view.forDishes} />}
       <button class="button" type="button" data-variant="danger" onClick={remove}>
         Take off the sheet
       </button>

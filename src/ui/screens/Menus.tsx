@@ -16,7 +16,7 @@ import {
   moveMenuDish,
   removeDishFromMenu,
   restoreMenus,
-  setComponentSection,
+  setLineSection,
   updateMenu,
   updateMenuDish,
   type MenuDishView,
@@ -306,7 +306,7 @@ export function SectionFilter({ kitchenId, value, onChange }: { kitchenId: Kitch
 
 /** Dishes by course: price, sections, readiness (MS1). Used on the menu screen and in the library. */
 export function MenuCourses({ view, sectionId, onOpen, from }: { view: MenuView; sectionId: Id | null; onOpen?: (placeId: Id) => void; from?: string }) {
-  const touches = (d: MenuDishView) => sectionId === null || d.components.some((c) => c.sectionId === sectionId);
+  const touches = (d: MenuDishView) => sectionId === null || d.lines.some((c) => c.sectionId === sectionId);
   const courses = view.courses.map((c) => ({ ...c, dishes: c.dishes.filter(touches) })).filter((c) => c.dishes.length > 0);
   if (courses.length === 0) {
     return (
@@ -322,22 +322,25 @@ export function MenuCourses({ view, sectionId, onOpen, from }: { view: MenuView;
           <h2 class="section-label">{course.name}</h2>
           <ul class="row-list" role="list">
             {course.dishes.map((d) => {
+              // Readiness counts components only: an ingredient has no method, so it's never "not ready".
               const ready = d.components.filter((c) => c.ready).length;
               const toFinish = d.components.length - ready;
               // Reading: what's on the plate, and how much is left to make. Editing: price and who makes it.
               const meta = onOpen
                 ? [d.place.price !== null ? formatPrice(d.place.price) : null, d.sectionNames.join(', ') || null].filter(Boolean).join(' · ')
-                : d.dish.description || d.components.map((c) => c.component.name.toLowerCase()).join(', ');
-              const aside = d.components.length === 0 ? 'no components' : toFinish === 0 ? 'all ready' : `${toFinish} to finish`;
+                : d.dish.description || d.lines.map((c) => c.name.toLowerCase()).join(', ');
+              const aside = d.lines.length === 0 ? 'nothing on it yet' : d.components.length === 0 ? '' : toFinish === 0 ? 'all ready' : `${toFinish} to finish`;
               const content = (
                 <>
                   <span class="list-row__main">
                     <span class="list-row__title">{d.dish.name}</span>
                     {meta && <span class="list-row__meta">{meta}</span>}
                   </span>
-                  <span class="row-aside" data-todo={toFinish > 0}>
-                    {aside}
-                  </span>
+                  {aside && (
+                    <span class="row-aside" data-todo={toFinish > 0}>
+                      {aside}
+                    </span>
+                  )}
                 </>
               );
               return (
@@ -510,15 +513,16 @@ function MenuDishEditor({ view, kitchenId, onDone }: { view: MenuDishView; kitch
       </div>
 
       <h3>Who makes what</h3>
-      {view.components.length === 0 && <p class="field__hint">This dish has no components yet. Add them on the dish.</p>}
-      {view.components.map(({ component, sectionId, ready }) => (
+      {view.lines.length === 0 && <p class="field__hint">Nothing on this dish yet. Add it on the dish.</p>}
+      {/* Every line: a component is made by a section; an ingredient is looked after by one (picks the watercress, keeps the Maldon). */}
+      {view.lines.map((line) => (
         <ChipChoice
-          key={component.id}
-          label={`${component.name}${ready ? '' : ' (draft)'}`}
+          key={line.lineId}
+          label={[line.name, line.prepNote ? `, ${line.prepNote}` : '', line.ready === false ? ' (draft)' : ''].join('')}
           choices={(sections ?? []).filter((s) => !s.hidden).map((s) => ({ value: s.id, label: s.name }))}
-          value={sectionId}
+          value={line.sectionId}
           allowNone
-          onChange={(next) => trackSave(setComponentSection(place.id, component.id, next))}
+          onChange={(next) => trackSave(setLineSection(place.id, line.lineId, next))}
         />
       ))}
 

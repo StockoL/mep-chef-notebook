@@ -58,7 +58,10 @@ function AddForm({ kitchenId, ensureSheet, onClose }: Omit<AddToSheetProps, 'ope
     const inputs: SheetItemInput[] = picked.map((s) =>
       s.stored
         ? { sectionItemId: s.stored.item.id, topUpTo: s.stored.item.par, serviceId, source: 'section-list' }
-        : { componentId: s.componentId, serviceId, source: 'section-list' },
+        : s.componentId
+          ? { componentId: s.componentId, serviceId, source: 'section-list' }
+          : // An ingredient only on a menu: a plain to-do with its name.
+            { text: s.name, serviceId, source: 'section-list' },
     );
     await addSheetItems(await ensureSheet(), inputs);
     showMessage(`Added ${picked.length} ${picked.length === 1 ? 'item' : 'items'} to the sheet.`);

@@ -4,7 +4,7 @@ import { formatQuantity, UNIT_CHOICES, type Unit } from '../../core/units/units'
 import { listComponents } from '../../data/components';
 import { getPlace, listSections } from '../../data/kitchens';
 import { getCountView } from '../../data/stock';
-import { menuComponentsForSection } from '../../data/menus';
+import { menuItemsForSection } from '../../data/menus';
 import { createIngredient, listIngredients } from '../../data/library';
 import { addSectionItem, getChosenSection, listSectionItems, setChosenSection, moveSectionItem, removeSectionItem, updateSectionItem, type SectionItemView } from '../../data/sectionItems';
 import { restoreSnapshot } from '../../data/snapshot';
@@ -32,8 +32,8 @@ export function SectionList() {
   const sectionId = useLiveQuery(async () => (kitchenId ? getChosenSection(kitchenId) : null), [kitchenId]) ?? null;
   const items = useLiveQuery(async () => (sectionId ? listSectionItems(sectionId) : []), [sectionId]);
   // What the menus on now give this section (MS4), less what's already on the list.
-  const fromMenus = useLiveQuery(async () => (sectionId ? menuComponentsForSection(sectionId) : []), [sectionId]);
-  const menuOnly = (fromMenus ?? []).filter((m) => !(items ?? []).some((i) => i.item.componentId === m.component.id));
+  const fromMenus = useLiveQuery(async () => (sectionId ? menuItemsForSection(sectionId) : []), [sectionId]);
+  const menuOnly = (fromMenus ?? []).filter((m) => !(items ?? []).some((i) => (m.kind === 'component' ? i.item.componentId : i.item.ingredientId) === m.id));
   const [editingId, setEditingId] = useState<Id | null>(null);
   const [adding, setAdding] = useState(false);
   const editing = items?.find((i) => i.item.id === editingId);
@@ -90,18 +90,18 @@ export function SectionList() {
           <h2 class="section-label" id="from-menus">From the current menus</h2>
           <Hint name="section-from-menus">Tap one to give it a par or a shelf.</Hint>
           <ul class="row-list" role="list">
-            {menuOnly.map(({ component, menuNames }) => (
-              <li key={component.id}>
+            {menuOnly.map(({ kind, id, name, menuNames }) => (
+              <li key={`${kind}-${id}`}>
                 <button
                   class="list-row"
                   type="button"
                   onClick={async () => {
-                    const itemId = await trackSave(addSectionItem(sectionId, { componentId: component.id }));
+                    const itemId = await trackSave(addSectionItem(sectionId, kind === 'component' ? { componentId: id } : { ingredientId: id }));
                     setEditingId(itemId);
                   }}
                 >
                   <span class="list-row__main">
-                    <span class="list-row__title">{component.name}</span>
+                    <span class="list-row__title">{name}</span>
                     <span class="list-row__meta">on {menuNames.join(', ')}</span>
                   </span>
                   <Icon name="chevron-right" />
