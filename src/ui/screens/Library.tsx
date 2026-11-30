@@ -661,6 +661,7 @@ function SearchResults({ query }: { query: string }) {
       rows: results.notes.map((n) => {
         const component = n.links.find((l) => l.kind === 'component');
         const technique = n.links.find((l) => l.kind === 'technique');
+        if (n.kind === 'journal') return { href: paths.journalEntry(n.id), title: n.body, meta: `Journal · ${formatWhen(n.createdAt)}` };
         return {
           href: component ? paths.component(component.id) : technique ? paths.technique(technique.id) : paths.notesFor(n.kitchenId),
           title: n.body,

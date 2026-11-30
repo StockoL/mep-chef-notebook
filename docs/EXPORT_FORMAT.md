@@ -54,6 +54,7 @@ From `src/data/types.ts`:
 - A section assignment (`menuSectionAssignments`) is for a dish line: `dishLineId`, with that line's `componentId` or `ingredientId` copied from it. An assignment from before v10 is matched to its line on import (the first line on the dish with the same component); one with no matching line keeps `dishLineId: null` and is ignored.
 
 - A variation's, dish's and menu's `workplace` (schema v12) is `true` for workplace material (DECISION 72). In an export from before v12 it's worked out on import: a house variation or one with a kitchen, a dish with a kitchen, and every menu are workplace material.
+- A note's `journal` (schema v13) is `null` except on journal entries (`kind: "journal"`), where it holds `type` (`observation`, `hypothesis`, `finding`, `lesson`), `status` (hypotheses: `open`, `confirmed`, `ruled-out`; otherwise `null`), `outcome` and `history` (`[{ at, what }]`). A note link can be a `sheet-item`. In an export from before v13, every note gets `journal: null`.
 - The handover lock (DECISION 71) is kept on the device, not in the notebook, so it's never in an export.
 
 ## Import

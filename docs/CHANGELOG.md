@@ -250,3 +250,13 @@ Editing and tidying the library is comfortable at a desk (DECISIONS 62, 71, 72).
 - From 900 px: library list beside its pages; the reading view beside the editor; keyboard shortcuts (/, n, e, Esc, Ctrl/⌘+Enter, Ctrl/⌘+S).
 - Select several to change type, tags, kitchen or workplace at once; merge duplicate components or ingredients (everything moves across, the other name becomes an also-called name); Undo for both. Compared methods sit side by side.
 - "What goes in it?" for an empty part now opens a sheet, so reading pages keep nothing to type into.
+
+## Phase 15: Culinary journal (30 Nov 2026)
+
+What happened on shift and what it taught, kept apart from recipes (DECISIONS 64, 73; schema v13).
+
+- Journal entries are notes marked as an observation, hypothesis, finding or lesson, about dishes, components, ingredients, techniques or tasks on today's sheet.
+- A hypothesis is "To test" until confirmed or ruled out, with what was found; the entry keeps its history. Reopen if needed.
+- Menu → Journal: all entries, filtered by what they are or "To test"; "+ New entry". Inbox → Sort → The journal (2 taps, Undo). Search finds entries.
+- Library pages show "From your journal" (lessons first) and "Write in the journal about this".
+- Recent lessons are offered as weekly goal suggestions.

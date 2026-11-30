@@ -1,4 +1,5 @@
 import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
+import { Journal, JournalEntryPage, NewJournalEntry } from './screens/Journal';
 import { isFirstRunDone } from '../data/firstRun';
 import { CaptureBar } from './components/CaptureBar';
 import { HandoverBanner } from './components/HandoverBanner';
@@ -83,6 +84,9 @@ function Screens() {
       <Route path={paths.today} component={Today} />
       <Route path={paths.inbox} component={Inbox} />
       <Route path={paths.notes} component={Notes} />
+      <Route path={paths.journal} component={Journal} />
+      <Route path={routes.journalNew} component={NewJournalEntry} />
+      <Route path={routes.journalEntry} component={JournalEntryPage} />
       <Route path={paths.sheets} component={SheetsList} />
       <Route path={routes.sheetPaper} component={PaperEntry} />
       <Route path={routes.sheet} component={SheetScreen} />

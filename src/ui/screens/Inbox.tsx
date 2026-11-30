@@ -1,4 +1,7 @@
 import { useState } from 'preact/hooks';
+import { ChipChoice } from '../components/Controls';
+import { JOURNAL_TYPES, returnJournalToInbox, sortToJournal } from '../../data/journal';
+import type { JournalType } from '../../data/types';
 import { errorText } from '../errorText';
 import { listKitchens, listSections } from '../../data/kitchens';
 import { createTechnique, sortToTechnique } from '../../data/techniques';
@@ -63,6 +66,7 @@ export function Inbox() {
 function SortNote({ note, onDone }: { note: Note; onDone: () => void }) {
   const [naming, setNaming] = useState(false);
   const [toTechnique, setToTechnique] = useState(false);
+  const [toJournal, setToJournal] = useState(false);
   const firstLine = note.body.split('\n')[0]?.slice(0, 60) ?? '';
   const [name, setName] = useState(firstLine);
   const [error, setError] = useState('');
@@ -93,6 +97,13 @@ function SortNote({ note, onDone }: { note: Note; onDone: () => void }) {
     await sortToTechnique(note.id, id);
     onDone();
     showMessage('Added to the technique’s notes.', { view: { href: paths.technique(id) }, undo: () => returnToInbox(note.id) });
+  }
+
+  /** Into the journal as an observation, hypothesis, finding or lesson (Phase 15): 2 taps. */
+  async function intoJournal(type: JournalType) {
+    await sortToJournal(note.id, type);
+    onDone();
+    showMessage('Moved to your journal.', { view: { href: paths.journalEntry(note.id) }, undo: () => returnJournalToInbox(note.id) });
   }
 
   async function remove() {
@@ -133,6 +144,19 @@ function SortNote({ note, onDone }: { note: Note; onDone: () => void }) {
       ) : (
         <button class="button" type="button" onClick={() => setNaming(true)}>
           New draft component
+        </button>
+      )}
+
+      {toJournal ? (
+        <ChipChoice<JournalType>
+          label="Into the journal as"
+          choices={JOURNAL_TYPES.map((t) => ({ value: t.value, label: t.label }))}
+          value={null}
+          onChange={(type) => type && intoJournal(type)}
+        />
+      ) : (
+        <button class="button" type="button" onClick={() => setToJournal(true)}>
+          The journal
         </button>
       )}
 

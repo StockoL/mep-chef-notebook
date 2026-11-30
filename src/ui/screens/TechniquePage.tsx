@@ -1,4 +1,5 @@
 import { useLocation } from 'preact-iso';
+import { JournalFor } from './Journal';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getKitchen, getPlace } from '../../data/kitchens';
 import { getListItems } from '../../data/lists';
@@ -272,6 +273,7 @@ function TechniqueReading({ details, kitchenName, categoryName, onEdit }: { deta
           </ul>
         )}
       </section>
+      <JournalFor about={{ kind: 'technique', id: details.technique.id }} />
     </section>
   );
 }

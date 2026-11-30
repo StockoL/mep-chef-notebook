@@ -1,0 +1,29 @@
+/* The culinary journal (Phase 15): an entry reads like a note, its outcome
+   stands out, its history is quiet. */
+.journal-body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.journal-outcome {
+  margin: 0;
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius-control);
+  background-color: var(--color-status-success-surface);
+  color: var(--color-status-success-text);
+}
+
+/* Ruled out isn't a failure, just not the reason: neutral. */
+.journal-outcome[data-status='ruled-out'] {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.journal-history {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding-inline-start: var(--space-s);
+  border-inline-start: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+}

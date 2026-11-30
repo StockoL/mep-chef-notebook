@@ -28,7 +28,7 @@ export async function searchLibrary(query: string, database: MepDatabase = appDb
     database.components.toArray(),
     database.ingredients.toArray(),
     database.techniques.toArray(),
-    database.notes.where('kind').anyOf('kitchen', 'attempt').toArray(),
+    database.notes.where('kind').anyOf('kitchen', 'attempt', 'journal').toArray(),
     database.dishComponents.toArray(),
   ]);
   // A dish is found by an ingredient it uses directly, by name or alias (DECISIONS 66).

@@ -79,6 +79,10 @@ From about 900 px: the library list in a column on the left, the page you're rea
 
 "Move my notebook to another device…" (confirm, then save the file): this copy goes read-only, and a banner on every screen says when it moved, links to import, and offers "Use this copy anyway" (confirm). Importing here makes it live again. A change tried while read-only says why.
 
+### Journal (Phase 15)
+
+Menu → Journal ("2 to test" beside it while hypotheses are open): "+ New entry" (the one orange button), chips to show All, To test, Observations, Hypotheses, Findings, Lessons, then entries newest first (first line, what it is, when). An entry reads: what it is, the photo or voice note, the words, the outcome for a tested hypothesis, "Confirmed…" / "Ruled out…" (or "Reopen"), what it's about (links), and its history. Edit: what it is, the words, what it's about, delete. New entry: what it is (with a one-line example), the words, "+ What it's about" (search the library or pick a task on today's sheet), Save. Inbox → Sort → "The journal" → what it is: 2 taps, with Undo. Library pages show "From your journal" when there are entries, and "Write in the journal about this".
+
 ## Navigation
 
 Four tabs, plus three things that are always there. A navigation map is on the design canvas.

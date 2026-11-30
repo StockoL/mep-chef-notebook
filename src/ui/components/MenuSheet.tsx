@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { countOpenHypotheses } from '../../data/journal';
 import { getPlaceDetails } from '../../data/kitchens';
 import { listMenus } from '../../data/menus';
 import { servedAt } from '../../core/menus/served';
@@ -14,6 +15,7 @@ import { Sheet } from './Sheet';
 /** The top bar's menu: switching kitchen, and the places that aren't tabs. */
 export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const inboxCount = useLiveQuery(() => countInbox());
+  const toTest = useLiveQuery(() => countOpenHypotheses());
   const details = useLiveQuery(() => getPlaceDetails());
   const kitchenId = details?.place.kitchenId;
   const onNow = useLiveQuery(
@@ -35,6 +37,8 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
     // The kitchen's menus: on now, coming up and past; add, copy, launch.
     { href: paths.menus, label: 'Menus', meta: onNow?.length ? `Today: ${onNow.join(', ')}` : undefined },
     { href: paths.notes, label: 'Kitchen notes' },
+    // What happened and what it taught (Phase 15).
+    { href: paths.journal, label: 'Journal', meta: toTest ? `${toTest} to test` : undefined },
     { href: paths.waste, label: 'Waste log' },
     { href: paths.goal, label: 'Weekly goal' },
     { href: paths.kitchens, label: 'Kitchens' },

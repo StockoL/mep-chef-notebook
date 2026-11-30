@@ -167,6 +167,15 @@ If capture is slower than paper, the app won't get used mid-shift.
 
 A place to record what happened and what it taught, without logging every shift. Each entry is marked as an observation ("mackerel skin went soggy"), a hypothesis ("pan not hot enough?"), a confirmed finding (after testing) or a lesson for next time, and can link to the dishes, components, ingredients, techniques or sheet items it's about. A hypothesis stays a hypothesis until the chef confirms or rules it out (DECISIONS 64).
 
+
+How it works (DECISION 73):
+- An entry is written when the chef chooses: sorted from the inbox ("The journal", then what it is: 2 taps), or after the shift from Menu → Journal → "+ New entry". Nothing is asked for during service.
+- Each entry is about any number of dishes, components, ingredients, techniques or tasks on today's sheet.
+- A hypothesis shows "To test" until the chef marks it "Confirmed…" or "Ruled out…", with what was found. The entry keeps its history ("Written 08:51", "Confirmed: smoking-hot pan…"), so a lesson can be traced back to the guess and what was seen. Changing what an entry is ("it was really a lesson") is kept in the history too.
+- The Journal lists every entry, newest first, filtered by what it is or by "To test"; the menu shows how many hypotheses are still to test. Search finds entries.
+- A library page shows its entries under "From your journal", lessons first, then confirmed findings, then the rest; "Write in the journal about this" starts one already linked.
+- Lessons from the last two weeks are offered as weekly goal suggestions.
+
 ## Desktop (Phase 14)
 
 The phone is for the shift; the desk is for editing, importing, comparing and tidying the library. Same data, wider layouts (DECISION 62).
@@ -349,7 +358,7 @@ Phase 0 creates this whole schema, including entities whose screens arrive later
 | TechniqueVariant | technique, context, notes | |
 | TechniqueKitchenNote | technique, kitchen, notes | |
 | MethodTemplate | technique, steps | |
-| Note | kind (inbox, kitchen, attempt), body, media, kitchen, section, links | |
+| Note | kind (inbox, kitchen, attempt, journal), body, media, kitchen, section, links (incl. sheet items), journal (type, status, outcome, history; DECISION 73) | |
 | Sheet | kitchen, sections, date, covers, written at | |
 | SheetItem | sheet, component or section item, quantity or top-up target, service, done, source | The plan reads these |
 | Timing | step key, equipment (passive), quantity, minutes, interrupted, in service window | Learned durations |

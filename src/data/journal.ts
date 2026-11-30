@@ -134,3 +134,55 @@ export async function recentLessons(now = new Date(), days = 14, database: MepDa
   const since = new Date(now.getTime() - days * 86_400_000).toISOString();
   return (await listJournal({ type: 'lesson' }, database)).filter((n) => n.createdAt >= since);
 }
+
+// ─── For the screens ──────────────────────────────────────────────────────
+
+export interface LinkLabel {
+  link: NoteLink;
+  name: string;
+  /** "Dish", "Component", "Task on Mon 30 Nov"… */
+  what: string;
+}
+
+/** Names for an entry's links, in their order; links to things since deleted are left out. */
+export async function describeLinks(links: NoteLink[], database: MepDatabase = appDb): Promise<LinkLabel[]> {
+  const out: LinkLabel[] = [];
+  for (const link of links) {
+    if (link.kind === 'dish') {
+      const row = await database.dishes.get(link.id);
+      if (row) out.push({ link, name: row.name, what: 'Dish' });
+    } else if (link.kind === 'component') {
+      const row = await database.components.get(link.id);
+      if (row) out.push({ link, name: row.name, what: 'Component' });
+    } else if (link.kind === 'ingredient') {
+      const row = await database.ingredients.get(link.id);
+      if (row) out.push({ link, name: row.name, what: 'Ingredient' });
+    } else if (link.kind === 'technique') {
+      const row = await database.techniques.get(link.id);
+      if (row) out.push({ link, name: row.name, what: 'Technique' });
+    } else if (link.kind === 'sheet-item') {
+      const item = await database.sheetItems.get(link.id);
+      if (!item) continue;
+      const sheet = await database.sheets.get(item.sheetId);
+      const component = item.componentId ? await database.components.get(item.componentId) : undefined;
+      const sectionItem = item.sectionItemId ? await database.sectionItems.get(item.sectionItemId) : undefined;
+      const ingredient = sectionItem?.ingredientId ? await database.ingredients.get(sectionItem.ingredientId) : undefined;
+      const name = component?.name ?? item.text ?? ingredient?.name ?? 'A task';
+      out.push({ link, name, what: sheet ? `Task on ${new Date(`${sheet.date}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Task' });
+    }
+  }
+  return out;
+}
+
+/** Today's sheet's items in this kitchen, to link an entry to a task ("the beurre blanc that split"). */
+export async function todaysTasks(today: string, database: MepDatabase = appDb): Promise<LinkLabel[]> {
+  const { kitchenId } = await getPlace(database);
+  const sheets = await database.sheets.where('[kitchenId+date]').equals([kitchenId, today]).toArray();
+  const items = (await database.sheetItems.where('sheetId').anyOf(sheets.map((s) => s.id)).toArray()).sort((a, b) => a.order - b.order);
+  return describeLinks(items.map((i) => ({ kind: 'sheet-item' as const, id: i.id })), database);
+}
+
+/** Open hypotheses, for the menu's count. */
+export async function countOpenHypotheses(database: MepDatabase = appDb): Promise<number> {
+  return (await listJournal({ openOnly: true }, database)).length;
+}

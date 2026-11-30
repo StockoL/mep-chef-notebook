@@ -19,6 +19,11 @@ export const paths = {
   today: BASE,
   inbox: `${BASE}inbox`,
   notes: `${BASE}notes`,
+  /** The culinary journal (Phase 15). */
+  journal: `${BASE}journal`,
+  journalEntry: (id: string) => `${BASE}journal/${id}`,
+  /** A new entry, optionally about something: `about=dish:<id>`. */
+  journalNew: (about?: { kind: string; id: string }) => `${BASE}journal/new${about ? `?about=${about.kind}:${about.id}` : ''}`,
   sheets: `${BASE}sheets`,
   sheet: (id: string) => `${BASE}sheet/${id}`,
   sheetPaper: (date: string) => `${BASE}sheet/paper?date=${date}`,
@@ -82,6 +87,8 @@ export const routes = {
   dish: `${BASE}library/dish/:id`,
   ingredient: `${BASE}library/ingredient/:id`,
   technique: `${BASE}library/technique/:id`,
+  journalNew: `${BASE}journal/new`,
+  journalEntry: `${BASE}journal/:id`,
   kitchen: `${BASE}kitchen/:id`,
   kitchenSections: `${BASE}kitchen/:id/sections`,
   kitchenServices: `${BASE}kitchen/:id/services`,

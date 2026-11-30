@@ -1,4 +1,5 @@
 import { useLocation } from 'preact-iso';
+import { JournalFor, WriteAbout } from './Journal';
 import { errorText } from '../errorText';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -210,10 +211,13 @@ export function ComponentPage({ id = '', preview = false }: { id?: string; previ
       {/* Allergens on the page itself, never folded away: what a guest asks about. */}
       {variation && kitchenId && <ComponentAllergens componentId={id} kitchenId={kitchenId} variationId={variation.id} />}
       {!empty && variation && <MethodSteps variation={variation} steps={steps} onEdit={start} />}
+      {/* Past lessons are there the next time you make it (J2). */}
+      <JournalFor about={{ kind: 'component', id }} />
 
       {/* Everything else about the recipe, folded away (DECISIONS 54): the page opens on what you cook from. */}
       <MoreAbout storageKey="more.component" title="More about this recipe">
         <MadeButton componentId={id} label="Made a batch: label it" />
+        <WriteAbout about={{ kind: 'component', id }} />
         <UsedIn
           groups={[
             { label: 'In dishes', items: dishes.map((d) => ({ href: paths.dish(d.id), name: d.name })) },
@@ -546,6 +550,8 @@ export function DishPage({ id = '', preview = false }: { id?: string; preview?: 
 
       {lines.length > 0 && place && <DishAtWork dishId={id} kitchenId={place.kitchenId} />}
       {place && <DishMenus dishId={id} dishName={dish.name} kitchenId={dish.kitchenId ?? place.kitchenId} />}
+      <JournalFor about={{ kind: 'dish', id }} writeLink={false} />
+      {!preview && <WriteAbout about={{ kind: 'dish', id }} />}
     </section>
   );
 }
@@ -759,6 +765,9 @@ export function IngredientPage({ id = '' }: { id?: string }) {
       )}
 
       <IngredientWeights key={ingredient.id} ingredient={ingredient} />
+
+      <JournalFor about={{ kind: 'ingredient', id: ingredient.id }} writeLink={false} />
+      <WriteAbout about={{ kind: 'ingredient', id: ingredient.id }} />
 
       <button class="button" type="button" data-variant="danger" onClick={remove}>
         Delete ingredient
