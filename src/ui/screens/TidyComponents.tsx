@@ -59,9 +59,7 @@ export function TidyComponents() {
           <li key={c.component.id}>
             <div class="list-row" data-static>
               <span class="list-row__main flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
-                <a class="list-row__title" href={paths.component(c.component.id)}>
-                  {c.component.name}
-                </a>
+                <span class="list-row__title">{c.component.name}</span>
                 <span class="list-row__meta">
                   {c.reason}
                   {c.stillUsedBy.length ? `; stays as a component for ${c.stillUsedBy.join(', ')}` : ''}

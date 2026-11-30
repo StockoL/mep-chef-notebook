@@ -118,7 +118,6 @@ export function DishLinesEditor(props: { dishId: Id; dishName: string; kitchenId
                       </button>
                     )}
                   </span>
-                  {entry.kind === 'component' && <span class="list-row__meta">component</span>}
                   {entry.kind === 'ingredient' && entry.line.prepNote && <InPrepChoice line={entry.line} />}
                 </span>
                 <button class="button" type="button" data-variant="ghost" aria-label={`Move ${name} up`} disabled={index === 0} onClick={() => trackSave(moveDishLine(dishId, entry.line.id, -1))}>
