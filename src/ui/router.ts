@@ -28,6 +28,8 @@ export const paths = {
   notesFor: (kitchenId: string) => `${BASE}notes?kitchen=${kitchenId}`,
   library: `${BASE}library`,
   librarySearch: `${BASE}library?search=1`,
+  /** Phase 13: tidy one-ingredient components (DECISION 68). */
+  tidyComponents: `${BASE}library/tidy`,
   component: (id: string, from?: string) => withFrom(`${BASE}library/component/${id}`, from),
   /** A component showing one of its other variations (V4). */
   componentVariation: (id: string, variationId: string) => `${BASE}library/component/${id}?v=${variationId}`,

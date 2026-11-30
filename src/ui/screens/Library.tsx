@@ -48,6 +48,7 @@ export function Library() {
   // Recent shows while the search box is in use (FEEL_PASS 6): one less row of chips on the page.
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [more, setMore] = useState(false);
   const searchField = useRef<HTMLInputElement>(null);
 
   // The top bar's search button opens the library with the box focused.
@@ -64,10 +65,28 @@ export function Library() {
     <section class="flow">
       <div class="library-head">
         <h1>Library</h1>
-        <button class="button" type="button" data-variant="primary" onClick={() => setCreating(true)}>
-          + New
-        </button>
+        <div class="cluster" style={{ '--gutter': 'var(--space-2xs)' }}>
+          <button class="button" type="button" data-variant="primary" onClick={() => setCreating(true)}>
+            + New
+          </button>
+          <button class="button" type="button" data-variant="ghost" aria-label="More library actions" onClick={() => setMore(true)}>
+            <Icon name="more" />
+          </button>
+        </div>
       </div>
+      <Sheet open={more} onClose={() => setMore(false)} title="Library">
+        <ul class="row-list" role="list">
+          <li>
+            <a class="list-row" href={paths.tidyComponents} onClick={() => setMore(false)}>
+              <span class="list-row__main">
+                <span class="list-row__title">Tidy one-ingredient components</span>
+                <span class="list-row__meta">“Basil” with no method: use basil directly on its dishes</span>
+              </span>
+              <Icon name="chevron-right" />
+            </a>
+          </li>
+        </ul>
+      </Sheet>
 
       <input
         ref={searchField}

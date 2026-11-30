@@ -1,0 +1,103 @@
+/**
+ * Components that may be offered as "use the ingredient directly" (Phase 13,
+ * DECISION 68). Eligibility, not classification: these checks only decide
+ * whether a component may be *offered* for conversion; they don't say what
+ * a component is. When in doubt it's left alone: a few redundant components
+ * are better than lost culinary knowledge. Pure.
+ */
+
+import { namesMatch, normalizeName } from '../ingredients/names';
+import { MINOR_VERBS, VERBS } from '../parser/words';
+
+/**
+ * Words that say a name is a preparation, not an ingredient: "Pickled
+ * shallot", "Brown butter", "Apple gel". Checked as whole words.
+ */
+export const PREPARATION_WORDS = [
+  'pickled', 'pickle', 'cured', 'cure', 'confit', 'roasted', 'roast', 'brown', 'browned', 'burnt', 'charred', 'smoked', 'dried', 'fermented',
+  'puree', 'gel', 'crumb', 'crumble', 'oil', 'butter', 'sorbet', 'ice cream', 'sauce', 'dressing', 'dough', 'jus', 'stock', 'gravy',
+  'mayonnaise', 'mayo', 'aioli', 'ketchup', 'chutney', 'jam', 'compote', 'salsa', 'pesto', 'vinaigrette', 'glaze', 'foam', 'mousse',
+  'parfait', 'custard', 'curd', 'caramel', 'praline', 'tuile', 'crisp', 'crisps', 'pastry', 'batter', 'brine', 'powder', 'dust',
+  'emulsion', 'reduction', 'syrup', 'coulis', 'relish', 'tartare', 'terrine', 'croquette', 'fritter', 'espuma', 'granita', 'cream',
+] as const;
+
+/**
+ * Oils and butters bought as they are: "Olive oil" is an ingredient, "Basil
+ * oil" a preparation; "Butter" an ingredient, "Brown butter" not.
+ */
+const BOUGHT_FATS = new Set(['oil', 'butter', 'olive oil', 'extra virgin olive oil', 'rapeseed oil', 'vegetable oil', 'sunflower oil', 'groundnut oil', 'sesame oil', 'truffle oil', 'unsalted butter', 'salted butter', 'cultured butter', 'double cream', 'single cream', 'whipping cream', 'clotted cream', 'sour cream', 'cream']);
+
+const VERB_WORDS = new Set([
+  ...[...Object.keys(VERBS), ...MINOR_VERBS].filter((v) => !v.includes(' ')),
+  // Ways of making things the step reader doesn't start steps with.
+  ...['whip', 'whisk', 'poach', 'fry', 'grill', 'char', 'burn', 'candy', 'preserve', 'smoke', 'dehydrate', 'compress', 'marinate', 'macerate', 'glaze', 'toast'],
+]);
+
+/** "Pickled shallot", "Roast beetroot", "Whipped feta": the name says it's made. */
+export function nameSaysPreparation(name: string): boolean {
+  const text = normalizeName(name);
+  if (BOUGHT_FATS.has(text)) return false;
+  const words = ` ${text} `;
+  if (PREPARATION_WORDS.some((w) => words.includes(` ${w} `))) return true;
+  // A cooking verb in any form: "whipped" → whip, "braised" → braise.
+  return text.split(' ').some((word) => {
+    const forms = [word, word.replace(/ed$/, ''), word.replace(/d$/, ''), word.replace(/ied$/, 'y'), word.replace(/(.)\1ed$/, '$1')];
+    return forms.some((f) => VERB_WORDS.has(f));
+  });
+}
+
+/** What's known about a component, gathered by the data layer. */
+export interface ComponentFacts {
+  name: string;
+  /** Any step in any version: a method, typed or from a template. */
+  hasMethod: boolean;
+  /** Lines of the recipe in use: the ingredient's name and the line's prep note. */
+  lines: { ingredientName: string | null; isComponent: boolean; prepNote: string; prepNoteIsTechnique: boolean }[];
+  /** Used in another component's recipe (any version). */
+  usedInComponents: number;
+  /** Anything recorded about it beyond being created (each counted). */
+  history: {
+    edited: boolean;
+    versions: number;
+    variations: number;
+    notes: number;
+    batches: number;
+    timings: number;
+    partRuns: number;
+    sheetItems: number;
+    wasteEntries: number;
+    variationNote: boolean;
+    aliases: number;
+  };
+  houseRules: number;
+  /** Section-list items for it with a par of its own. */
+  parItems: number;
+}
+
+export type Eligibility =
+  | { offer: true; kind: 'empty' }
+  | { offer: true; kind: 'one-ingredient'; ingredientName: string }
+  | { offer: false; why: string };
+
+/**
+ * May this component be offered as "use the ingredient directly"? Only when
+ * nothing about it says it's a preparation or has a story, and it's empty
+ * or one line naming an ingredient of (nearly) its own name.
+ */
+export function eligibility(facts: ComponentFacts): Eligibility {
+  const h = facts.history;
+  if (facts.hasMethod) return { offer: false, why: 'it has a method' };
+  if (facts.lines.length > 1) return { offer: false, why: 'it has more than one line' };
+  if (facts.usedInComponents > 0) return { offer: false, why: 'another recipe uses it' };
+  if (h.edited || h.versions > 1 || h.variations > 1 || h.variationNote || h.aliases) return { offer: false, why: 'it’s been worked on' };
+  if (h.notes || h.batches || h.timings || h.partRuns || h.sheetItems || h.wasteEntries) return { offer: false, why: 'it has records' };
+  if (facts.houseRules || facts.parItems) return { offer: false, why: 'it has a house rule or a par' };
+  if (nameSaysPreparation(facts.name)) return { offer: false, why: 'its name says it’s a preparation' };
+  const [line] = facts.lines;
+  if (!line) return { offer: true, kind: 'empty' };
+  if (line.isComponent || !line.ingredientName) return { offer: false, why: 'its line is another component' };
+  if (line.prepNote || line.prepNoteIsTechnique) return { offer: false, why: 'its line has a prep note' };
+  // The same or nearly the same name: "Basil" → basil, "Apples" → apple.
+  if (!namesMatch(line.ingredientName, facts.name)) return { offer: false, why: 'its ingredient has another name' };
+  return { offer: true, kind: 'one-ingredient', ingredientName: line.ingredientName };
+}

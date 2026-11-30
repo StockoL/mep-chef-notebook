@@ -12,6 +12,7 @@ import { Inbox } from './screens/Inbox';
 import { KitchenPart, KitchenSections, KitchenServices, Kitchens, KitchenSettings, ServiceTimes } from './screens/Kitchens';
 import { Library } from './screens/Library';
 import { ComponentPage, DishPage, IngredientPage } from './screens/LibraryPages';
+import { TidyComponents } from './screens/TidyComponents';
 import { Notes } from './screens/Notes';
 import { EventEditor, Events } from './screens/Events';
 import { SectionList } from './screens/SectionList';
@@ -59,6 +60,7 @@ export function App() {
               <Route path={routes.sheet} component={SheetScreen} />
               <Route path={paths.sectionList} component={SectionList} />
               <Route path={paths.library} component={Library} />
+              <Route path={paths.tidyComponents} component={TidyComponents} />
               <Route path={paths.menus} component={MenusList} />
               <Route path={routes.menu} component={MenuScreen} />
               <Route path={routes.componentHistory} component={ComponentHistory} />

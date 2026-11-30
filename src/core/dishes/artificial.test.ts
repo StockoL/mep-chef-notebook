@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { eligibility, nameSaysPreparation, type ComponentFacts } from './artificial';
+
+const facts = (fields: Partial<ComponentFacts> = {}, history: Partial<ComponentFacts['history']> = {}): ComponentFacts => ({
+  name: 'Basil',
+  hasMethod: false,
+  lines: [],
+  usedInComponents: 0,
+  history: { edited: false, versions: 1, variations: 1, notes: 0, batches: 0, timings: 0, partRuns: 0, sheetItems: 0, wasteEntries: 0, variationNote: false, aliases: 0, ...history },
+  houseRules: 0,
+  parItems: 0,
+  ...fields,
+});
+const line = (ingredientName: string, prepNote = '') => ({ ingredientName, isComponent: false, prepNote, prepNoteIsTechnique: false });
+
+describe('nameSaysPreparation', () => {
+  it.each(['Pickled shallot', 'Preserved lemon', 'Cured salmon', 'Brown butter', 'Apple gel', 'Roast beetroot', 'Whipped feta', 'Braised leeks', 'Basil oil', 'Chicken jus', 'Mint sauce', 'Vanilla ice cream', 'Potato purée'])(
+    '"%s" is a preparation',
+    (name) => expect(nameSaysPreparation(name)).toBe(true),
+  );
+  it.each(['Basil', 'Apple', 'Olive oil', 'Butter', 'Watercress', 'Maldon salt', 'Double cream', 'Crème fraîche', 'Lemon'])('"%s" is not', (name) => expect(nameSaysPreparation(name)).toBe(false));
+});
+
+describe('eligibility (DECISION 68)', () => {
+  it('offers an empty component, and one naming its own ingredient', () => {
+    expect(eligibility(facts())).toEqual({ offer: true, kind: 'empty' });
+    expect(eligibility(facts({ lines: [line('Basil')] }))).toEqual({ offer: true, kind: 'one-ingredient', ingredientName: 'Basil' });
+    expect(eligibility(facts({ name: 'Apples', lines: [line('Apple')] }))).toMatchObject({ offer: true });
+  });
+
+  it('never offers a preparation, a method, more lines or a line with a prep note', () => {
+    expect(eligibility(facts({ name: 'Pickled shallot', lines: [line('Shallot')] }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ hasMethod: true }))).toMatchObject({ offer: false, why: 'it has a method' });
+    expect(eligibility(facts({ lines: [line('Basil'), line('Salt')] }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ lines: [line('Basil', 'picked')] }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ lines: [line('Olive oil')] }))).toMatchObject({ offer: false, why: 'its ingredient has another name' });
+    expect(eligibility(facts({ lines: [{ ingredientName: null, isComponent: true, prepNote: '', prepNoteIsTechnique: false }] }))).toMatchObject({ offer: false });
+  });
+
+  it.each([
+    ['edited (a rename)', { edited: true }],
+    ['a second version', { versions: 2 }],
+    ['another variation', { variations: 2 }],
+    ['an attempt or idea', { notes: 1 }],
+    ['a batch or label', { batches: 1 }],
+    ['a timing', { timings: 1 }],
+    ['a prep run', { partRuns: 1 }],
+    ['a sheet item', { sheetItems: 1 }],
+    ['waste', { wasteEntries: 1 }],
+  ] as const)('never offers one with history: %s', (_label, history) => {
+    expect(eligibility(facts({}, history))).toMatchObject({ offer: false });
+  });
+
+  it('never offers one used in another recipe, with a house rule or a par', () => {
+    expect(eligibility(facts({ usedInComponents: 1 }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ houseRules: 1 }))).toMatchObject({ offer: false });
+    expect(eligibility(facts({ parItems: 1 }))).toMatchObject({ offer: false });
+  });
+});
