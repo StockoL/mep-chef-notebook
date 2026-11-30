@@ -161,6 +161,10 @@ Phase 13, then 14, then 15. Phase 12 waits: its file-sharing half can be picked 
 
 `docs/WORKPLACE_CAPTURES.md` (DECISION 76). A correction, not a feature: tri-state marking on notes, media marks that only get stricter, no weakening by sorting or copying, conservative v14 migration. Built: schema v14, 520 tests passing. Follow-up exercise: a review screen for `workplace.review` (LEARNING.md).
 
+## Knowledge architecture and acquisition: approved design, not scheduled
+
+DECISIONS 75, 77–85, SPEC → Culinary knowledge. Not to be built until its screens and order are agreed after the remaining design topics.
+
 ## Phase 12: Sharing and sync (sync on hold)
 
 - Share a component or dish via the share sheet, link or QR code; import one

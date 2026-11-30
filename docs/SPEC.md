@@ -2,6 +2,8 @@
 
 This file is the canonical spec. Version 2 (24 Nov 2026): rewritten as one document after a consistency review; earlier drafts are in git history and in the claude.ai planning doc.
 
+Status labels used below: sections describe what's **built** unless marked **approved design** (agreed, not built), **preliminary schema** (a direction, not a frozen schema) or **deferred**.
+
 ## The pitch
 
 **Gus** is the provisional product name, after Auguste Escoffier (DECISION 74); **Mep** stays the technical and installed app name until a rename is separately agreed.
@@ -165,6 +167,7 @@ If capture is slower than paper, the app won't get used mid-shift.
 - The capture bar is on every main screen: text, photo, voice note or waste, one tap each, saved instantly, tagged with kitchen, section and time.
 - The inbox is sorted later: into a component, dish, technique or kitchen note, a new draft, or deleted. Two taps for the common case.
 - A capture's workplace marking starts as "not known yet" and is changed on the note ("Whose is it?"), never asked at capture or forced when sorting; a recipe made from a not-known capture is workplace until the chef says otherwise (DECISION 76, built).
+- Approved design (DECISION 80): photo, typed note, keyboard dictation and audio recording are equally easy to reach.
 
 ## Culinary journal (Phase 15)
 
@@ -179,6 +182,8 @@ How it works (DECISION 73):
 - A library page shows its entries under "From your journal", lessons first, then confirmed findings, then the rest; "Write in the journal about this" starts one already linked.
 - Lessons from the last two weeks are offered as weekly goal suggestions.
 
+Approved design (DECISION 75): "Log an attempt" on a recipe makes a journal entry linked to that variation. Captures sorted into a recipe keep an evidence role instead. Old `attempt` notes stay unclassified until the chef classifies one.
+
 ## Desktop (Phase 14)
 
 The phone is for the shift; the desk is for editing, importing, comparing and tidying the library. Same data, wider layouts (DECISION 62).
@@ -188,6 +193,68 @@ The phone is for the shift; the desk is for editing, importing, comparing and ti
 - **Keyboard.** "/" searches the library, "n" starts something new, "e" edits the page you're reading, and Esc, Ctrl/⌘+Enter or Ctrl/⌘+S is Done (saving what's being typed first).
 - **Library management.** "Select several…" (desk only) turns the list's rows into toggles. "Change…" sets a component type, adds or takes off a tag, sets a dish's kitchen, or marks workplace or own, for all of them at once. "Merge…" makes two duplicate components or ingredients one: everything that used either uses the kept one, the other's name becomes an also-called name, and a component's ways of making it move across. Every change has one Undo. Two variations compare side by side, methods included.
 - **Workplace material** (DECISION 72). Each recipe (variation), dish and menu says whether it's the kitchen's or the chef's own: set from its kitchen when made, changed with a switch in edit mode, shown as "Workplace" (or "My own" on a menu), and filterable in the library ("Whose"). Products and prices always belong to a kitchen. Nothing marked as workplace material is sent outside the device (DECISIONS 63).
+
+## Culinary knowledge (approved design, not built)
+
+Gus should be as useful when you don't know how to approach something as when you already have the recipe: immediate answers during prep, depth on demand when studying. Capture at the speed of kitchen work, organise at the depth of study, retrieve at the moment of need. DECISIONS 77–80.
+
+### Capture, knowledge, presentation
+
+- **Capture**: what was encountered and kept (a photo, a voice note, shorthand, a document). Inbox notes and media, as built.
+- **Knowledge**: something meaningful and attributable: a recipe, a method, a standard, a house practice, a reference note, a concept, an observation or hypothesis.
+- **Presentation**: how it's read: a working recipe, an ingredient page, a technique, a concept, the journal. Pages gather knowledge; nothing is stored twice.
+
+Recipes stay structured working recipes and journal entries stay whole accounts. Knowledge is recorded once and shown wherever it's relevant.
+
+### What it adds to what's built
+
+- **Sources**: reusable records for books and editions, chefs, verbal instruction, house documents, websites, courses, demonstrations and the chef's own measurement or experience, with optional locators (page, chapter, section). A record (a variation, a note) has a default source; a line, step or note can override it. A source page lists what came from it. Unknown attribution is better than invented attribution, and a kitchen isn't a source.
+- **Concepts**: entries for knowledge that belongs to no single ingredient, technique or dish (emulsification, the Maillard reaction, gelatin extraction, enzymatic browning, flavour balance, the mother sauces, culinary traditions). Linked directly, or reached through a technique a recipe uses (shown as inherited, one level only). Wording only ever suggests a link; the chef confirms it.
+- **Reference notes**: free-standing knowledge in the chef's own words, linked to any number of ingredients, techniques, concepts or recipes, with a source, and grouped on a page by an editable aspect (selection, storage, seasonality, flavour, substitutes…). This is how an ingredient page becomes a reference without a field per heading.
+- **Evidence**: a capture keeps an evidence link to the recipe it fed, so a doubtful measurement can be checked against the original photo, where keeping it is permitted.
+- **Done when** and **Storage and use** on a variation, and **Signs it's working** on a technique (DECISION 78).
+- **House practices**, separate from food-safety house rules, applied explicitly by kitchen, component type, technique or chosen recipe (DECISION 79).
+- **Worth asking chef**: a short, dismissible list of what a recipe doesn't say yet; never fills anything in (DECISION 80).
+
+### In the reading view
+
+During prep a recipe reads as it does now, plus one line for Done when, a short house-practice strip (in that kitchen only) and Storage and use when present. "Where this came from" (sources, evidence) and "Why" (concepts, technique notes, other variations, the journal) are folded away. Changing kitchen changes the house practices and house variation shown, never the knowledge underneath.
+
+### Three layers of guidance
+
+House instructions (what this kitchen expects), general culinary knowledge (transferable principles and alternatives) and personal experience (attempts, observations, feedback) stay distinguishable. General knowledge complements house instructions and never silently replaces them; house practice never overrides food safety.
+
+### Provenance without bureaucracy
+
+The dimensions of provenance (origin, attribution, locator, kind, confidence, context, verification, how it was entered) describe information; they aren't form fields. How something was entered and when are recorded automatically; context comes from the kitchen and the workplace marking; a source is set by default and changed only when it matters. Published doesn't mean correct; personal observation doesn't mean unreliable; AI-assisted transcription isn't AI-generated knowledge. A book can be cited without its text being stored in Gus.
+
+### Preliminary schema (not frozen)
+
+`sources`; `sourceId` + `locator` on variations, lines, steps and notes; `concepts`; note kind `reference` with an aspect (editable list); a role on note links (`about` or `evidence`); `housePractices` (kitchen, text, applies to); optional `doneWhen` and `storageAndUse` (text and media) on variations; "signs it's working" on techniques. Each arrives additively with its own schema version and round-trips through export.
+
+### Everyday acquisition (approved principles; proposed interactions, not built)
+
+DECISIONS 81–83. Knowledge arrives in pieces during real work: a formulation in a section book or on a photo, a method explained by chef, a correction while it's being made, a standard learnt from feedback. So:
+
+- **Capture, light organisation, consolidation** are separate. Capture keeps it; light organisation says what it's about; consolidation works it into the recipe. Useful before tidy; nothing has to be consolidated before the next shift.
+- **Proposed:** capture from a recipe page or the current prep task, already linked (correctable, without opening edit mode); pending information shown on its recipe until worked in, never applied or attributed automatically, conflicts shown; add an inbox capture to an existing recipe; a photo-only draft shows its photo prominently without looking complete, ready or safe; one derived review of pending information across the library through "Needs you". Nothing expires.
+- **Audio** is a first-class record of a recollection, kept alongside any later transcript.
+- **Not every job is learning.** No automatic journal entries, prompts after jobs or activity metrics.
+- **Prep sheets.** Gus complements the kitchen's own sheet. A preparation isn't the same as a job involving it (produce, top up, fetch); kitchen categories aren't hard-coded; nothing is inferred from an unordered sheet. What the existing sheet, to-dos and scheduler already cover is to be checked first (DECISION 83).
+
+### Learning (product direction)
+
+The current menu is a way into the whole library, beyond the chef's own section, and what's learnt stays after the menu changes. House methods sit beside classical, personal and experimental variations; none replaces another automatically. Direct reference and contextual discovery come first and work without AI; active learning only when asked. AI-assisted diagnosis grounded in the journal and legitimately held references is a deferred direction (DECISIONS 84–85).
+
+### Tested against
+
+Two worked fixtures (30 Nov 2026), both without AI: a photographed formulation plus a recollected verbal method, organised into one house recipe with separate attribution, measured yield and a retention review on leaving the kitchen; and brown chicken stock from a classical source to a house variation with house practices, concepts, technique knowledge, an imperfect attempt in the journal, and a change of kitchen.
+
+## Future directions (deferred)
+
+- Importing external material (books, notebooks, PDFs) into this architecture, within copyright and workplace limits: a book can be referenced without its text being stored; protected ebooks aren't circumvented.
+- Optional sync and AI-assisted acquisition, each subject to the DECISION 1 review (DECISIONS 65). AI may reduce organising work; it never becomes a prerequisite, never overwrites knowledge silently, never establishes unverified claims or safety information, and doesn't replace the rules-based step reader.
+- Curated knowledge collections: portable, versioned, sourced and licensed, to make a new library useful sooner; no marketplace.
 
 ## Step language and parser
 
@@ -397,5 +464,6 @@ Free and open source, optional donation link, no subscription for chefs. A kitch
 
 - Sync and AI-assisted import: the DECISION 1 review (DECISIONS 65).
 - Workplace captures: the two questions waiting in `docs/WORKPLACE_CAPTURES.md`.
+- Knowledge architecture: final schema, screens and build order, after the remaining design topics (acquisition, library organisation, importing, AI, desktop, sync, collections).
 - How each employer feels about house recipes on a personal phone; worth asking the head chef before logging house dishes in detail.
 - One chef only for the scheduler at first, or a section of two or three?
