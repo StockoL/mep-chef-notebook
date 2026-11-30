@@ -32,6 +32,8 @@ import { recordView } from '../../data/search';
 import { restoreSnapshot } from '../../data/snapshot';
 import type { Step, Variation } from '../../data/types';
 import { ChipChoice, Segmented, Switch } from '../components/Controls';
+import { Split } from '../components/Split';
+import { useWide } from '../hooks/useWide';
 import { setVariationWorkplace } from '../../data/variations';
 import {
   AliasesField,
@@ -76,11 +78,15 @@ const COMPONENT_TYPES = { kind: 'values', list: 'component-types', kitchenId: nu
  * the page into the editor in place; Done returns. A component with nothing
  * written yet opens straight in edit mode.
  */
-export function ComponentPage({ id = '' }: { id?: string }) {
+export function ComponentPage({ id = '', preview = false }: { id?: string; preview?: boolean }) {
   const place = useLiveQuery(() => getPlace());
   const kitchenId = place?.kitchenId;
   const { route, query } = useLocation();
-  const { editing, start, done } = useEditMode();
+  const mode = useEditMode();
+  // The preview beside the editor on a wide screen (Phase 14) is always the reading view.
+  const editing = mode.editing && !preview;
+  const { start, done } = mode;
+  const wide = useWide();
   const back = useBackLink(BACK);
   // Another way of making it, when the chef taps its chip (V4); otherwise the one in use here.
   const shownId = query.v ?? null;
@@ -107,7 +113,7 @@ export function ComponentPage({ id = '' }: { id?: string }) {
   }, [id, query.make, query.unit]);
   const empty = details ? details.lines.length === 0 && details.steps.length === 0 : false;
   useEffect(() => {
-    if (details && empty && !editing && openedEmpty.current !== id) {
+    if (!preview && details && empty && !editing && openedEmpty.current !== id) {
       openedEmpty.current = id;
       start();
     }
@@ -137,16 +143,18 @@ export function ComponentPage({ id = '' }: { id?: string }) {
     .join(' · ');
 
   if (editing) {
-    return (
+    const editor = (
       <section class="flow mode-swap" key={`${id}-edit`}>
         <ScreenHeader title={component.name} back={back} action={{ label: 'Done', onClick: done }} />
         {empty && <p class="field__hint">Nothing written yet: add the ingredients and method.</p>}
         <NameField value={component.name} onSave={(name) => updateComponent(id, { name })} />
         {variation && <VariationLine variation={variation} editable />}
         {variation && (
-          <Switch checked={variation.workplace} onChange={(workplace) => trackSave(setVariationWorkplace(variation.id, workplace))}>
-            Workplace material: this kitchen’s, not my own
-          </Switch>
+          <div>
+            <Switch checked={variation.workplace} onChange={(workplace) => trackSave(setVariationWorkplace(variation.id, workplace))}>
+              Workplace material: this kitchen’s, not my own
+            </Switch>
+          </div>
         )}
         {variation && kitchenId && <VariationChips componentId={id} kitchenId={kitchenId} shown={variation} />}
         {variation?.source === 'idea' && <IdeaFields key={variation.id} variation={variation} />}
@@ -170,11 +178,19 @@ export function ComponentPage({ id = '' }: { id?: string }) {
         </button>
       </section>
     );
+    // On a wide screen, what it will read like sits beside the editor.
+    return wide ? (
+      <Split side={<ComponentPage id={id} preview />} sideLabel="How it reads">
+        {editor}
+      </Split>
+    ) : (
+      editor
+    );
   }
 
   return (
     <section class="flow mode-swap" key={id}>
-      <ScreenHeader title={component.name} back={back} action={{ label: 'Edit', onClick: start }} meta={meta || undefined} />
+      <ScreenHeader title={component.name} back={back} action={preview ? undefined : { label: 'Edit', onClick: start }} meta={meta || undefined} />
       {variation && <VariationLine variation={variation} steps={steps} onEdit={start} />}
       {variation && kitchenId && <VariationChips componentId={id} kitchenId={kitchenId} shown={variation} hideWhenSingle />}
       {empty ? (
@@ -412,7 +428,7 @@ function YieldField({ variation }: { variation: Variation }) {
  * its recipe, scaled to the dish's covers when set), allergens, and one
  * action: add it to today's sheet. Edit (top right) for everything else.
  */
-export function DishPage({ id = '' }: { id?: string }) {
+export function DishPage({ id = '', preview = false }: { id?: string; preview?: boolean }) {
   const details = useLiveQuery(() => getDishDetails(id), [id]);
   const place = useLiveQuery(() => getPlace());
   const dishTagHints = useLiveQuery(() => tagSuggestions({ kind: 'dish', id }), [id]);
@@ -420,7 +436,11 @@ export function DishPage({ id = '' }: { id?: string }) {
   const [picking, setPicking] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const { route } = useLocation();
-  const { editing, start, done } = useEditMode();
+  const mode = useEditMode();
+  // The preview beside the editor on a wide screen (Phase 14) is always the reading view.
+  const editing = mode.editing && !preview;
+  const { start, done } = mode;
+  const wide = useWide();
   const back = useBackLink(BACK);
 
   useEffect(() => void recordView({ kind: 'dish', id }), [id]);
@@ -442,14 +462,16 @@ export function DishPage({ id = '' }: { id?: string }) {
   }
 
   if (editing) {
-    return (
+    const editor = (
       <section class="flow mode-swap" key={`${id}-edit`}>
         <ScreenHeader title={dish.name} back={back} action={{ label: 'Done', onClick: done }} />
         <NameField value={dish.name} onSave={(name) => updateDish(id, { name })} />
         <DishOriginLine dishId={id} kitchenId={dish.kitchenId} />
-        <Switch checked={dish.workplace} onChange={(workplace) => trackSave(updateDish(id, { workplace }))}>
-          Workplace material: this kitchen’s, not my own
-        </Switch>
+        <div>
+          <Switch checked={dish.workplace} onChange={(workplace) => trackSave(updateDish(id, { workplace }))}>
+            Workplace material: this kitchen’s, not my own
+          </Switch>
+        </div>
         <TextAreaField
           id="dish-description"
           label="Description"
@@ -492,13 +514,21 @@ export function DishPage({ id = '' }: { id?: string }) {
         {place && <AddToDishSheet open={picking} onClose={() => setPicking(false)} dishId={id} dishName={dish.name} kitchenId={place.kitchenId} lines={lines} />}
       </section>
     );
+    // On a wide screen, what it will read like sits beside the editor.
+    return wide ? (
+      <Split side={<DishPage id={id} preview />} sideLabel="How it reads">
+        {editor}
+      </Split>
+    ) : (
+      editor
+    );
   }
 
   const kitchenName = (kitchens ?? []).find((k) => k.id === dish.kitchenId)?.name ?? 'Your own';
   const workplaceMark = dish.workplace ? 'Workplace' : null;
   return (
     <section class="flow mode-swap" key={id}>
-      <ScreenHeader title={dish.name} back={back} action={{ label: 'Edit', onClick: start }} meta={[kitchenName, workplaceMark, dish.description || null].filter(Boolean).join(' · ')} />
+      <ScreenHeader title={dish.name} back={back} action={preview ? undefined : { label: 'Edit', onClick: start }} meta={[kitchenName, workplaceMark, dish.description || null].filter(Boolean).join(' · ')} />
       {dish.platingPhotoId && <MediaView id={dish.platingPhotoId} />}
       {dish.platingSpec && <p class="dish-spec">{dish.platingSpec}</p>}
 

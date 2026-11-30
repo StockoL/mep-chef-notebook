@@ -390,9 +390,11 @@ function MenuSettings({ menu }: { menu: Menu }) {
         value={menu.status}
         onChange={(status) => status && trackSave(updateMenu(menu.id, { status }))}
       />
-      <Switch checked={menu.workplace} onChange={(workplace) => trackSave(updateMenu(menu.id, { workplace }))}>
-        Workplace material: this kitchen’s, not my own
-      </Switch>
+      <div>
+        <Switch checked={menu.workplace} onChange={(workplace) => trackSave(updateMenu(menu.id, { workplace }))}>
+          Workplace material: this kitchen’s, not my own
+        </Switch>
+      </div>
       <ChipToggles label="Served on" choices={DAY_CHOICES} values={menu.days} onChange={(days) => trackSave(updateMenu(menu.id, { days }))} />
       {services && services.length > 0 && (
         <ChipToggles

@@ -56,6 +56,10 @@ export function Library() {
   useEffect(() => {
     if (query.search) searchField.current?.focus();
   }, [query.search]);
+  // "n" on a keyboard (useShortcuts) opens New.
+  useEffect(() => {
+    if (query.new) setCreating(true);
+  }, [query.new]);
 
   function setLens(next: Lens) {
     sessionStorage.setItem(LENS_KEY, next);
