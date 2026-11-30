@@ -54,7 +54,9 @@ export async function alsoUsedElsewhere(componentId: Id, kitchenId: KitchenId, d
         continue;
       }
       for (const link of links) {
-        for (const ingredientId of await ingredientsOf(link.componentId, kitchenId, database)) {
+        // An ingredient used directly on the dish counts as much as one inside its components (DECISIONS 66).
+        const used = link.componentId ? await ingredientsOf(link.componentId, kitchenId, database) : link.ingredientId ? [link.ingredientId] : [];
+        for (const ingredientId of used) {
           if (mine.has(ingredientId)) note(ingredientNames.get(ingredientId) ?? 'An ingredient', where);
         }
       }
@@ -65,6 +67,34 @@ export async function alsoUsedElsewhere(componentId: Id, kitchenId: KitchenId, d
     .filter(([name, uses]) => name !== self?.name || uses.size > 1)
     .map(([name, uses]) => ({ name, uses: [...uses].sort() }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Where an ingredient is used on this kitchen's menus on now, directly on a
+ * dish or in one of its components, leaving out `forDishes` (the dishes the
+ * chef is prepping it for). For a sheet item that is an ingredient
+ * ("Watercress, picked": also on Bar menu: crab toast).
+ */
+export async function alsoUsedForIngredient(ingredientId: Id, kitchenId: KitchenId, forDishes: readonly string[] = [], database: MepDatabase = appDb): Promise<AlsoUsed[]> {
+  const ingredient = await database.ingredients.get(ingredientId);
+  if (!ingredient) return [];
+  const leaveOut = new Set(forDishes.map((n) => n.toLowerCase()));
+  const menus = (await database.menus.where('kitchenId').equals(kitchenId).toArray()).filter((m) => m.status === 'on-now');
+  const uses = new Set<string>();
+  for (const menu of menus) {
+    for (const place of await database.menuDishes.where('menuId').equals(menu.id).toArray()) {
+      const dish = await database.dishes.get(place.dishId);
+      if (!dish || leaveOut.has(dish.name.toLowerCase())) continue;
+      for (const link of await database.dishComponents.where('dishId').equals(dish.id).toArray()) {
+        const used = link.ingredientId === ingredientId || (link.componentId && (await ingredientsOf(link.componentId, kitchenId, database)).includes(ingredientId));
+        if (used) {
+          uses.add(`${menu.name}: ${dish.name.toLowerCase()}`);
+          break;
+        }
+      }
+    }
+  }
+  return uses.size ? [{ name: ingredient.name, uses: [...uses].sort() }] : [];
 }
 
 /** "Heads-up" on the next shift's sheet: a plain item for whoever reads it. */

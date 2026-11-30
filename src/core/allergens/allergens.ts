@@ -96,6 +96,8 @@ export interface AllergenSource {
   mayContain: readonly string[];
   /** A bought-in ingredient with no product chosen: its allergens aren't known (FS5). */
   unconfirmed: boolean;
+  /** Used directly on the dish, not inside a component (DECISIONS 66): "Watercress (on the dish)". */
+  onDish?: boolean;
 }
 
 export interface AllergenFinding {
@@ -128,7 +130,7 @@ export interface AllergenSummary {
   complete: boolean;
 }
 
-const sourceName = (s: AllergenSource) => (s.via.length ? `${s.ingredient} (via ${s.via.join(' → ')})` : s.ingredient);
+const sourceName = (s: AllergenSource) => (s.via.length ? `${s.ingredient} (via ${s.via.join(' → ')})` : s.onDish ? `${s.ingredient} (on the dish)` : s.ingredient);
 
 function findings(sources: readonly AllergenSource[], pick: (s: AllergenSource) => readonly string[]): AllergenFinding[] {
   const found = new Map<AllergenId, { subs: Set<string>; from: Set<string> }>();

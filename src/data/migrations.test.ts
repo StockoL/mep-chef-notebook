@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { strToU8, zipSync } from 'fflate';
-import { afterEach, describe, expect, it } from 'vitest';
-import { MepDatabase, SCHEMA_V1 } from './db';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DISHES_V8, MepDatabase, SCHEMA_V1, TABLES_ADDED } from './db';
 import { newId } from './ids';
 import { importData } from './importData';
 
@@ -27,7 +27,7 @@ describe('upgrading a version 1 database already on the phone', () => {
 
     const upgraded = new MepDatabase(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(9);
+    expect(upgraded.verno).toBe(10);
     expect(await upgraded.kitchens.get('none')).toMatchObject({ name: 'No kitchen', usualSectionId: null });
     expect(await upgraded.settings.get('storage.marker')).toEqual({ key: 'storage.marker', value: '2026-11-24T18:00:00.000Z' });
     expect(await upgraded.services.get('s1')).toMatchObject({
@@ -108,5 +108,93 @@ describe('importing a version 1 export', () => {
     await importData(zipSync({ 'data.json': strToU8(JSON.stringify(file)) }), database);
     expect(await database.kitchens.get('none')).toMatchObject({ usualSectionId: null });
     database.close();
+  });
+});
+
+describe('dishes use ingredients directly (v10)', () => {
+  const row = (fields: object) => ({ createdAt: '2026-01-01T00:00:00.000Z', updatedAt: 't', ...fields });
+  const v9 = {
+    menuDishes: [row({ id: 'md1', menuId: 'm1', dishId: 'roast', courseId: null, order: 0, price: null, targetGpPercent: null })],
+    dishComponents: [
+      row({ id: 'dc-puree', dishId: 'roast', componentId: 'puree', quantityPerPortion: { amount: 120, unit: 'g' }, order: 1 }),
+      row({ id: 'dc-jus', dishId: 'roast', componentId: 'jus', quantityPerPortion: { amount: 40, unit: 'ml' }, order: 0 }),
+      row({ id: 'dc-jus-2', dishId: 'roast', componentId: 'jus', quantityPerPortion: null, order: 2 }),
+    ],
+    menuSectionAssignments: [
+      row({ id: 'a-jus', menuDishId: 'md1', componentId: 'jus', sectionId: 'sauce' }),
+      row({ id: 'a-puree', menuDishId: 'md1', componentId: 'puree', sectionId: 'veg' }),
+      // Its component was taken off the dish long ago: no line to match.
+      row({ id: 'a-orphan', menuDishId: 'md1', componentId: 'gone', sectionId: 'veg' }),
+    ],
+  };
+
+  it('on the phone: additive only, assignments find their line, an orphan is kept and logged', async () => {
+    const name = `v9-${newId()}`;
+    names.push(name);
+    const old = new Dexie(name);
+    old.version(9).stores({ ...SCHEMA_V1, dishes: DISHES_V8, ...TABLES_ADDED });
+    await old.open();
+    for (const [table, rows] of Object.entries(v9)) await old.table(table).bulkAdd(rows);
+    old.close();
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const upgraded = new MepDatabase(name);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(10);
+    // Every old line is a component line, unchanged apart from the new fields.
+    expect(await upgraded.dishComponents.get('dc-jus')).toEqual({
+      ...v9.dishComponents[1],
+      ingredientId: null,
+      productId: null,
+      prepNote: '',
+      inPrep: null,
+    });
+    expect(await upgraded.dishComponents.count()).toBe(3);
+    // The first line by order with the same component.
+    expect(await upgraded.menuSectionAssignments.get('a-jus')).toMatchObject({ dishLineId: 'dc-jus', componentId: 'jus', ingredientId: null });
+    expect(await upgraded.menuSectionAssignments.get('a-puree')).toMatchObject({ dishLineId: 'dc-puree' });
+    expect(await upgraded.menuSectionAssignments.get('a-orphan')).toMatchObject({ dishLineId: null, componentId: 'gone', sectionId: 'veg' });
+    expect(await upgraded.menuSectionAssignments.count()).toBe(3);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('1 section assignment'), ['a-orphan']);
+    expect(await upgraded.dishComponents.where('ingredientId').equals('x').count()).toBe(0); // the new index exists
+    warn.mockRestore();
+    upgraded.close();
+  });
+
+  it('the same way from a v9 export', async () => {
+    const name = `import-v9-${newId()}`;
+    names.push(name);
+    const database = new MepDatabase(name);
+    await database.open();
+    const file = { format: 'mep-export', formatVersion: 1, schemaVersion: 9, tables: v9 };
+    await importData(zipSync({ 'data.json': strToU8(JSON.stringify(file)) }), database);
+    expect(await database.dishComponents.get('dc-jus')).toMatchObject({ ingredientId: null, productId: null, prepNote: '', inPrep: null });
+    expect(await database.menuSectionAssignments.get('a-jus')).toMatchObject({ dishLineId: 'dc-jus' });
+    expect(await database.menuSectionAssignments.get('a-orphan')).toMatchObject({ dishLineId: null });
+    database.close();
+  });
+
+  describe('refuses a file that breaks a dish line rule, changing nothing', () => {
+    const line = (fields: object) => row({ id: 'l1', dishId: 'roast', componentId: null, ingredientId: null, productId: null, quantityPerPortion: null, prepNote: '', inPrep: null, order: 0, ...fields });
+    const cases: [string, object, RegExp][] = [
+      ['neither', { dishComponents: [line({})] }, /exactly one component or ingredient/],
+      ['both', { dishComponents: [line({ componentId: 'jus', ingredientId: 'salt' })] }, /exactly one component or ingredient/],
+      ['in prep on a component', { dishComponents: [line({ componentId: 'jus', inPrep: true })] }, /in-prep choice/],
+      ['a product on a component', { dishComponents: [line({ componentId: 'jus', productId: 'p1' })], products: [row({ id: 'p1', ingredientId: 'salt' })] }, /has a product/],
+      ['another ingredient’s product', { dishComponents: [line({ ingredientId: 'cress', productId: 'p1' })], products: [row({ id: 'p1', ingredientId: 'salt' })] }, /different ingredient/],
+      ['an assignment to a missing line', { dishComponents: [], menuSectionAssignments: [row({ id: 'a', menuDishId: 'md1', dishLineId: 'nope', componentId: 'jus', ingredientId: null, sectionId: 's' })] }, /isn’t there/],
+      ['an assignment that doesn’t match', { dishComponents: [line({ ingredientId: 'cress' })], menuSectionAssignments: [row({ id: 'a', menuDishId: 'md1', dishLineId: 'l1', componentId: null, ingredientId: 'salt', sectionId: 's' })] }, /doesn’t match/],
+    ];
+    it.each(cases)('%s', async (_label, tables, message) => {
+      const name = `refuse-${newId()}`;
+      names.push(name);
+      const database = new MepDatabase(name);
+      await database.open();
+      await database.dishes.add({ name: 'Kept', kitchenId: null, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
+      const file = { format: 'mep-export', formatVersion: 1, schemaVersion: 10, tables: { dishes: [row({ id: 'roast', name: 'Roast chicken', kitchenId: null, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] })], ...tables } };
+      await expect(importData(zipSync({ 'data.json': strToU8(JSON.stringify(file)) }), database)).rejects.toThrow(message);
+      expect((await database.dishes.toArray()).map((d) => d.name)).toEqual(['Kept']);
+      database.close();
+    });
   });
 });

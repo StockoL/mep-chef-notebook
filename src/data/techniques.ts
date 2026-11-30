@@ -1,5 +1,5 @@
-/**
- * Techniques and method templates (SPEC → Techniques; T1–T3; DECISIONS 49).
+﻿/**
+ * Techniques and method templates (SPEC â†’ Techniques; T1â€“T3; DECISIONS 49).
  *
  * A technique is the chef's own entry: names and aliases (shipped), and their
  * notes, common mistakes, variants by context ("quenelle: smooth mixes /
@@ -17,9 +17,9 @@ import { saveSteps } from './library';
 import { ListError } from './lists';
 import type { Snapshot } from './snapshot';
 import type { StatusChange } from './steps';
-import type { Component, Id, KitchenId, MethodTemplate, Note, Technique, TechniqueKitchenNote, TechniqueVariant } from './types';
+import type { Component, Dish, Id, KitchenId, MethodTemplate, Note, Technique, TechniqueKitchenNote, TechniqueVariant } from './types';
 
-// ─── Techniques ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Techniques â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function listTechniques(database: MepDatabase = appDb): Promise<Technique[]> {
   return database.techniques.orderBy('name').toArray();
@@ -29,7 +29,7 @@ export function getTechnique(id: Id, database: MepDatabase = appDb) {
   return database.techniques.get(id);
 }
 
-/** Whether the chef has written anything of their own: shown filled, not outlined (UX → Library). */
+/** Whether the chef has written anything of their own: shown filled, not outlined (UX â†’ Library). */
 export function hasOwnNotes(technique: Technique): boolean {
   return Boolean(technique.notes.trim() || technique.mistakes.trim() || technique.mediaIds.length);
 }
@@ -85,7 +85,7 @@ export async function deleteTechnique(id: Id, database: MepDatabase = appDb): Pr
   });
 }
 
-// ─── One technique ────────────────────────────────────────────────────────
+// â”€â”€â”€ One technique â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export interface TechniqueDetails {
   technique: Technique;
@@ -121,7 +121,7 @@ export async function getTechniqueDetails(id: Id, kitchenId: KitchenId, database
 /** Variants by context (T1): "smooth mixes", "textured mixes". */
 export async function addVariant(techniqueId: Id, context: string, database: MepDatabase = appDb): Promise<Id> {
   const cleaned = cleanName(context);
-  if (!cleaned) throw new ListError('Say when this way is used: “textured mixes”.');
+  if (!cleaned) throw new ListError('Say when this way is used: â€œtextured mixesâ€.');
   return database.techniqueVariants.add({ techniqueId, context: cleaned, notes: '' });
 }
 
@@ -170,7 +170,7 @@ export async function sortToTechnique(noteId: Id, techniqueId: Id, database: Mep
   await database.notes.update(noteId, { kind: 'attempt', links: [...note.links, { kind: 'technique', id: techniqueId }] });
 }
 
-// ─── Where it's used ──────────────────────────────────────────────────────
+// â”€â”€â”€ Where it's used â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** Ingredient and component names (and aliases) a technique word inside of isn't a technique: "tom puree". */
 export async function namesNotTechniques(database: MepDatabase = appDb): Promise<string[]> {
@@ -206,10 +206,12 @@ export interface TechniqueApplied {
   technique: Technique;
   /** Where: "Celeriac remoulade". */
   components: Component[];
+  /** Dishes using the ingredient directly with this technique in the prep note ("carrot, julienne"). */
+  dishes: Dish[];
 }
 
 /**
- * Techniques applied to an ingredient (SPEC → Ingredients: "celeriac,
+ * Techniques applied to an ingredient (SPEC â†’ Ingredients: "celeriac,
  * julienne"): from its lines' prep notes, and from steps that name both
  * the ingredient and the technique.
  */
@@ -231,18 +233,32 @@ export async function techniquesForIngredient(ingredientId: Id, database: MepDat
     ];
     for (const id of texts.flatMap((t) => mentionedIds(t, techniques, notWithin))) found.set(id, (found.get(id) ?? new Set()).add(component));
   }
+  // Prep notes on dishes that use it directly (DECISIONS 66).
+  const onDishes = new Map<Id, Map<Id, Dish>>();
+  for (const line of await database.dishComponents.where('ingredientId').equals(ingredientId).toArray()) {
+    const ids = mentionedIds(line.prepNote, techniques, notWithin);
+    if (!ids.length) continue;
+    const dish = await database.dishes.get(line.dishId);
+    if (!dish) continue;
+    for (const id of ids) onDishes.set(id, (onDishes.get(id) ?? new Map()).set(dish.id, dish));
+  }
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
   return techniques
-    .filter((t) => found.has(t.id))
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((technique) => ({ technique, components: [...found.get(technique.id)!].sort((a, b) => a.name.localeCompare(b.name)) }));
+    .filter((t) => found.has(t.id) || onDishes.has(t.id))
+    .sort(byName)
+    .map((technique) => ({
+      technique,
+      components: [...(found.get(technique.id) ?? [])].sort(byName),
+      dishes: [...(onDishes.get(technique.id)?.values() ?? [])].sort(byName),
+    }));
 }
 
-// ─── Method templates (T3) ────────────────────────────────────────────────
+// â”€â”€â”€ Method templates (T3) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export interface TemplateSummary {
   template: MethodTemplate;
   techniqueName: string;
-  /** Its technique is named in the component's name: "Brown chicken stock" → Brown stock. */
+  /** Its technique is named in the component's name: "Brown chicken stock" â†’ Brown stock. */
   suggested: boolean;
 }
 
@@ -276,7 +292,7 @@ export async function applyTemplate(variationId: Id, templateId: Id, database: M
 export async function saveAsTemplate(variationId: Id, technique: { id: Id } | { name: string }, database: MepDatabase = appDb): Promise<Id> {
   const variation = await database.variations.get(variationId);
   const steps = variation?.currentVersionId ? await database.steps.where('versionId').equals(variation.currentVersionId).sortBy('order') : [];
-  if (steps.length === 0) throw new ListError('There’s no method to save yet.');
+  if (steps.length === 0) throw new ListError('Thereâ€™s no method to save yet.');
   const techniqueId = 'id' in technique ? technique.id : await createTechnique(technique.name, database);
   return database.methodTemplates.add({ techniqueId, steps: steps.map((s) => ({ text: s.text, parts: [] })) });
 }

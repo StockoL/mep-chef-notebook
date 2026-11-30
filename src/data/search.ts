@@ -23,16 +23,20 @@ export async function searchLibrary(query: string, database: MepDatabase = appDb
   const empty: SearchResults = { dishes: [], components: [], ingredients: [], techniques: [], notes: [] };
   if (!text) return empty;
 
-  const [dishes, components, ingredients, techniques, notes] = await Promise.all([
+  const [dishes, components, ingredients, techniques, notes, dishLines] = await Promise.all([
     database.dishes.toArray(),
     database.components.toArray(),
     database.ingredients.toArray(),
     database.techniques.toArray(),
     database.notes.where('kind').anyOf('kitchen', 'attempt').toArray(),
+    database.dishComponents.toArray(),
   ]);
+  // A dish is found by an ingredient it uses directly, by name or alias (DECISIONS 66).
+  const matchingIngredients = new Set(ingredients.filter((i) => nameContains(i, text)).map((i) => i.id));
+  const byIngredient = new Set(dishLines.filter((l) => l.ingredientId && matchingIngredients.has(l.ingredientId)).map((l) => l.dishId));
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
   return {
-    dishes: dishes.filter((d) => nameContains({ name: d.name }, text) || normalizeName(d.description).includes(text)).sort(byName),
+    dishes: dishes.filter((d) => nameContains({ name: d.name }, text) || normalizeName(d.description).includes(text) || byIngredient.has(d.id)).sort(byName),
     components: components.filter((c) => nameContains(c, text)).sort(byName),
     ingredients: ingredients.filter((i) => nameContains(i, text)).sort(byName),
     techniques: techniques.filter((t) => nameContains(t, text)).sort(byName),

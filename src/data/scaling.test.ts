@@ -90,7 +90,7 @@ describe('scaling a dish by portions', () => {
     const links = (await getDishDetails(dish, db))!.components;
     await setQuantityPerPortion(links[0]!.link.id, { amount: 30, unit: 'ml' }, db);
     const needs = await getDishNeeds(dish, kitchenId, 40, db);
-    expect(needs.map((n) => [n.component.name, n.needed])).toEqual([
+    expect(needs.map((n) => [n.kind === 'component' ? n.component.name : n.ingredient.name, n.needed])).toEqual([
       ['Red wine sauce', '1.2l'],
       ['Celeriac purée', null],
     ]);

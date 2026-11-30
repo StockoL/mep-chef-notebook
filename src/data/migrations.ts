@@ -120,7 +120,56 @@ export const ROW_FIXES: Record<number, Partial<Record<TableName, RowFix>>> = {
       row.serviceIds ??= [];
     },
   },
+  /**
+   * Schema v10 (Phase 13, DECISIONS 66): a dish line can be an ingredient
+   * used directly, and an assignment is for a dish line. Additive only: old
+   * dish lines are component lines; an assignment's line is found by
+   * linkAssignmentsToLines (below), which needs the other tables.
+   */
+  10: {
+    dishComponents: (row) => {
+      row.ingredientId ??= null;
+      row.productId ??= null;
+      row.prepNote ??= '';
+      row.inPrep ??= null;
+    },
+    menuSectionAssignments: (row) => {
+      row.ingredientId ??= null;
+      row.dishLineId ??= null;
+    },
+  },
 };
+
+type Assignment = { id: string; menuDishId: string; dishLineId?: string | null; componentId?: string | null };
+type DishLineRow = { id: string; dishId: string; componentId?: string | null; order?: number };
+
+/**
+ * Schema v10: each assignment from before v10 is for the dish line on its
+ * menu dish's dish with the same component (the first by order if there are
+ * several). Pure: returns assignment id → dish line id, and the ids it
+ * couldn't match (left with no line, logged, ignored by readers; never
+ * deleted). Assignments that already have a line are left alone, so this is
+ * safe to run twice.
+ */
+export function linkAssignmentsToLines(rows: {
+  menuSectionAssignments: readonly Assignment[];
+  menuDishes: readonly { id: string; dishId: string }[];
+  dishComponents: readonly DishLineRow[];
+}): { links: Map<string, string>; orphans: string[] } {
+  const dishOf = new Map(rows.menuDishes.map((p) => [p.id, p.dishId]));
+  const links = new Map<string, string>();
+  const orphans: string[] = [];
+  for (const assignment of rows.menuSectionAssignments) {
+    if (assignment.dishLineId) continue;
+    const dishId = dishOf.get(assignment.menuDishId);
+    const line = rows.dishComponents
+      .filter((l) => l.dishId === dishId && l.componentId && l.componentId === assignment.componentId)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
+    if (line) links.set(assignment.id, line.id);
+    else orphans.push(assignment.id);
+  }
+  return { links, orphans };
+}
 
 /** Brings one row from `fromVersion` up to `toVersion`. */
 export function upgradeRow(table: TableName, row: Row, fromVersion: number, toVersion: number): Row {

@@ -7,6 +7,7 @@
  * date (DECISIONS 36).
  */
 
+import { readPrepTodoText } from '../core/dishes/inPrep';
 import { findByName } from '../core/ingredients/names';
 import { parseItem } from '../core/ingredients/shorthand';
 import { formatSheetText, sortSheetItems } from '../core/sheet/sheet';
@@ -16,7 +17,7 @@ import { nowTimestamp } from './ids';
 import { getVariationInUse } from './library';
 import { listSectionItems } from './sectionItems';
 import { belowParComponents } from './stock';
-import type { CalendarDate, Id, KitchenId, Quantity, Sheet, SheetItem, SheetItemSource } from './types';
+import type { CalendarDate, Id, Ingredient, KitchenId, Quantity, Sheet, SheetItem, SheetItemSource } from './types';
 
 export function getSheet(id: Id, database: MepDatabase = appDb) {
   return database.sheets.get(id);
@@ -61,6 +62,13 @@ export interface SheetItemView {
   serviceName: string | null;
   /** The component behind it, if any: for opening its recipe. */
   componentId: Id | null;
+  /**
+   * The ingredient behind it, if any: a section item's, or a dish's prep
+   * to-do's ("Watercress, picked and washed (for …)"), found by name.
+   */
+  ingredientId: Id | null;
+  /** The dishes a prep to-do is for, from its text. */
+  forDishes: string[];
   /** Its recipe is still a draft: shown with a marker (SH1). */
   isDraft: boolean;
 }
@@ -77,14 +85,24 @@ export async function getSheetView(sheetId: Id, kitchenId: KitchenId, database: 
   const items = sortSheetItems(await database.sheetItems.where('sheetId').equals(sheetId).toArray());
   const services = new Map((await database.services.where('kitchenId').equals(kitchenId).toArray()).map((s) => [s.id, s.name]));
 
+  let ingredients: Promise<Ingredient[]> | null = null;
+  const ingredientsCache = () => (ingredients ??= database.ingredients.toArray());
   const views = await Promise.all(
     items.map(async (item): Promise<SheetItemView> => {
       let name = item.text ?? '';
       let componentId = item.componentId;
+      let ingredientId: Id | null = null;
+      let forDishes: string[] = [];
       if (item.sectionItemId) {
         const sectionItem = await database.sectionItems.get(item.sectionItemId);
         componentId = sectionItem?.componentId ?? componentId;
+        ingredientId = sectionItem?.ingredientId ?? null;
         if (sectionItem?.ingredientId) name = (await database.ingredients.get(sectionItem.ingredientId))?.name ?? name;
+      } else if (item.text && !componentId) {
+        const read = readPrepTodoText(item.text);
+        forDishes = read.dishNames;
+        const comma = read.what.indexOf(', ');
+        ingredientId = findByName(await ingredientsCache(), comma < 0 ? read.what : read.what.slice(0, comma))?.id ?? null;
       }
       if (componentId) name = (await database.components.get(componentId))?.name ?? name;
       const variation = componentId ? await getVariationInUse(componentId, kitchenId, database) : undefined;
@@ -94,6 +112,8 @@ export async function getSheetView(sheetId: Id, kitchenId: KitchenId, database: 
         amount: amountText(item),
         serviceName: item.serviceId ? (services.get(item.serviceId) ?? null) : null,
         componentId,
+        ingredientId,
+        forDishes,
         isDraft: variation?.status === 'draft',
       };
     }),

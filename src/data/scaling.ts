@@ -11,7 +11,8 @@ import { isUnit } from '../core/units/units';
 import { db as appDb, type MepDatabase } from './db';
 import { getComponentDetails, getDishDetails, getVariationInUse } from './library';
 import { getSetting, setSetting } from './settings';
-import type { Component, DishComponent, Id, KitchenId, Quantity } from './types';
+import { updateDishLine } from './dishLines';
+import type { Component, DishLine, Id, Ingredient, KitchenId, Quantity } from './types';
 
 /** How the chef chose to scale a component. */
 export type ScaleChoice =
@@ -136,7 +137,8 @@ export async function getScaledComponent(
 // ─── A dish, scaled ───────────────────────────────────────────────────────
 
 export interface DishComponentNeed {
-  link: DishComponent;
+  kind: 'component';
+  link: DishLine;
   component: Component;
   /** For this many portions: "1.2l". null when no amount per portion is set. */
   needed: string | null;
@@ -147,18 +149,48 @@ export interface DishComponentNeed {
   isDraft: boolean;
 }
 
-/** What each component of a dish comes to for `portions` covers or people (S1, S3). */
-export async function getDishNeeds(dishId: Id, kitchenId: KitchenId, portions: number, database: MepDatabase = appDb): Promise<DishComponentNeed[]> {
+/** An ingredient used directly on the dish, for this many portions (DECISIONS 66). */
+export interface DishIngredientNeed {
+  kind: 'ingredient';
+  line: DishLine;
+  ingredient: Ingredient;
+  /** "200g", rounded for the kitchen. null when no amount per portion is set: never guessed. */
+  needed: string | null;
+  /** "≈ 120g" for a rough or count measure, when the ingredient's weights allow (DECISIONS 41). */
+  estimate: string | null;
+  /** The unrounded total, for the sheet. */
+  amount: number | null;
+  unit: string | null;
+}
+
+export type DishNeed = DishComponentNeed | DishIngredientNeed;
+
+/**
+ * What each line of a dish comes to for `portions` covers or people (S1, S3),
+ * in the written order: components and ingredients used directly. An
+ * ingredient is amount per portion × portions, rounded the kitchen's way
+ * (DECISIONS 42), with rough measures estimated (DECISIONS 41).
+ */
+export async function getDishNeeds(dishId: Id, kitchenId: KitchenId, portions: number, database: MepDatabase = appDb): Promise<DishNeed[]> {
   const details = await getDishDetails(dishId, database);
   if (!details) return [];
   return Promise.all(
-    details.components.map(async ({ link, component }) => {
+    details.lines.map(async (entry): Promise<DishNeed> => {
+      const per = entry.line.quantityPerPortion;
+      if (entry.kind === 'ingredient') {
+        const { ingredient, line } = entry;
+        const scaled = per ? scaleAmount(per.amount, per.unit, portions, { density: ingredient.density, unitWeights: ingredient.unitWeights }) : null;
+        // One portion is the amount as written ("¼ lemon"); more are rounded the kitchen's way.
+        if (!per || !scaled || portions === 1) return { kind: 'ingredient', line, ingredient, needed: per ? formatAmount(per.amount * portions, per.unit) : null, estimate: scaled?.estimate ?? null, amount: per ? per.amount * portions : null, unit: per?.unit ?? null };
+        return { kind: 'ingredient', line, ingredient, needed: formatAmount(scaled.amount, scaled.unit), estimate: scaled.estimate, amount: per.amount * portions, unit: per.unit };
+      }
+      const { component, line: link } = entry;
       const variation = await getVariationInUse(component.id, kitchenId, database);
-      const per = link.quantityPerPortion;
-      if (!per || !isUnit(per.unit)) return { link, component, needed: null, amount: null, unit: null, isDraft: variation?.status !== 'ready' };
+      if (!per || !isUnit(per.unit)) return { kind: 'component', link, component, needed: null, amount: null, unit: null, isDraft: variation?.status !== 'ready' };
       const total = amountForPortions(per, portions);
       const rounded = roundForKitchen(total.amount, per.unit);
       return {
+        kind: 'component',
         link,
         component,
         needed: formatAmount(rounded.amount, rounded.unit),
@@ -170,9 +202,9 @@ export async function getDishNeeds(dishId: Id, kitchenId: KitchenId, portions: n
   );
 }
 
-/** How much of a component goes on one portion of the dish: "30ml" of sauce. */
+/** How much of a component or ingredient goes on one portion of the dish: "30ml" of sauce, "10g" of watercress. */
 export async function setQuantityPerPortion(linkId: Id, quantityPerPortion: Quantity | null, database: MepDatabase = appDb) {
-  await database.dishComponents.update(linkId, { quantityPerPortion });
+  await updateDishLine(linkId, { quantityPerPortion }, database);
 }
 
 const dishPortionsKey = (dishId: Id) => `portions.${dishId}`;

@@ -100,14 +100,18 @@ describe('components', () => {
 
   it('deletes with everything that belongs to it, and Undo puts it all back', async () => {
     const { id } = await component('Gel', 'beetroot 500g');
-    const dishId = await createDish('Beetroot, goat’s cheese', null, db);
-    await addComponentToDish(dishId, id, db);
     const snapshot = await deleteComponent(id, db);
     expect(await db.components.count()).toBe(0);
     expect(await db.lines.count()).toBe(0);
-    expect((await getDishDetails(dishId, db))?.components).toEqual([]);
     await restoreSnapshot(snapshot, db);
     expect((await getComponentDetails(id, NO_KITCHEN_ID, db))?.lines).toHaveLength(1);
+  });
+
+  it('won’t delete a component a dish uses (DECISIONS 66: no line left pointing at nothing)', async () => {
+    const { id } = await component('Gel', 'beetroot 500g');
+    const dishId = await createDish('Beetroot, goat’s cheese', null, db);
+    await addComponentToDish(dishId, id, db);
+    await expect(deleteComponent(id, db)).rejects.toThrow(/Beetroot, goat’s cheese/);
     expect((await getDishDetails(dishId, db))?.components).toHaveLength(1);
   });
 

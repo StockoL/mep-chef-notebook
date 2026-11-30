@@ -1,7 +1,8 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { ensureBuiltIns, SCHEMA_VERSION, TABLE_NAMES, db as appDb, type MepDatabase, type TableName } from './db';
 import { DATA_FILE, EXPORT_FORMAT, EXPORT_FORMAT_VERSION, type ExportedMedia } from './exportFormat';
-import { upgradeRow } from './migrations';
+import { linkAssignmentsToLines, upgradeRow } from './migrations';
+import { findDishLineProblem } from './dishLines';
 import { fillMissingDishKitchens } from './dishOrigin';
 import { readUnreadSteps } from './steps';
 
@@ -93,6 +94,20 @@ function readExport(zipBytes: Uint8Array): Record<TableName, unknown[]> {
     const upgraded = rows.map((row) => upgradeRow(name, row as Record<string, unknown>, fileVersion, SCHEMA_VERSION));
     result[name] = name === 'media' ? restoreMedia(upgraded as unknown as ExportedMedia[], files) : upgraded;
   }
+
+  // From before v10: each section assignment is for a dish line (migrations.ts).
+  if (fileVersion < 10) {
+    const assignments = result.menuSectionAssignments as { id: string; menuDishId: string; dishLineId: string | null }[];
+    const { links } = linkAssignmentsToLines({
+      menuSectionAssignments: assignments,
+      menuDishes: result.menuDishes as { id: string; dishId: string }[],
+      dishComponents: result.dishComponents as { id: string; dishId: string }[],
+    });
+    for (const assignment of assignments) assignment.dishLineId = links.get(assignment.id) ?? assignment.dishLineId ?? null;
+  }
+  // Dish lines must keep their rules (DECISIONS 66): a file breaking one changes nothing.
+  const problem = findDishLineProblem(result);
+  if (problem) throw new ImportError(`This export can’t be imported: ${problem}`);
   return result;
 }
 

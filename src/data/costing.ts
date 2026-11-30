@@ -78,14 +78,35 @@ export interface DishCost {
   missing: string[];
 }
 
-/** A dish's cost per portion: each component's amount per portion × its cost per unit (A1). */
+/**
+ * A dish's cost per portion (A1): each component's amount per portion × its
+ * cost per unit, plus each ingredient used directly × its product's price
+ * (the line's product, else the kitchen's chosen or only one, else the first
+ * with a price), with its yield loss (DECISIONS 53, 66). An ingredient used
+ * both directly and inside a component counts for both uses.
+ */
 export async function dishCost(dishId: Id, kitchenId: KitchenId, database: MepDatabase = appDb): Promise<DishCost> {
   const details = await getDishDetails(dishId, database);
   const products = await database.products.toArray();
   const result: DishCost = { perPortion: 0, missing: [] };
-  for (const { link, component } of details?.components ?? []) {
+  const productKitchen = details?.dish.kitchenId ?? kitchenId;
+  for (const entry of details?.lines ?? []) {
+    const per = entry.line.quantityPerPortion;
+    if (entry.kind === 'ingredient') {
+      const { ingredient, line } = entry;
+      const name = ingredient.name.toLowerCase();
+      if (!per) {
+        result.missing.push(`${name} (no amount per portion)`);
+        continue;
+      }
+      const weights: Weights = { density: ingredient.density, unitWeights: ingredient.unitWeights };
+      const cost = lineCost(per.amount, per.unit, packFor(line, products, productKitchen), weights, ingredient.yieldLossPercent);
+      if (cost === null) result.missing.push(`${name} (no price)`);
+      else result.perPortion += cost;
+      continue;
+    }
+    const { component } = entry;
     const cost = await costComponent(component.id, kitchenId, products, new Set(), database);
-    const per = link.quantityPerPortion;
     const amount = per && cost.yield ? convertAmount(per.amount, per.unit, cost.yield.unit) : null;
     if (!per) result.missing.push(`${component.name} (no amount per portion)`);
     else if (cost.perUnit === null || amount === null) result.missing.push(`${component.name} (${cost.yield ? 'can’t compare its units' : 'set what it makes'})`);

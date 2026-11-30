@@ -16,7 +16,8 @@ import { ListError } from './lists';
 import type { Snapshot } from './snapshot';
 import { refreshStatus, writeSteps, type StatusChange } from './steps';
 import { versionForEditing } from './versions';
-import { NO_KITCHEN_ID, type Component, type Dish, type DishComponent, type Id, type Ingredient, type KitchenId, type Line, type Quantity, type Step, type Variation } from './types';
+import { addDishLine, moveDishLine, removeDishLine } from './dishLines';
+import { NO_KITCHEN_ID, type Component, type Dish, type DishLine, type Id, type Ingredient, type KitchenId, type Line, type Quantity, type Step, type Variation } from './types';
 
 // ─── Variations ───────────────────────────────────────────────────────────
 
@@ -273,13 +274,16 @@ export async function listComponentSummaries(kitchenId: KitchenId, database: Mep
 }
 
 /**
- * Deletes a component with its variations, versions, lines and steps, takes
- * it off any dish, and returns its notes to the inbox. Refused while another
- * component's lines use it. Returns what Undo needs.
+ * Deletes a component with its variations, versions, lines and steps, and
+ * returns its notes to the inbox. Refused while another component's lines
+ * or a dish use it (DECISIONS 66: no dish line is left pointing at nothing).
+ * Returns what Undo needs.
  */
 export async function deleteComponent(id: Id, database: MepDatabase = appDb): Promise<Snapshot> {
   const users = await componentsUsing({ kind: 'component', id }, database);
   if (users.length) throw new ListError(`It’s used in ${users.map((c) => c.name).join(', ')}. Remove it there first.`);
+  const onDishes = await dishesWithLines(await database.dishComponents.where('componentId').equals(id).toArray(), database);
+  if (onDishes.length) throw new ListError(`It’s on ${onDishes.map((d) => d.name).join(', ')}. Take it off ${onDishes.length === 1 ? 'that dish' : 'those dishes'} first.`);
 
   return database.transaction('rw', database.tables, async () => {
     const component = await database.components.get(id);
@@ -288,7 +292,6 @@ export async function deleteComponent(id: Id, database: MepDatabase = appDb): Pr
     const versionIds = versions.map((v) => v.id);
     const lines = await database.lines.where('versionId').anyOf(versionIds).toArray();
     const steps = await database.steps.where('versionId').anyOf(versionIds).toArray();
-    const dishComponents = await database.dishComponents.where('componentId').equals(id).toArray();
     const notes = await database.notes
       .where('kind')
       .equals('attempt')
@@ -300,7 +303,6 @@ export async function deleteComponent(id: Id, database: MepDatabase = appDb): Pr
     await database.versions.bulkDelete(versionIds);
     await database.lines.bulkDelete(lines.map((l) => l.id));
     await database.steps.bulkDelete(steps.map((s) => s.id));
-    await database.dishComponents.bulkDelete(dishComponents.map((d) => d.id));
     for (const note of notes) {
       const variationIds = new Set(variations.map((v) => v.id));
       await database.notes.update(note.id, {
@@ -314,10 +316,14 @@ export async function deleteComponent(id: Id, database: MepDatabase = appDb): Pr
       versions,
       lines,
       steps,
-      dishComponents,
       notes,
     };
   });
+}
+
+/** The dishes these dish lines are on, by name. */
+async function dishesWithLines(lines: DishLine[], database: MepDatabase): Promise<Dish[]> {
+  return (await database.dishes.bulkGet([...new Set(lines.map((l) => l.dishId))])).filter(isDefined).sort(byName);
 }
 
 // ─── Dishes ───────────────────────────────────────────────────────────────
@@ -330,19 +336,38 @@ export async function createDish(name: string, kitchenId: KitchenId | null, data
   return database.dishes.add({ name: cleaned, kitchenId: kitchen, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
 }
 
+/** One line of a dish, with what it points at (DECISIONS 66). */
+export type DishLineView =
+  | { kind: 'component'; line: DishLine; component: Component }
+  | { kind: 'ingredient'; line: DishLine; ingredient: Ingredient };
+
 export interface DishDetails {
   dish: Dish;
-  components: { link: DishComponent; component: Component }[];
+  /** Every line in the written order: components and ingredients used directly. */
+  lines: DishLineView[];
+  /** Just the component lines, in order. */
+  components: { link: DishLine; component: Component }[];
+  /** Just the ingredient lines, in order. */
+  ingredients: { line: DishLine; ingredient: Ingredient }[];
 }
 
 export async function getDishDetails(id: Id, database: MepDatabase = appDb): Promise<DishDetails | undefined> {
   const dish = await database.dishes.get(id);
   if (!dish) return undefined;
-  const links = await database.dishComponents.where('dishId').equals(id).sortBy('order');
-  const components = await database.components.bulkGet(links.map((l) => l.componentId));
+  const rows = await database.dishComponents.where('dishId').equals(id).sortBy('order');
+  const components = await database.components.bulkGet(rows.map((l) => l.componentId ?? ''));
+  const ingredients = await database.ingredients.bulkGet(rows.map((l) => l.ingredientId ?? ''));
+  // A line whose component or ingredient is missing is left out, as before.
+  const lines = rows.flatMap((line, i): DishLineView[] => {
+    if (line.componentId && components[i]) return [{ kind: 'component', line, component: components[i] }];
+    if (line.ingredientId && ingredients[i]) return [{ kind: 'ingredient', line, ingredient: ingredients[i] }];
+    return [];
+  });
   return {
     dish,
-    components: links.flatMap((link, i) => (components[i] ? [{ link, component: components[i] }] : [])),
+    lines,
+    components: lines.flatMap((l) => (l.kind === 'component' ? [{ link: l.line, component: l.component }] : [])),
+    ingredients: lines.flatMap((l) => (l.kind === 'ingredient' ? [{ line: l.line, ingredient: l.ingredient }] : [])),
   };
 }
 
@@ -370,51 +395,39 @@ export async function setDishPhoto(id: Id, photo: Blob | null, database: MepData
   });
 }
 
+/** Puts a component on a dish (once). Kept for callers that only add components. */
 export async function addComponentToDish(dishId: Id, componentId: Id, database: MepDatabase = appDb) {
-  const links = await database.dishComponents.where('dishId').equals(dishId).toArray();
-  if (links.some((l) => l.componentId === componentId)) return;
-  await database.dishComponents.add({
-    dishId,
-    componentId,
-    quantityPerPortion: null,
-    order: links.reduce((max, l) => Math.max(max, l.order + 1), 0),
-  });
+  await addDishLine(dishId, { kind: 'component', id: componentId }, {}, database);
 }
 
-/** Takes a component off a dish (the component itself stays). Returns the link for Undo. */
-export async function removeComponentFromDish(linkId: Id, database: MepDatabase = appDb) {
-  const link = await database.dishComponents.get(linkId);
-  await database.dishComponents.delete(linkId);
-  return link;
-}
-
-export async function moveDishComponent(dishId: Id, linkId: Id, direction: -1 | 1, database: MepDatabase = appDb) {
-  const links = await database.dishComponents.where('dishId').equals(dishId).sortBy('order');
-  const from = links.findIndex((l) => l.id === linkId);
-  const to = from + direction;
-  if (from < 0 || to < 0 || to >= links.length) return;
-  const [moved] = links.splice(from, 1);
-  links.splice(to, 0, moved!);
-  await database.transaction('rw', database.dishComponents, async () => {
-    for (const [order, link] of links.entries()) await database.dishComponents.update(link.id, { order });
-  });
-}
+/** @deprecated Use dishLines.ts → removeDishLine (also removes the line's assignments). */
+export const removeComponentFromDish = removeDishLine;
+/** @deprecated Use dishLines.ts → moveDishLine. */
+export const moveDishComponent = moveDishLine;
 
 export async function listDishSummaries(database: MepDatabase = appDb) {
   const [dishes, links] = await Promise.all([database.dishes.orderBy('name').toArray(), database.dishComponents.toArray()]);
-  return dishes.map((dish) => ({ dish, componentCount: links.filter((l) => l.dishId === dish.id).length }));
+  return dishes.map((dish) => {
+    const mine = links.filter((l) => l.dishId === dish.id);
+    return { dish, componentCount: mine.filter((l) => l.componentId).length, ingredientCount: mine.filter((l) => l.ingredientId).length };
+  });
 }
 
-/** Deletes a dish and its component links (not the components). Returns what Undo needs. */
+/**
+ * Deletes a dish, its lines and their section assignments (not the
+ * components or ingredients). Returns what Undo needs.
+ */
 export async function deleteDish(id: Id, database: MepDatabase = appDb): Promise<Snapshot> {
-  return database.transaction('rw', database.dishes, database.dishComponents, database.media, async () => {
+  return database.transaction('rw', database.dishes, database.dishComponents, database.menuSectionAssignments, database.media, async () => {
     const dish = await database.dishes.get(id);
     const dishComponents = await database.dishComponents.where('dishId').equals(id).toArray();
+    const menuSectionAssignments = await database.menuSectionAssignments.where('dishLineId').anyOf(dishComponents.map((l) => l.id)).toArray();
     const media = dish?.platingPhotoId ? await database.media.get(dish.platingPhotoId) : undefined;
     await database.dishes.delete(id);
     await database.dishComponents.bulkDelete(dishComponents.map((d) => d.id));
+    await database.menuSectionAssignments.bulkDelete(menuSectionAssignments.map((a) => a.id));
     if (media) await database.media.delete(media.id);
-    return { dishes: dish ? [dish] : [], dishComponents, media: media ? [media] : [] };
+    return { dishes: dish ? [dish] : [], dishComponents, menuSectionAssignments, media: media ? [media] : [] };
   });
 }
 
@@ -451,26 +464,31 @@ export async function updateIngredient(
 /**
  * Everything that uses an ingredient (I1): the components whose current
  * recipe lists it, the components that use those (the jus uses the stock that
- * uses the bones), and every dish made from any of them.
+ * uses the bones), every dish made from any of them, and the dishes that use
+ * it directly (`onDish`: "on the dish").
  */
 export async function getIngredientDetails(id: Id, database: MepDatabase = appDb) {
   const ingredient = await database.ingredients.get(id);
   if (!ingredient) return undefined;
   const components = await componentsUsing({ kind: 'ingredient', id }, database, true);
   const links = await database.dishComponents.where('componentId').anyOf(components.map((c) => c.id)).toArray();
-  const dishes = (await database.dishes.bulkGet([...new Set(links.map((l) => l.dishId))])).filter(isDefined);
-  return { ingredient, components, dishes: dishes.sort(byName) };
+  const direct = await database.dishComponents.where('ingredientId').equals(id).toArray();
+  const directIds = new Set(direct.map((l) => l.dishId));
+  const dishes = (await database.dishes.bulkGet([...new Set([...links.map((l) => l.dishId), ...directIds])])).filter(isDefined);
+  return { ingredient, components, dishes: dishes.sort(byName), onDish: new Set(dishes.filter((d) => directIds.has(d.id)).map((d) => d.id)) };
 }
 
 /** Deletes an ingredient nothing uses. Returns it for Undo. */
 export async function deleteIngredient(id: Id, database: MepDatabase = appDb): Promise<Ingredient | undefined> {
-  const [lines, products, items, waste] = await Promise.all([
+  const [lines, products, items, waste, dishLines, assignments] = await Promise.all([
     database.lines.where('ingredientId').equals(id).count(),
     database.products.where('ingredientId').equals(id).count(),
     database.sectionItems.where('ingredientId').equals(id).count(),
     database.wasteEntries.filter((w) => w.ingredientId === id).count(),
+    database.dishComponents.where('ingredientId').equals(id).count(),
+    database.menuSectionAssignments.where('ingredientId').equals(id).count(),
   ]);
-  if (lines + products + items + waste > 0) throw new ListError('It’s still used, so it can’t be deleted. Remove it from those recipes first.');
+  if (lines + products + items + waste + dishLines + assignments > 0) throw new ListError('It’s still used, so it can’t be deleted. Remove it from those recipes first.');
   const ingredient = await database.ingredients.get(id);
   await database.ingredients.delete(id);
   return ingredient;

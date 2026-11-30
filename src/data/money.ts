@@ -36,11 +36,16 @@ export interface MoneyView {
   week: Pick<WeeklyReport, 'stock' | 'waste' | 'start' | 'end'>;
 }
 
-/** Every component the menus on now use, through the components they use. */
-async function menuComponents(kitchenId: KitchenId, database: MepDatabase): Promise<Id[]> {
+/** The dish lines of every dish on the kitchen's menus on now. */
+async function menuDishLines(kitchenId: KitchenId, database: MepDatabase) {
   const menus = (await database.menus.where('kitchenId').equals(kitchenId).toArray()).filter((m) => m.status === 'on-now');
   const dishIds = new Set((await database.menuDishes.where('menuId').anyOf(menus.map((m) => m.id)).toArray()).map((p) => p.dishId));
-  const queue = (await database.dishComponents.where('dishId').anyOf([...dishIds]).toArray()).map((l) => l.componentId);
+  return database.dishComponents.where('dishId').anyOf([...dishIds]).toArray();
+}
+
+/** Every component the menus on now use, through the components they use. */
+async function menuComponents(kitchenId: KitchenId, database: MepDatabase): Promise<Id[]> {
+  const queue = (await menuDishLines(kitchenId, database)).map((l) => l.componentId).filter((id): id is Id => id !== null);
   const seen = new Set<Id>();
   while (queue.length) {
     const id = queue.pop()!;
@@ -87,6 +92,21 @@ export async function getMoneyView(kitchenId: KitchenId, now = new Date(), datab
       if (!entry.usedIn.includes(component.name)) entry.usedIn.push(component.name);
       unpriced.set(line.ingredientId, entry);
     }
+  }
+
+  // Ingredients used directly on the menus' dishes (DECISIONS 66), priced the same way.
+  const dishLines = await menuDishLines(kitchenId, database);
+  for (const line of dishLines) {
+    if (!line.ingredientId) continue;
+    const dish = await database.dishes.get(line.dishId);
+    const product = productForLine(line, products, dish?.kitchenId ?? kitchenId);
+    const anyPriced = products.some((p) => p.ingredientId === line.ingredientId && p.price !== null && p.pack);
+    if ((product && product.price !== null && product.pack) || anyPriced) continue;
+    const ingredient = await database.ingredients.get(line.ingredientId);
+    const entry = unpriced.get(line.ingredientId) ?? { ingredientId: line.ingredientId, name: ingredient?.name ?? 'An ingredient', usedIn: [] };
+    const where = dish ? `${dish.name} (on the dish)` : 'a dish';
+    if (!entry.usedIn.includes(where)) entry.usedIn.push(where);
+    unpriced.set(line.ingredientId, entry);
   }
 
   return {

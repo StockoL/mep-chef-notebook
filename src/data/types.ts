@@ -222,10 +222,17 @@ export interface MenuDish extends Row {
   targetGpPercent: number | null;
 }
 
-/** Which section makes which component of a dish on this menu. */
+/**
+ * Which section makes (or looks after) which line of a dish on this menu.
+ * Schema v10 (DECISIONS 66): saved against the dish line, with its component
+ * or ingredient copied from it. `dishLineId` is null only for an assignment
+ * the v10 upgrade couldn't match to a line; readers ignore those.
+ */
 export interface MenuSectionAssignment extends Row {
   menuDishId: Id;
-  componentId: Id;
+  dishLineId: Id | null;
+  componentId: Id | null;
+  ingredientId: Id | null;
   sectionId: Id;
 }
 
@@ -247,12 +254,34 @@ export interface Dish extends Row {
   tagIds: Id[];
 }
 
-export interface DishComponent extends Row {
+/**
+ * One element of a dish (DECISIONS 66): a prepared component or an
+ * ingredient used directly ("watercress 10 g, picked and washed"), in one
+ * order across both. Stored in the `dishComponents` table, whose name stays
+ * for storage and export; in code it's a dish line.
+ * Exactly one of componentId / ingredientId is set (dishLines.ts checks).
+ */
+export interface DishLine extends Row {
   dishId: Id;
-  componentId: Id;
+  componentId: Id | null;
+  /** Schema v10: an ingredient used directly on the dish. */
+  ingredientId: Id | null;
+  /** Schema v10: a bought-in ingredient's product for this dish; always one of that ingredient's. */
+  productId: Id | null;
   quantityPerPortion: Quantity | null;
+  /** Schema v10: "picked and washed", "to finish"; '' when none. */
+  prepNote: string;
+  /**
+   * Schema v10, ingredient lines only (DECISIONS 67): true = goes on the
+   * sheet as a to-do; false = never; null = not decided yet. Null on
+   * component lines.
+   */
+  inPrep: boolean | null;
   order: number;
 }
+
+/** @deprecated The old name, until Phase 13 ends: use DishLine. */
+export type DishComponent = DishLine;
 
 /** The thing itself ("chicken jus"). How to make it lives in its variations. */
 export interface Component extends Row {

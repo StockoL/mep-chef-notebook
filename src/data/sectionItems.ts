@@ -5,7 +5,7 @@
  */
 
 import { db as appDb, type MepDatabase } from './db';
-import { menuComponentsForSection } from './menus';
+import { menuItemsForSection } from './menus';
 import { getSetting, setSetting } from './settings';
 import type { Id, KitchenId, Quantity, SectionItem } from './types';
 
@@ -80,9 +80,11 @@ export interface SectionListEntry {
   /** Stable key for lists and trays. */
   key: string;
   name: string;
-  /** The stored item (standing items and anything given a par); null for a component only on a menu. */
+  /** The stored item (standing items and anything given a par); null for something only on a menu. */
   stored: SectionItemView | null;
   componentId: Id | null;
+  /** An ingredient: a standing one, or one used directly on a menu dish this section looks after. */
+  ingredientId: Id | null;
   /** The menus on now that put it on this section: "À la carte". */
   menuNames: string[];
 }
@@ -90,20 +92,25 @@ export interface SectionListEntry {
 /**
  * A section's list as the chef uses it: what they've added (standing items,
  * pars), then what the menus on now give the section, so a new menu updates
- * the list by itself (SPEC → Menus and dishes).
+ * the list by itself (SPEC → Menus and dishes): components, and ingredients
+ * used directly on its dishes (DECISIONS 66).
  */
 export async function listSectionEntries(sectionIds: Id[], database: MepDatabase = appDb): Promise<SectionListEntry[]> {
   const entries: SectionListEntry[] = [];
-  const fromMenus = (await Promise.all(sectionIds.map((id) => menuComponentsForSection(id, database)))).flat();
+  const fromMenus = (await Promise.all(sectionIds.map((id) => menuItemsForSection(id, database)))).flat();
+  const sameAs = (item: { componentId: Id | null; ingredientId: Id | null }) => (m: (typeof fromMenus)[number]) =>
+    m.kind === 'component' ? m.id === item.componentId : m.id === item.ingredientId;
   for (const sectionId of sectionIds) {
     for (const view of await listSectionItems(sectionId, database)) {
-      const menuNames = view.item.componentId ? fromMenus.filter((m) => m.component.id === view.item.componentId).flatMap((m) => m.menuNames) : [];
-      entries.push({ key: view.item.id, name: view.name, stored: view, componentId: view.item.componentId, menuNames: [...new Set(menuNames)] });
+      const menuNames = fromMenus.filter(sameAs(view.item)).flatMap((m) => m.menuNames);
+      entries.push({ key: view.item.id, name: view.name, stored: view, componentId: view.item.componentId, ingredientId: view.item.ingredientId, menuNames: [...new Set(menuNames)] });
     }
   }
-  for (const { component, menuNames } of fromMenus) {
-    if (entries.some((e) => e.componentId === component.id)) continue;
-    entries.push({ key: `menu-${component.id}`, name: component.name, stored: null, componentId: component.id, menuNames });
+  for (const item of fromMenus) {
+    const componentId = item.kind === 'component' ? item.id : null;
+    const ingredientId = item.kind === 'ingredient' ? item.id : null;
+    if (entries.some((e) => sameAs({ componentId: e.componentId, ingredientId: e.ingredientId })(item))) continue;
+    entries.push({ key: `menu-${item.kind}-${item.id}`, name: item.name, stored: null, componentId, ingredientId, menuNames: item.menuNames });
   }
   return entries;
 }

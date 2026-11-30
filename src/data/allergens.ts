@@ -18,14 +18,18 @@ import type { Id, KitchenId, Product } from './types';
 
 /** A line that needs its product chosen ("which mayonnaise?"), with where it is. */
 export interface UnconfirmedLine {
+  /** A recipe line's id, or a dish line's when `onDish`. */
   lineId: Id;
   ingredientId: Id;
   ingredientName: string;
-  /** The component whose recipe the line is in. */
+  /** The component whose recipe the line is in ('' for a dish line). */
   componentId: Id;
+  /** The component's name, or the dish's when `onDish`. */
   componentName: string;
   /** Its product, when there is one but its label isn't checked yet. */
   productId: Id | null;
+  /** A dish line: the ingredient is used directly on the dish (DECISIONS 66). */
+  onDish: boolean;
 }
 
 export interface Allergens extends AllergenSummary {
@@ -77,7 +81,7 @@ async function walk(
     const confirmed = product !== null && isConfirmed(product);
     sources.push({ ingredient: ingredient.name, via, contains: product?.contains ?? [], mayContain: product?.mayContain ?? [], unconfirmed: !confirmed });
     if (!confirmed) {
-      toConfirm.push({ lineId: line.id, ingredientId: ingredient.id, ingredientName: ingredient.name, componentId, componentName: component?.name ?? '', productId: product?.id ?? null });
+      toConfirm.push({ lineId: line.id, ingredientId: ingredient.id, ingredientName: ingredient.name, componentId, componentName: component?.name ?? '', productId: product?.id ?? null, onDish: false });
     }
   }
   seen.delete(componentId);
@@ -94,15 +98,37 @@ export async function componentAllergens(componentId: Id, kitchenId: KitchenId, 
   return { ...summariseAllergens(sources, sources.length ? unrecorded : []), toConfirm };
 }
 
-/** A dish's allergens, gathered from all its components (MS2, FS1). */
+/**
+ * A dish's allergens (MS2, FS1), from every line in order: through each
+ * component's recipe, and from each ingredient used directly on the dish
+ * (DECISIONS 66), whether it's prepped or added to order. A direct bought-in
+ * ingredient uses the line's product, else the dish's kitchen's only one;
+ * with none confirmed, it's "not confirmed" and the dish isn't complete.
+ */
 export async function dishAllergens(dishId: Id, kitchenId: KitchenId, database: MepDatabase = appDb): Promise<Allergens> {
   const details = await getDishDetails(dishId, database);
   const sources: AllergenSource[] = [];
   const toConfirm: UnconfirmedLine[] = [];
   const unrecorded: string[] = [];
   const products = await database.products.toArray();
-  for (const { component } of details?.components ?? []) {
-    await walk(component.id, kitchenId, [component.name], sources, toConfirm, unrecorded, products, new Set(), database);
+  // A house dish's direct ingredients are its kitchen's products; the chef's own use the kitchen they're in.
+  const productKitchen = details?.dish.kitchenId ?? kitchenId;
+  for (const entry of details?.lines ?? []) {
+    if (entry.kind === 'component') {
+      await walk(entry.component.id, kitchenId, [entry.component.name], sources, toConfirm, unrecorded, products, new Set(), database);
+      continue;
+    }
+    const { line, ingredient } = entry;
+    if (ingredient.kind === 'basic') {
+      sources.push({ ingredient: ingredient.name, via: [], contains: ingredient.allergens, mayContain: [], unconfirmed: false, onDish: true });
+      continue;
+    }
+    const product = productForLine(line, products, productKitchen);
+    const confirmed = product !== null && isConfirmed(product);
+    sources.push({ ingredient: ingredient.name, via: [], contains: product?.contains ?? [], mayContain: product?.mayContain ?? [], unconfirmed: !confirmed, onDish: true });
+    if (!confirmed) {
+      toConfirm.push({ lineId: line.id, ingredientId: ingredient.id, ingredientName: ingredient.name, componentId: '', componentName: details!.dish.name, productId: product?.id ?? null, onDish: true });
+    }
   }
   return { ...summariseAllergens(sources, sources.length ? unrecorded : []), toConfirm };
 }

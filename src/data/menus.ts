@@ -163,22 +163,52 @@ export async function removeDishFromMenu(id: Id, database: MepDatabase = appDb):
   });
 }
 
-/** Which section makes this component of a dish on this menu; null clears it. */
-export async function setComponentSection(menuDishId: Id, componentId: Id, sectionId: Id | null, database: MepDatabase = appDb) {
-  await database.transaction('rw', database.menuSectionAssignments, async () => {
-    const existing = await database.menuSectionAssignments.where('menuDishId').equals(menuDishId).filter((a) => a.componentId === componentId).toArray();
+/**
+ * Which section makes (or looks after) this line of a dish on this menu; null
+ * clears it. Saved against the dish line, with its component or ingredient
+ * copied from it (DECISIONS 66), so "lemon, zest" and "lemon, wedges" can go
+ * to different sections.
+ */
+export async function setLineSection(menuDishId: Id, dishLineId: Id, sectionId: Id | null, database: MepDatabase = appDb) {
+  await database.transaction('rw', database.menuSectionAssignments, database.dishComponents, async () => {
+    const line = await database.dishComponents.get(dishLineId);
+    if (!line) throw new Error('That line is no longer on the dish.');
+    const existing = await database.menuSectionAssignments.where('menuDishId').equals(menuDishId).filter((a) => a.dishLineId === dishLineId).toArray();
     await database.menuSectionAssignments.bulkDelete(existing.map((a) => a.id));
-    if (sectionId) await database.menuSectionAssignments.add({ menuDishId, componentId, sectionId });
+    if (sectionId) await database.menuSectionAssignments.add({ menuDishId, dishLineId, componentId: line.componentId, ingredientId: line.ingredientId, sectionId });
   });
+}
+
+/** For a component line: which section makes it. Kept for callers that think in components. */
+export async function setComponentSection(menuDishId: Id, componentId: Id, sectionId: Id | null, database: MepDatabase = appDb) {
+  const place = await database.menuDishes.get(menuDishId);
+  const line = place ? (await database.dishComponents.where('dishId').equals(place.dishId).sortBy('order')).find((l) => l.componentId === componentId) : undefined;
+  if (!line) throw new Error('That component is no longer on the dish.');
+  await setLineSection(menuDishId, line.id, sectionId, database);
 }
 
 // ─── The menu view (MS1) ──────────────────────────────────────────────────
 
+/** One line of a dish on a menu: what it is and which section has it here. */
+export interface MenuDishLine {
+  lineId: Id;
+  kind: 'component' | 'ingredient';
+  name: string;
+  componentId: Id | null;
+  ingredientId: Id | null;
+  prepNote: string;
+  sectionId: Id | null;
+  /** A component's recipe is ready; null for an ingredient (no method, never "not ready"). */
+  ready: boolean | null;
+}
+
 export interface MenuDishView {
   place: MenuDish;
   dish: Dish;
+  /** Every line in order: components and ingredients used directly, with their sections here. */
+  lines: MenuDishLine[];
   /** Each component, with the section that makes it here and whether its recipe is ready. */
-  components: { component: Component; sectionId: Id | null; ready: boolean }[];
+  components: { component: Component; sectionId: Id | null; ready: boolean; lineId: Id }[];
   /** "Fish, Veg": the sections this dish touches. */
   sectionNames: string[];
   /** One of the chef's sections makes part of it. */
@@ -216,17 +246,27 @@ export async function getMenuView(menuId: Id, mySectionIds: Id[], database: MepD
     const dish = await database.dishes.get(place.dishId);
     if (!dish) continue;
     const links = await database.dishComponents.where('dishId').equals(dish.id).sortBy('order');
-    const components = [];
+    const components: MenuDishView['components'] = [];
+    const lines: MenuDishLine[] = [];
     for (const link of links) {
-      const component = await database.components.get(link.componentId);
-      if (!component) continue;
-      const sectionId = assignments.find((a) => a.menuDishId === place.id && a.componentId === component.id)?.sectionId ?? null;
-      components.push({ component, sectionId, ready: await isReady(component.id) });
+      const sectionId = assignments.find((a) => a.menuDishId === place.id && a.dishLineId === link.id)?.sectionId ?? null;
+      if (link.componentId) {
+        const component = await database.components.get(link.componentId);
+        if (!component) continue;
+        const ready = await isReady(component.id);
+        components.push({ component, sectionId, ready, lineId: link.id });
+        lines.push({ lineId: link.id, kind: 'component', name: component.name, componentId: component.id, ingredientId: null, prepNote: '', sectionId, ready });
+      } else if (link.ingredientId) {
+        const ingredient = await database.ingredients.get(link.ingredientId);
+        if (!ingredient) continue;
+        lines.push({ lineId: link.id, kind: 'ingredient', name: ingredient.name, componentId: null, ingredientId: ingredient.id, prepNote: link.prepNote, sectionId, ready: null });
+      }
     }
-    const touched = [...new Set(components.map((c) => c.sectionId).filter((id) => id !== null))];
+    const touched = [...new Set(lines.map((c) => c.sectionId).filter((id) => id !== null))];
     views.push({
       place,
       dish,
+      lines,
       components,
       sectionNames: touched.map((id) => sectionNames.get(id) ?? '?'),
       mine: touched.some((id) => mySectionIds.includes(id)),
@@ -264,27 +304,57 @@ export async function menusForComponent(componentId: Id, database: MepDatabase =
 
 // ─── Section lists from the menus (MS4) ───────────────────────────────────
 
+export interface MenuItemForSection {
+  kind: 'component' | 'ingredient';
+  /** The component or ingredient's id. */
+  id: Id;
+  name: string;
+  /** "À la carte, Dessert". */
+  menuNames: string[];
+}
+
+/**
+ * What this section makes or looks after on the kitchen's menus on now:
+ * assigned components, and assigned ingredients used directly ("picks the
+ * watercress, keeps the Maldon"), each once, A–Z.
+ */
+export async function menuItemsForSection(sectionId: Id, database: MepDatabase = appDb): Promise<MenuItemForSection[]> {
+  const assignments = (await database.menuSectionAssignments.where('sectionId').equals(sectionId).toArray()).filter((a) => a.dishLineId);
+  if (assignments.length === 0) return [];
+  const places = (await database.menuDishes.bulkGet([...new Set(assignments.map((a) => a.menuDishId))])).filter((p) => p !== undefined);
+  const menus = new Map((await database.menus.bulkGet([...new Set(places.map((p) => p.menuId))])).filter((m) => m !== undefined).map((m) => [m.id, m]));
+  const found = new Map<string, { kind: 'component' | 'ingredient'; id: Id; menus: Set<string> }>();
+  for (const assignment of assignments) {
+    const place = places.find((p) => p.id === assignment.menuDishId);
+    const menu = place ? menus.get(place.menuId) : undefined;
+    if (!menu || menu.status !== 'on-now') continue;
+    const kind = assignment.componentId ? 'component' : 'ingredient';
+    const id = assignment.componentId ?? assignment.ingredientId;
+    if (!id) continue;
+    const key = `${kind}:${id}`;
+    const entry = found.get(key) ?? { kind, id, menus: new Set<string>() };
+    entry.menus.add(menu.name);
+    found.set(key, entry);
+  }
+  const out: MenuItemForSection[] = [];
+  for (const entry of found.values()) {
+    const row = entry.kind === 'component' ? await database.components.get(entry.id) : await database.ingredients.get(entry.id);
+    if (row) out.push({ kind: entry.kind, id: entry.id, name: row.name, menuNames: [...entry.menus] });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export interface MenuComponentForSection {
   component: Component;
   /** "À la carte, Dessert". */
   menuNames: string[];
 }
 
-/** Components this section makes on the kitchen's menus on now. */
+/** @deprecated Use menuItemsForSection: components only, as before Phase 13. */
 export async function menuComponentsForSection(sectionId: Id, database: MepDatabase = appDb): Promise<MenuComponentForSection[]> {
-  const assignments = await database.menuSectionAssignments.where('sectionId').equals(sectionId).toArray();
-  if (assignments.length === 0) return [];
-  const places = (await database.menuDishes.bulkGet([...new Set(assignments.map((a) => a.menuDishId))])).filter((p) => p !== undefined);
-  const menus = new Map((await database.menus.bulkGet([...new Set(places.map((p) => p.menuId))])).filter((m) => m !== undefined).map((m) => [m.id, m]));
-  const found = new Map<Id, Set<string>>();
-  for (const assignment of assignments) {
-    const place = places.find((p) => p.id === assignment.menuDishId);
-    const menu = place ? menus.get(place.menuId) : undefined;
-    if (!menu || menu.status !== 'on-now') continue;
-    found.set(assignment.componentId, (found.get(assignment.componentId) ?? new Set()).add(menu.name));
-  }
-  const components = (await database.components.bulkGet([...found.keys()])).filter((c) => c !== undefined);
-  return components.map((component) => ({ component, menuNames: [...found.get(component.id)!] })).sort((a, b) => a.component.name.localeCompare(b.component.name));
+  const items = (await menuItemsForSection(sectionId, database)).filter((i) => i.kind === 'component');
+  const components = await database.components.bulkGet(items.map((i) => i.id));
+  return items.flatMap((item, i) => (components[i] ? [{ component: components[i], menuNames: item.menuNames }] : []));
 }
 
 // ─── Tag suggestions (R3) ─────────────────────────────────────────────────

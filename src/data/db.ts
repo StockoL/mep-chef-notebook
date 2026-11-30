@@ -1,8 +1,8 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Transaction } from 'dexie';
 import { addBenchOnce, seedChefLists, seedNoKitchenEquipment, seedTechniquesOnce } from './defaults';
 import { newId, nowTimestamp } from './ids';
 import { inferDishKitchens } from './dishKitchens';
-import { ROW_FIXES } from './migrations';
+import { linkAssignmentsToLines, ROW_FIXES } from './migrations';
 import {
   NO_KITCHEN_ID,
   type Batch,
@@ -10,7 +10,7 @@ import {
   type Collection,
   type Component,
   type Dish,
-  type DishComponent,
+  type DishLine,
   type Equipment,
   type Event,
   type EventService,
@@ -112,6 +112,10 @@ export const SCHEMA_V1 = {
 /** v8: dishes are indexed by kitchen too (the library's "where it's from" filter). */
 export const DISHES_V8 = 'id, name, kitchenId, *tagIds';
 
+/** v10 (Phase 13): dish lines can be ingredients; assignments are for a dish line. */
+export const DISH_LINES_V10 = 'id, dishId, componentId, ingredientId';
+export const ASSIGNMENTS_V10 = 'id, menuDishId, dishLineId, componentId, ingredientId, sectionId';
+
 /** Tables added after v1, by the version that added them. */
 export const TABLES_ADDED = {
   /** v6 (Phase 9): prep mode's record of what's been started and done. */
@@ -128,9 +132,10 @@ export type TableName = keyof typeof SCHEMA_V1 | keyof typeof TABLES_ADDED;
  * v4: steps hold parts. v5: ingredient weights. v6: the partRuns table.
  * v7: the checklistRuns table. v8: dishes have a kitchen (indexed).
  * v9: menus say which days and services they're served.
+ * v10: dishes use ingredients directly; assignments are for a dish line.
  * (Row changes are in migrations.ts.)
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /** Every table name, in schema order. */
 export const TABLE_NAMES = [...Object.keys(SCHEMA_V1), ...Object.keys(TABLES_ADDED)] as TableName[];
@@ -158,7 +163,8 @@ export class MepDatabase extends Dexie {
   declare menuDishes: RowTable<MenuDish>;
   declare menuSectionAssignments: RowTable<MenuSectionAssignment>;
   declare dishes: RowTable<Dish>;
-  declare dishComponents: RowTable<DishComponent>;
+  /** Dish lines (DishLine): the table keeps its first name for storage and export. */
+  declare dishComponents: RowTable<DishLine>;
   declare components: RowTable<Component>;
   declare variations: RowTable<Variation>;
   declare versions: RowTable<Version>;
@@ -231,7 +237,47 @@ export class MepDatabase extends Dexie {
           await transaction.table(table).toCollection().modify((row) => fix(row));
         }
       });
+    // Schema v10 (Phase 13, DECISIONS 66): direct ingredients on dishes. Additive only.
+    this.version(10)
+      .stores({ dishComponents: DISH_LINES_V10, menuSectionAssignments: ASSIGNMENTS_V10 })
+      .upgrade(async (transaction) => {
+        // Only the new fields change: rows keep their updatedAt.
+        this.keepTimestamps = true;
+        try {
+          await this.upgradeToV10(transaction);
+        } finally {
+          this.keepTimestamps = false;
+        }
+      });
     this.addRowHooks();
+  }
+
+  /** While true, updates leave updatedAt alone (a schema upgrade that only adds fields). */
+  private keepTimestamps = false;
+
+  /**
+   * Schema v10 (Phase 13): new fields on dish lines and assignments, then each
+   * old assignment is matched to its dish line (migrations.ts). Additive only:
+   * nothing is deleted or reordered; an assignment with no line is kept,
+   * logged and ignored by readers.
+   */
+  private async upgradeToV10(transaction: Transaction) {
+    for (const [table, fix] of Object.entries(ROW_FIXES[10] ?? {})) {
+      await transaction.table(table).toCollection().modify((row) => fix(row));
+    }
+    const { links, orphans } = linkAssignmentsToLines({
+      menuSectionAssignments: await transaction.table('menuSectionAssignments').toArray(),
+      menuDishes: await transaction.table('menuDishes').toArray(),
+      dishComponents: await transaction.table('dishComponents').toArray(),
+    });
+    await transaction
+      .table('menuSectionAssignments')
+      .toCollection()
+      .modify((row: MenuSectionAssignment) => {
+        const lineId = links.get(row.id);
+        if (lineId) row.dishLineId = lineId;
+      });
+    if (orphans.length) console.warn(`Mep v10 upgrade: ${orphans.length} section assignment(s) had no matching dish line and are kept but ignored:`, orphans);
   }
 
   /**
@@ -252,7 +298,7 @@ export class MepDatabase extends Dexie {
       });
 
       table.hook('updating', (changes: Partial<Row>) => {
-        if ('updatedAt' in changes) return undefined;
+        if ('updatedAt' in changes || this.keepTimestamps) return undefined;
         return { updatedAt: nowTimestamp() };
       });
     }

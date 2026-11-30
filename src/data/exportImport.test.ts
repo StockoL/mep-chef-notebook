@@ -119,6 +119,26 @@ describe('export → import', () => {
     await source.stockCounts.add({ sectionId: 's1', date: '2026-11-25', counts: [{ sectionItemId: 'i1', quantity: { amount: 1.5, unit: 'kg' } }] });
     const checklistId = await source.checklists.add({ sectionId: 's1', kind: 'open', items: [{ id: 'c1', text: 'Fridge temps', order: 0 }] });
     await source.checklistRuns.add({ checklistId, date: '2026-11-25', ticked: [{ itemId: 'c1', at: '2026-11-25T09:00:00.000Z' }] });
+    // Phase 13: a mixed dish. A component, a basic direct ingredient with a prep
+    // note and in prep, a bought-in one with its product, the same ingredient on
+    // two lines, and a section assignment for each line.
+    const dishId = await source.dishes.add({ name: 'Roast chicken', kitchenId: null, description: '', platingPhotoId: null, platingSpec: '', tagIds: [] });
+    const cremeId = await source.ingredients.add({ name: 'Crème fraîche', aliases: [], kind: 'bought-in', allergens: [], density: null, yieldLossPercent: null, unitWeights: {} });
+    const cremeProduct = await source.products.add({ ingredientId: cremeId, kitchenId: NO_KITCHEN_ID, supplierId, brand: 'Longley Farm', pack: { amount: 1, unit: 'kg' }, contains: ['milk'], mayContain: [], labelPhotoId: null, checkedOn: '2026-11-25', price: 450, priceDate: '2026-11-25' });
+    const lemonId = await source.ingredients.add({ name: 'Lemon', aliases: [], kind: 'basic', allergens: [], density: null, yieldLossPercent: null, unitWeights: { each: 110 } });
+    const base = { dishId, componentId: null, ingredientId: null, productId: null, quantityPerPortion: null, prepNote: '', inPrep: null };
+    const lines = [
+      await source.dishComponents.add({ ...base, componentId: 'c1', quantityPerPortion: { amount: 40, unit: 'ml' }, order: 0 }),
+      await source.dishComponents.add({ ...base, ingredientId: 'parsley', quantityPerPortion: { amount: 5, unit: 'g' }, prepNote: 'picked and washed', inPrep: true, order: 1 }),
+      await source.dishComponents.add({ ...base, ingredientId: cremeId, productId: cremeProduct, quantityPerPortion: { amount: 15, unit: 'g' }, order: 2 }),
+      await source.dishComponents.add({ ...base, ingredientId: lemonId, prepNote: 'zest', inPrep: false, order: 3 }),
+      await source.dishComponents.add({ ...base, ingredientId: lemonId, quantityPerPortion: { amount: 0.25, unit: 'each' }, prepNote: 'cut into wedges', inPrep: true, order: 4 }),
+    ];
+    const menuDishId = await source.menuDishes.add({ menuId: 'm1', dishId, courseId: null, order: 0, price: 2400, targetGpPercent: 70 });
+    for (const lineId of lines) {
+      const line = (await source.dishComponents.get(lineId))!;
+      await source.menuSectionAssignments.add({ menuDishId, dishLineId: lineId, componentId: line.componentId, ingredientId: line.ingredientId, sectionId: 's1' });
+    }
 
     await importData(await exportData(source), target);
     expect(await snapshot(target)).toEqual(await snapshot(source));
