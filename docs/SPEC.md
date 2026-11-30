@@ -250,6 +250,18 @@ The current menu is a way into the whole library, beyond the chef's own section,
 
 Two worked fixtures (30 Nov 2026), both without AI: a photographed formulation plus a recollected verbal method, organised into one house recipe with separate attribution, measured yield and a retention review on leaving the kitchen; and brown chicken stock from a classical source to a house variation with house practices, concepts, technique knowledge, an imperfect attempt in the journal, and a change of kitchen.
 
+### Organisation and retrieval (approved direction; interactions proposed, not built)
+
+DECISIONS 86–91; walkthroughs and trade-offs in `docs/LIBRARY_RETRIEVAL.md`. No Topic 3 implementation is authorised.
+
+- The library feels as small as the task and as large as curiosity. Contextual discovery comes first; direct retrieval, systematic browsing and open exploration all work from the same records.
+- **Library home** replaces the four-lens row: search first, contextual ways in, then all six kinds (dishes, components, ingredients, techniques, concepts, sources), with subjects, collections, investigations and Recent within reach. The last library location is kept, with an obvious way home; a sidebar on desktop. Scope is always visible: temporary for one search, deliberate when the chef sets it.
+- **Search** is local, deterministic and offline: one ranked list, kind labels, a match explanation on every result, optional kind filters. The current kitchen reorders comparable results only; provenance (previous kitchen, house variation) is labelled; workplace restrictions apply.
+- **Classification** is hybrid and optional. A modest, editable starter framework of culinary subjects, Gus's own, with stable identifiers; overlapping subjects and several traditions allowed.
+- **Collections**: personal (picked) and smart (criteria, live) in one area, clearly marked. Ordinary derived views aren't saved as collections unless the chef chooses.
+- **Study**: a menu study view, source pages, resuming where you were. A quiet sign of what's new is fine; no unread counts, mastery, percentages or streaks.
+- **Investigations**: a lightweight record of a sustained question (question, status, optional conclusion, links). Journal entries stay independent; nothing duplicated or applied automatically; workplace restrictions never weakened by grouping.
+
 ## Future directions (deferred)
 
 - Importing external material (books, notebooks, PDFs) into this architecture, within copyright and workplace limits: a book can be referenced without its text being stored; protected ebooks aren't circumvented.
