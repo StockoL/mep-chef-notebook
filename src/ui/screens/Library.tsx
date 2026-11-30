@@ -1,4 +1,6 @@
 import { componentWorkplace } from '../../data/variations';
+import { SelectBar, SelectionContext, useSelection, useSelectionState, type SelectKind } from '../components/LibrarySelect';
+import { useWide } from '../hooks/useWide';
 import { useLocation } from 'preact-iso';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { componentOrigins, findSuffixedNames, MINE, originChoices, tidySuffixedNames, type Origin } from '../../data/dishOrigin';
@@ -51,6 +53,10 @@ export function Library() {
   const [creating, setCreating] = useState(false);
   const [more, setMore] = useState(false);
   const searchField = useRef<HTMLInputElement>(null);
+  // Selecting several to change or merge (Phase 14): at a desk only.
+  const wide = useWide();
+  const selectKind: SelectKind | null = lens === 'dishes' ? 'dish' : lens === 'components' ? 'component' : lens === 'ingredients' ? 'ingredient' : null;
+  const select = useSelectionState(selectKind);
 
   // The top bar's search button opens the library with the box focused.
   useEffect(() => {
@@ -64,6 +70,7 @@ export function Library() {
   function setLens(next: Lens) {
     sessionStorage.setItem(LENS_KEY, next);
     setLensState(next);
+    select.stop();
   }
 
   return (
@@ -117,10 +124,18 @@ export function Library() {
           <div class="library-lens">
             <Segmented label="Show" choices={LENSES} value={lens} onChange={setLens} />
           </div>
-          {lens === 'dishes' && <DishesLens />}
-          {lens === 'components' && <ComponentsLens />}
-          {lens === 'ingredients' && <IngredientsLens />}
-          {lens === 'techniques' && <TechniquesLens />}
+          {wide && selectKind && !select.on && (
+            <button class="button library-select" type="button" data-variant="ghost" onClick={select.start}>
+              Select several…
+            </button>
+          )}
+          {select.selection && <SelectBar selection={select.selection} onDone={select.stop} onChanged={select.clear} />}
+          <SelectionContext.Provider value={select.selection}>
+            {lens === 'dishes' && <DishesLens />}
+            {lens === 'components' && <ComponentsLens />}
+            {lens === 'ingredients' && <IngredientsLens />}
+            {lens === 'techniques' && <TechniquesLens />}
+          </SelectionContext.Provider>
         </>
       )}
 
@@ -501,6 +516,7 @@ function DishesLens() {
       {shown.length === 0 && <Empty text="Nothing here yet." />}
       <RowList
         rows={shown.map(({ dish, componentCount, ingredientCount }) => ({
+          id: dish.id,
           href: paths.dish(dish.id),
           title: dish.name,
           // Under Everything, say where each is from: two dishes can share a name.
@@ -547,6 +563,7 @@ function ComponentsLens() {
           </summary>
           <RowList
             rows={group.items.map(({ component, dishCount, status }) => ({
+              id: component.id,
               href: paths.component(component.id),
               title: component.name,
               marker: status === 'draft' ? 'Draft' : undefined,
@@ -577,7 +594,7 @@ function IngredientsLens() {
       {[...byLetter].map(([letter, items]) => (
         <section key={letter} class="flow" style={{ '--flow-space': 'var(--space-2xs)' }}>
           <h2 class="section-label">{letter}</h2>
-          <RowList rows={items.map((i) => ({ href: paths.ingredient(i.id), title: i.name, meta: i.aliases.join(', ') }))} />
+          <RowList rows={items.map((i) => ({ id: i.id, href: paths.ingredient(i.id), title: i.name, meta: i.aliases.join(', ') }))} />
         </section>
       ))}
     </>
@@ -738,11 +755,24 @@ function NewItemForm({ initialKind, initialName, onCreated }: NewItemProps) {
 
 // ─── Small pieces ─────────────────────────────────────────────────────────
 
-function RowList({ rows }: { rows: { href: string; title: string; meta?: string; marker?: string }[] }) {
+function RowList({ rows }: { rows: { href: string; title: string; meta?: string; marker?: string; id?: string }[] }) {
+  const selection = useSelection();
   return (
     <ul class="row-list" role="list">
       {rows.map((row) => (
         <li key={row.href + row.title}>
+          {selection && row.id ? (
+            // Selecting (Phase 14): the row is a toggle, not a link.
+            <button class="list-row" type="button" aria-pressed={selection.selected.has(row.id)} onClick={() => selection.toggle(row.id!, row.title)}>
+              <span class="select-tick" aria-hidden="true">
+                {selection.selected.has(row.id) && <Icon name="tick" />}
+              </span>
+              <span class="list-row__main">
+                <span class="list-row__title note-text">{row.title}</span>
+                {row.meta && <span class="list-row__meta">{row.meta}</span>}
+              </span>
+            </button>
+          ) : (
           <a class="list-row" href={row.href}>
             <span class="list-row__main">
               <span class="list-row__title note-text">
@@ -753,6 +783,7 @@ function RowList({ rows }: { rows: { href: string; title: string; meta?: string;
             </span>
             <Icon name="chevron-right" />
           </a>
+          )}
         </li>
       ))}
     </ul>

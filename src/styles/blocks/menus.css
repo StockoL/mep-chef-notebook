@@ -30,6 +30,14 @@
   gap: var(--space-m);
 }
 
+/* At a desk (Phase 14): the two methods side by side, step against step. */
+@media (min-width: 56.25em) {
+  .compare-methods {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 /* A menu: courses, then dishes with price, sections and readiness. */
 .menu-summary {
   color: var(--color-text-muted);

@@ -269,3 +269,42 @@ button.variation-line {
 .row-aside[data-todo='true'] {
   color: var(--color-status-warning-text);
 }
+
+/* Selecting several (Phase 14, desk only): the bar stays in view above the list. */
+.select-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.select-bar__count {
+  flex: 1 1 auto;
+  font-weight: var(--weight-semibold);
+}
+
+.library-select {
+  justify-self: start;
+}
+
+/* The box a selected row's tick sits in. */
+.select-tick {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 6px;
+}
+
+.list-row[aria-pressed='true'] .select-tick {
+  border-color: currentColor;
+}
