@@ -1,7 +1,7 @@
 {
   "_notes": [
     "Seed data for development and testing, from Dumbleton Hall's published menus (dumbletonhall.co.uk, read 24 Nov 2026).",
-    "Dish names, descriptions and prices are as published. Components are only the items named on the menu: each is a draft component with no method yet.",
+    "Dish names, descriptions and prices are as published. Each dish's lines are the items named on the menu, in order: a component (made in the kitchen; a draft with no method yet, with a guessed component type) or an ingredient used directly (bought or used raw). Louis checked the split on 30 Nov 2026 (Phase 13). The seed adds two component types: Pastry and desserts, Ices and sorbets.",
     "Sections are guesses (marked section_guess) until Louis knows how the kitchen is split. Breakfast times are unknown.",
     "The Sunday lunch menu as published looks like a spring menu (asparagus); it may not be the current one.",
     "shared_ingredients lists items that appear on more than one menu or section, as test cases for the \"also used in\" notes in SPEC.md."
@@ -26,29 +26,29 @@
       "source": "https://www.dumbletonhall.co.uk/images/pdf/oct-26/Cedar%20A4.pdf",
       "courses": [
         { "name": "Nibbles", "dishes": [
-          { "name": "Bread and butter", "price_pence": 500, "components": ["bread", "butter"], "section_guess": "Starters & garnish" },
-          { "name": "Gordal olives", "price_pence": 500, "components": ["gordal olives"], "section_guess": "Starters & garnish" },
-          { "name": "Smoked almonds", "price_pence": 600, "components": ["smoked almonds"], "section_guess": "Starters & garnish" }
+          { "name": "Bread and butter", "price_pence": 500, "lines": [{ "component": "bread", "type": "Doughs and batters" }, { "ingredient": "butter" }], "section_guess": "Starters & garnish" },
+          { "name": "Gordal olives", "price_pence": 500, "lines": [{ "ingredient": "gordal olives" }], "section_guess": "Starters & garnish" },
+          { "name": "Smoked almonds", "price_pence": 600, "lines": [{ "ingredient": "smoked almonds" }], "section_guess": "Starters & garnish" }
         ]},
         { "name": "Sides", "dishes": [
-          { "name": "Rocket, parmesan", "price_pence": 600, "components": ["rocket", "parmesan"], "section_guess": "Starters & garnish" },
-          { "name": "French fries", "price_pence": 600, "components": ["french fries"], "section_guess": "Veg" },
-          { "name": "Greens, romesco sauce", "price_pence": 700, "components": ["greens", "romesco sauce"], "section_guess": "Veg" },
-          { "name": "New potatoes, olive oil", "price_pence": 700, "components": ["new potatoes", "olive oil"], "section_guess": "Veg" }
+          { "name": "Rocket, parmesan", "price_pence": 600, "lines": [{ "ingredient": "rocket" }, { "ingredient": "parmesan" }], "section_guess": "Starters & garnish" },
+          { "name": "French fries", "price_pence": 600, "lines": [{ "component": "french fries", "type": "Garnishes and crisps" }], "section_guess": "Veg" },
+          { "name": "Greens, romesco sauce", "price_pence": 700, "lines": [{ "component": "greens", "type": "Bases" }, { "component": "romesco sauce", "type": "Sauces and emulsions" }], "section_guess": "Veg" },
+          { "name": "New potatoes, olive oil", "price_pence": 700, "lines": [{ "component": "new potatoes", "type": "Bases" }, { "ingredient": "olive oil" }], "section_guess": "Veg" }
         ]},
         { "name": "To begin", "dishes": [
-          { "name": "Smoked mackerel crumpet", "description": "Horseradish, cucumber, dill", "price_pence": 2200, "components": ["smoked mackerel", "crumpet", "horseradish", "cucumber", "dill"], "section_guess": "Starters & garnish" },
-          { "name": "Fire roasted beetroot", "description": "Cashew, pickled onion, quinoa", "price_pence": 1400, "components": ["fire roasted beetroot", "cashew", "pickled onion", "quinoa"], "section_guess": "Starters & garnish" },
-          { "name": "Pressed chicken terrine", "description": "Apricot, walnut, preserved lemon", "price_pence": 1500, "components": ["pressed chicken terrine", "apricot", "walnut", "preserved lemon"], "section_guess": "Starters & garnish" },
-          { "name": "Burrata", "description": "Sage, radicchio, pumpkin, hazelnut", "price_pence": 1500, "components": ["burrata", "sage", "radicchio", "pumpkin", "hazelnut"], "section_guess": "Starters & garnish" }
+          { "name": "Smoked mackerel crumpet", "description": "Horseradish, cucumber, dill", "price_pence": 2200, "lines": [{ "component": "smoked mackerel", "type": "Pickles and cures" }, { "component": "crumpet", "type": "Doughs and batters" }, { "component": "horseradish", "type": "Sauces and emulsions" }, { "component": "cucumber", "type": "Pickles and cures" }, { "ingredient": "dill" }], "section_guess": "Starters & garnish" },
+          { "name": "Fire roasted beetroot", "description": "Cashew, pickled onion, quinoa", "price_pence": 1400, "lines": [{ "component": "fire roasted beetroot", "type": "Bases" }, { "component": "cashew", "type": "Purées and veloutés" }, { "component": "pickled onion", "type": "Pickles and cures" }, { "component": "quinoa", "type": "Garnishes and crisps" }], "section_guess": "Starters & garnish" },
+          { "name": "Pressed chicken terrine", "description": "Apricot, walnut, preserved lemon", "price_pence": 1500, "lines": [{ "component": "pressed chicken terrine", "type": "Bases" }, { "component": "apricot", "type": "Purées and veloutés" }, { "component": "walnut", "type": "Garnishes and crisps" }, { "component": "preserved lemon", "type": "Pickles and cures" }], "section_guess": "Starters & garnish" },
+          { "name": "Burrata", "description": "Sage, radicchio, pumpkin, hazelnut", "price_pence": 1500, "lines": [{ "ingredient": "burrata" }, { "component": "sage", "type": "Garnishes and crisps" }, { "ingredient": "radicchio" }, { "component": "pumpkin", "type": "Purées and veloutés" }, { "component": "hazelnut", "type": "Garnishes and crisps" }], "section_guess": "Starters & garnish" }
         ]},
         { "name": "Mains", "dishes": [
-          { "name": "Cornish cod", "description": "Charred leek, sea vegetables, red pepper", "price_pence": 3900, "components": ["cornish cod", "charred leek", "sea vegetables", "red pepper"], "section_guess": "Fish" },
-          { "name": "Brown butter gnocchi", "description": "Wild Room mushrooms, Old Winchester, truffle", "price_pence": 3500, "components": ["brown butter gnocchi", "Wild Room mushrooms", "Old Winchester", "truffle"], "section_guess": "Veg" },
-          { "name": "Wood-roasted heritage carrot", "description": "Cumin, yoghurt, golden raisins", "price_pence": 3000, "components": ["wood-roasted heritage carrot", "cumin", "yoghurt", "golden raisins"], "section_guess": "Veg" },
-          { "name": "Stone bass", "description": "Cauliflower, cep, mushroom velouté", "price_pence": 3900, "components": ["stone bass", "cauliflower", "cep", "mushroom velouté"], "section_guess": "Fish" },
-          { "name": "9oz ribeye steak", "description": "Dumbleton butter, pickled shallot, French fries", "price_pence": 4900, "components": ["ribeye", "Dumbleton butter", "pickled shallot", "french fries"], "section_guess": "Meat" },
-          { "name": "Tamworth pork", "description": "Prune, quince, mustard", "price_pence": 3900, "components": ["Tamworth pork", "prune", "quince", "mustard"], "section_guess": "Meat" }
+          { "name": "Cornish cod", "description": "Charred leek, sea vegetables, red pepper", "price_pence": 3900, "lines": [{ "ingredient": "cornish cod" }, { "component": "charred leek", "type": "Garnishes and crisps" }, { "ingredient": "sea vegetables" }, { "component": "red pepper", "type": "Purées and veloutés" }], "section_guess": "Fish" },
+          { "name": "Brown butter gnocchi", "description": "Wild Room mushrooms, Old Winchester, truffle", "price_pence": 3500, "lines": [{ "component": "brown butter gnocchi", "type": "Doughs and batters" }, { "ingredient": "Wild Room mushrooms" }, { "ingredient": "Old Winchester" }, { "ingredient": "truffle" }], "section_guess": "Veg" },
+          { "name": "Wood-roasted heritage carrot", "description": "Cumin, yoghurt, golden raisins", "price_pence": 3000, "lines": [{ "component": "wood-roasted heritage carrot", "type": "Bases" }, { "ingredient": "cumin" }, { "ingredient": "yoghurt" }, { "component": "golden raisins", "type": "Pickles and cures" }], "section_guess": "Veg" },
+          { "name": "Stone bass", "description": "Cauliflower, cep, mushroom velouté", "price_pence": 3900, "lines": [{ "ingredient": "stone bass" }, { "component": "cauliflower", "type": "Purées and veloutés" }, { "ingredient": "cep" }, { "component": "mushroom velouté", "type": "Purées and veloutés" }], "section_guess": "Fish" },
+          { "name": "9oz ribeye steak", "description": "Dumbleton butter, pickled shallot, French fries", "price_pence": 4900, "lines": [{ "ingredient": "ribeye" }, { "component": "Dumbleton butter", "type": "Sauces and emulsions" }, { "component": "pickled shallot", "type": "Pickles and cures" }, { "component": "french fries", "type": "Garnishes and crisps" }], "section_guess": "Meat" },
+          { "name": "Tamworth pork", "description": "Prune, quince, mustard", "price_pence": 3900, "lines": [{ "ingredient": "Tamworth pork" }, { "component": "prune", "type": "Purées and veloutés" }, { "component": "quince", "type": "Purées and veloutés" }, { "component": "mustard", "type": "Sauces and emulsions" }], "section_guess": "Meat" }
         ]}
       ]
     },
@@ -59,11 +59,11 @@
       "source": "https://www.dumbletonhall.co.uk/images/pdf/cedar-1905-dessert-menu.pdf",
       "courses": [
         { "name": "To end", "dishes": [
-          { "name": "Strawberry and long pepper meringue", "description": "Strawberry sorbet, vanilla Chantilly", "price_pence": 1500, "components": ["meringue", "strawberry sorbet", "vanilla Chantilly"], "section_guess": "Pastry" },
-          { "name": "Olive oil brûlée", "description": "Lemon and basil sorbet", "price_pence": 1400, "components": ["olive oil brûlée", "lemon and basil sorbet"], "section_guess": "Pastry" },
-          { "name": "Pecan pie", "description": "Coffee ice cream", "price_pence": 1400, "components": ["pecan pie", "coffee ice cream"], "section_guess": "Pastry" },
-          { "name": "Manjari chocolate crémeux", "description": "Blackcurrant, bay leaf, cocoa crumb", "price_pence": 1700, "components": ["Manjari chocolate crémeux", "blackcurrant", "bay leaf", "cocoa crumb"], "section_guess": "Pastry" },
-          { "name": "British cheese", "description": "Crackers, chutney", "price_pence": 1700, "components": ["British cheeses", "crackers", "chutney"], "section_guess": "Pastry" }
+          { "name": "Strawberry and long pepper meringue", "description": "Strawberry sorbet, vanilla Chantilly", "price_pence": 1500, "lines": [{ "component": "meringue", "type": "Pastry and desserts" }, { "component": "strawberry sorbet", "type": "Ices and sorbets" }, { "component": "vanilla Chantilly", "type": "Pastry and desserts" }], "section_guess": "Pastry" },
+          { "name": "Olive oil brûlée", "description": "Lemon and basil sorbet", "price_pence": 1400, "lines": [{ "component": "olive oil brûlée", "type": "Pastry and desserts" }, { "component": "lemon and basil sorbet", "type": "Ices and sorbets" }], "section_guess": "Pastry" },
+          { "name": "Pecan pie", "description": "Coffee ice cream", "price_pence": 1400, "lines": [{ "component": "pecan pie", "type": "Pastry and desserts" }, { "component": "coffee ice cream", "type": "Ices and sorbets" }], "section_guess": "Pastry" },
+          { "name": "Manjari chocolate crémeux", "description": "Blackcurrant, bay leaf, cocoa crumb", "price_pence": 1700, "lines": [{ "component": "Manjari chocolate crémeux", "type": "Pastry and desserts" }, { "component": "blackcurrant", "type": "Purées and veloutés" }, { "component": "bay leaf", "type": "Ices and sorbets" }, { "component": "cocoa crumb", "type": "Garnishes and crisps" }], "section_guess": "Pastry" },
+          { "name": "British cheese", "description": "Crackers, chutney", "price_pence": 1700, "lines": [{ "ingredient": "British cheeses" }, { "component": "crackers", "type": "Doughs and batters" }, { "component": "chutney", "type": "Pickles and cures" }], "section_guess": "Pastry" }
         ]}
       ]
     },
@@ -76,19 +76,19 @@
       "source": "https://www.dumbletonhall.co.uk/images/pdf/sunday-lunch-cedar-1905.pdf",
       "courses": [
         { "name": "Starters", "dishes": [
-          { "name": "Chalk stream trout", "description": "Almond, lovage, cucumber, lime", "components": ["chalk stream trout", "almond", "lovage", "cucumber", "lime"], "section_guess": "Starters & garnish" },
-          { "name": "Merryfield duck", "description": "Beetroot, walnut, lemon", "components": ["Merryfield duck", "beetroot", "walnut", "lemon"], "section_guess": "Starters & garnish" },
-          { "name": "Woodfield asparagus", "description": "Cacklebean egg, black garlic, cheddar custard", "components": ["asparagus", "Cacklebean egg", "black garlic", "cheddar custard"], "section_guess": "Starters & garnish" }
+          { "name": "Chalk stream trout", "description": "Almond, lovage, cucumber, lime", "lines": [{ "component": "chalk stream trout", "type": "Pickles and cures" }, { "component": "almond", "type": "Garnishes and crisps" }, { "component": "lovage", "type": "Sauces and emulsions" }, { "component": "cucumber", "type": "Pickles and cures" }, { "ingredient": "lime" }], "section_guess": "Starters & garnish" },
+          { "name": "Merryfield duck", "description": "Beetroot, walnut, lemon", "lines": [{ "ingredient": "Merryfield duck" }, { "component": "beetroot", "type": "Bases" }, { "component": "walnut", "type": "Garnishes and crisps" }, { "ingredient": "lemon" }], "section_guess": "Starters & garnish" },
+          { "name": "Woodfield asparagus", "description": "Cacklebean egg, black garlic, cheddar custard", "lines": [{ "ingredient": "asparagus" }, { "ingredient": "Cacklebean egg" }, { "component": "black garlic", "type": "Purées and veloutés" }, { "component": "cheddar custard", "type": "Sauces and emulsions" }], "section_guess": "Starters & garnish" }
         ]},
         { "name": "Main course", "dishes": [
-          { "name": "Roasted beef sirloin", "description": "Roasted potatoes, local vegetables, Yorkshire pudding", "components": ["beef sirloin", "roast potatoes", "local vegetables", "Yorkshire pudding"], "section_guess": "Meat" },
-          { "name": "Cornish sea bass", "description": "Cauliflower, sea vegetables, shrimp noisette", "components": ["sea bass", "cauliflower", "sea vegetables", "shrimp noisette"], "section_guess": "Fish" },
-          { "name": "Brown butter gnocchi", "description": "Courgette, basil, red pepper, Graceburn", "components": ["brown butter gnocchi", "courgette", "basil", "red pepper", "Graceburn"], "section_guess": "Veg" }
+          { "name": "Roasted beef sirloin", "description": "Roasted potatoes, local vegetables, Yorkshire pudding", "lines": [{ "ingredient": "beef sirloin" }, { "component": "roast potatoes", "type": "Bases" }, { "component": "local vegetables", "type": "Bases" }, { "component": "Yorkshire pudding", "type": "Doughs and batters" }], "section_guess": "Meat" },
+          { "name": "Cornish sea bass", "description": "Cauliflower, sea vegetables, shrimp noisette", "lines": [{ "ingredient": "sea bass" }, { "component": "cauliflower", "type": "Purées and veloutés" }, { "ingredient": "sea vegetables" }, { "component": "shrimp noisette", "type": "Sauces and emulsions" }], "section_guess": "Fish" },
+          { "name": "Brown butter gnocchi", "description": "Courgette, basil, red pepper, Graceburn", "lines": [{ "component": "brown butter gnocchi", "type": "Doughs and batters" }, { "component": "courgette", "type": "Bases" }, { "ingredient": "basil" }, { "component": "red pepper", "type": "Purées and veloutés" }, { "ingredient": "Graceburn" }], "section_guess": "Veg" }
         ]},
         { "name": "To end", "dishes": [
-          { "name": "Olive brûlée", "description": "Lemon, basil", "components": ["olive oil brûlée", "lemon and basil sorbet"], "section_guess": "Pastry" },
-          { "name": "Pistachio soufflé", "description": "Chocolate ice cream", "components": ["pistachio soufflé", "chocolate ice cream"], "section_guess": "Pastry" },
-          { "name": "British cheese", "description": "Crackers, quince", "components": ["British cheeses", "crackers", "quince"], "section_guess": "Pastry" }
+          { "name": "Olive brûlée", "description": "Lemon, basil", "lines": [{ "component": "olive oil brûlée", "type": "Pastry and desserts" }, { "component": "lemon and basil sorbet", "type": "Ices and sorbets" }], "section_guess": "Pastry" },
+          { "name": "Pistachio soufflé", "description": "Chocolate ice cream", "lines": [{ "component": "pistachio soufflé", "type": "Pastry and desserts" }, { "component": "chocolate ice cream", "type": "Ices and sorbets" }], "section_guess": "Pastry" },
+          { "name": "British cheese", "description": "Crackers, quince", "lines": [{ "ingredient": "British cheeses" }, { "component": "crackers", "type": "Doughs and batters" }, { "component": "quince", "type": "Purées and veloutés" }], "section_guess": "Pastry" }
         ]}
       ]
     },
@@ -99,27 +99,27 @@
       "source": "https://www.dumbletonhall.co.uk/images/pdf/breakfast-menu.pdf",
       "courses": [
         { "name": "Continental", "dishes": [
-          { "name": "Toasted bloomer", "components": ["bloomer", "preserves"], "section_guess": "Breakfast" },
-          { "name": "Warm croissant", "components": ["croissant", "preserves"], "section_guess": "Breakfast" },
-          { "name": "Prune, orange and Earl Grey compote", "components": ["prune compote"], "section_guess": "Breakfast" },
-          { "name": "Apricot and vanilla compote", "components": ["apricot compote"], "section_guess": "Breakfast" },
-          { "name": "Fruit salad", "description": "Pineapple, blueberries", "components": ["pineapple", "blueberries"], "section_guess": "Breakfast" },
-          { "name": "Bircher muesli", "description": "Apple, yoghurt, toasted nuts", "components": ["bircher muesli", "apple", "yoghurt", "toasted nuts"], "section_guess": "Breakfast" },
-          { "name": "Yoghurt bowl", "description": "Chia seeds, seasonal compote", "components": ["yoghurt", "chia seeds", "compote"], "section_guess": "Breakfast" },
-          { "name": "Porridge", "description": "Banana and pecans, or Cacklebean honey", "components": ["porridge", "banana", "pecans", "Cacklebean honey"], "section_guess": "Breakfast" },
-          { "name": "Rustic baguettes", "description": "English cheeses or Cobble Lane cured meats", "components": ["baguette", "English cheeses", "Cobble Lane cured meats"], "section_guess": "Breakfast" }
+          { "name": "Toasted bloomer", "lines": [{ "ingredient": "bloomer" }, { "ingredient": "preserves" }], "section_guess": "Breakfast" },
+          { "name": "Warm croissant", "lines": [{ "ingredient": "croissant" }, { "ingredient": "preserves" }], "section_guess": "Breakfast" },
+          { "name": "Prune, orange and Earl Grey compote", "lines": [{ "component": "prune compote", "type": "Purées and veloutés" }], "section_guess": "Breakfast" },
+          { "name": "Apricot and vanilla compote", "lines": [{ "component": "apricot compote", "type": "Purées and veloutés" }], "section_guess": "Breakfast" },
+          { "name": "Fruit salad", "description": "Pineapple, blueberries", "lines": [{ "ingredient": "pineapple" }, { "ingredient": "blueberries" }], "section_guess": "Breakfast" },
+          { "name": "Bircher muesli", "description": "Apple, yoghurt, toasted nuts", "lines": [{ "component": "bircher muesli", "type": "Bases" }, { "ingredient": "apple" }, { "ingredient": "yoghurt" }, { "component": "toasted nuts", "type": "Garnishes and crisps" }], "section_guess": "Breakfast" },
+          { "name": "Yoghurt bowl", "description": "Chia seeds, seasonal compote", "lines": [{ "ingredient": "yoghurt" }, { "ingredient": "chia seeds" }, { "component": "compote", "type": "Purées and veloutés" }], "section_guess": "Breakfast" },
+          { "name": "Porridge", "description": "Banana and pecans, or Cacklebean honey", "lines": [{ "component": "porridge", "type": "Bases" }, { "ingredient": "banana" }, { "ingredient": "pecans" }, { "ingredient": "Cacklebean honey" }], "section_guess": "Breakfast" },
+          { "name": "Rustic baguettes", "description": "English cheeses or Cobble Lane cured meats", "lines": [{ "ingredient": "baguette" }, { "ingredient": "English cheeses" }, { "ingredient": "Cobble Lane cured meats" }], "section_guess": "Breakfast" }
         ]},
         { "name": "Cooked", "dishes": [
-          { "name": "Dumbleton Hall English breakfast", "description": "Black pudding available", "components": ["full English", "black pudding"], "section_guess": "Breakfast" },
-          { "name": "Vegetarian breakfast", "components": ["vegetarian breakfast"], "section_guess": "Breakfast" },
-          { "name": "Eggs royale", "description": "Chalk stream trout", "components": ["poached eggs", "chalk stream trout", "hollandaise"], "section_guess": "Breakfast" },
-          { "name": "Eggs Benedict", "description": "Old Spot pork ham", "components": ["poached eggs", "Old Spot ham", "hollandaise"], "section_guess": "Breakfast" },
-          { "name": "Eggs Florentine", "description": "Baby spinach", "components": ["poached eggs", "baby spinach", "hollandaise"], "section_guess": "Breakfast" },
-          { "name": "Cold smoked trout", "description": "Cacklebean scrambled eggs", "components": ["cold smoked trout", "Cacklebean eggs"], "section_guess": "Breakfast" },
-          { "name": "Pancakes", "description": "Lemon and sugar, or hazelnut and chocolate spread", "components": ["pancakes", "lemon", "hazelnut chocolate spread"], "section_guess": "Breakfast" },
-          { "name": "French toast", "description": "Maple syrup, bacon", "components": ["French toast", "maple syrup", "bacon"], "section_guess": "Breakfast" },
-          { "name": "Smoked haddock", "description": "Poached egg, charred lemon, confit tomatoes", "components": ["smoked haddock", "poached egg", "charred lemon", "confit tomatoes"], "section_guess": "Breakfast" },
-          { "name": "Smashed avocado", "description": "Sourdough, roasted peppers and tomato; poached Cacklebean eggs as an add-on", "components": ["avocado", "sourdough", "roasted peppers", "tomato", "Cacklebean eggs"], "section_guess": "Breakfast" }
+          { "name": "Dumbleton Hall English breakfast", "description": "Black pudding available", "lines": [{ "component": "full English", "type": "Bases" }, { "ingredient": "black pudding" }], "section_guess": "Breakfast" },
+          { "name": "Vegetarian breakfast", "lines": [{ "component": "vegetarian breakfast", "type": "Bases" }], "section_guess": "Breakfast" },
+          { "name": "Eggs royale", "description": "Chalk stream trout", "lines": [{ "component": "poached eggs", "type": "Bases" }, { "component": "chalk stream trout", "type": "Pickles and cures" }, { "component": "hollandaise", "type": "Sauces and emulsions" }], "section_guess": "Breakfast" },
+          { "name": "Eggs Benedict", "description": "Old Spot pork ham", "lines": [{ "component": "poached eggs", "type": "Bases" }, { "ingredient": "Old Spot ham" }, { "component": "hollandaise", "type": "Sauces and emulsions" }], "section_guess": "Breakfast" },
+          { "name": "Eggs Florentine", "description": "Baby spinach", "lines": [{ "component": "poached eggs", "type": "Bases" }, { "ingredient": "baby spinach" }, { "component": "hollandaise", "type": "Sauces and emulsions" }], "section_guess": "Breakfast" },
+          { "name": "Cold smoked trout", "description": "Cacklebean scrambled eggs", "lines": [{ "component": "cold smoked trout", "type": "Pickles and cures" }, { "ingredient": "Cacklebean eggs" }], "section_guess": "Breakfast" },
+          { "name": "Pancakes", "description": "Lemon and sugar, or hazelnut and chocolate spread", "lines": [{ "component": "pancakes", "type": "Doughs and batters" }, { "ingredient": "lemon" }, { "ingredient": "hazelnut chocolate spread" }], "section_guess": "Breakfast" },
+          { "name": "French toast", "description": "Maple syrup, bacon", "lines": [{ "component": "French toast", "type": "Bases" }, { "ingredient": "maple syrup" }, { "ingredient": "bacon" }], "section_guess": "Breakfast" },
+          { "name": "Smoked haddock", "description": "Poached egg, charred lemon, confit tomatoes", "lines": [{ "ingredient": "smoked haddock" }, { "component": "poached egg", "type": "Bases" }, { "component": "charred lemon", "type": "Garnishes and crisps" }, { "component": "confit tomatoes", "type": "Garnishes and crisps" }], "section_guess": "Breakfast" },
+          { "name": "Smashed avocado", "description": "Sourdough, roasted peppers and tomato; poached Cacklebean eggs as an add-on", "lines": [{ "ingredient": "avocado" }, { "component": "sourdough", "type": "Doughs and batters" }, { "component": "roasted peppers", "type": "Garnishes and crisps" }, { "ingredient": "tomato" }, { "ingredient": "Cacklebean eggs" }], "section_guess": "Breakfast" }
         ]}
       ]
     }
