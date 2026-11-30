@@ -105,4 +105,5 @@
 - Product name: Gus is provisional (74); domain and trademark checks outstanding.
 - Knowledge architecture (77–80): final schema, screens and order of building, after topic 2 (acquisition) and the later topics.
 - Topic 3 (86–91): detailed subject framework design; final interaction design for Library home, search, study views and investigations; investigation schema; size of the current-kitchen boost; implementation sequencing (`docs/LIBRARY_RETRIEVAL.md`). No Topic 3 implementation authorised.
+- Topic 4, importing culinary literature: assessment and alternatives in `docs/LITERATURE_IMPORT.md`; nothing decided.
 - App Store wrapper: only if the app is shared widely.
