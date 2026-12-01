@@ -258,10 +258,15 @@ interface MethodStep { id: Id; text: string; parts: StepPart[]; sourceRefs: Sour
 - `formulationChoices { contextKind: 'kitchen', contextId, preparationId, formulationId, chosenAt }`: explicit choices only.
 - `formulationChoiceSuggestions { contextId, preparationId, formulationId, origin: 'mep-import' }`: suggestions only. These are **never** treated as choices (directive §10, §36).
 
-**Resolution** (`src/domain/formulations/resolveInForce`, pure; it takes an ordered list of contexts):
-1. The explicit choice for the context.
-2. Otherwise, **exactly one eligible candidate**. That is either the only formulation associated with that kitchen, or the only established personal formulation when no kitchen formulation exists.
-3. Otherwise, **unresolved**. Where it matters, the UI asks, offering the suggestion first if there is one.
+**Resolution** (`src/domain/formulations/inForce.ts → resolveInForce`, pure; it takes an ordered list of contexts). Amended 1 Dec 2026 (S1 D-1 to D-3):
+1. A valid **explicit operational choice** for the context: a formulation of the preparation, not archived, with an adopted revision. An adopted experimental formulation can be chosen deliberately.
+2. Otherwise the **sole eligible** formulation associated with the current kitchen.
+3. Several eligible kitchen formulations: **unresolved**; the chef chooses.
+4. No eligible kitchen formulation: the **sole eligible personal** formulation.
+5. Several eligible personal formulations: **unresolved**; the chef chooses.
+6. None eligible: **unresolved**. Where it matters, the UI asks, offering the suggestion first if there is one.
+
+**Eligible** for automatic resolution (`isAutoEligible`): not archived, not experimental, an adopted revision, and either `development: 'established'` or the **Mep compatibility rule** (`mepCompatible`: imported from Mep, development not recorded, not recorded in Mep as an idea). The rule is a migration exception: not-recorded development made in Gus is not eligible. **Operational** (`isOperational`): not archived, with an adopted revision; only operational formulations can be chosen or suggested. Reading or developing a formulation needs neither.
 
 **Rules**
 - When there are several candidates, Gus never picks by ownership, recency, display order or any priority.

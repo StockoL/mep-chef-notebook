@@ -65,3 +65,10 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
   - 705 Vitest tests (the rehearsal skips without a backup);
   - 65 Playwright journeys at 320, 390 and 1400 px with axe, light and dark, 200 %.
 - **Real-backup rehearsal** (local, redacted report outside the repository): no blocking items.
+
+### S1 correction: D100 eligibility (1 Dec 2026, D-1 to D-3)
+
+- **Resolution**: automatic tiers count only formulations that are not archived, not experimental and adopted, and are established or covered by the Mep compatibility rule. Choices need an adopted, unarchived formulation; an adopted experiment can be chosen deliberately.
+- **Import**: no invented adoptions. A Mep recipe with no versions gets no revision; one with no recorded current version keeps its versions with none adopted. Both stay readable. Mep's pick is suggested only when it can be chosen.
+- **Reading**: a formulation without an adopted revision shows its latest revision, marked as not adopted, or "Nothing has been recorded". Mep's current version is shown as "carried over from Mep".
+- **Tests**: D100 hierarchy and import fixtures, choice refusal, and reading without adoption. The deployment data check has its own tests.

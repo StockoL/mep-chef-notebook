@@ -68,7 +68,7 @@ The lifecycle state is recorded at each step in `importRuns` (§8).
 | --- | --- | --- |
 | `components` | `preparations` | Name, aliases, type (`preparation-types`), tags |
 | `variations` | `formulations` | §4.2 |
-| `versions` | `formulationRevisions` | Ordered by **recorded ancestry** (`parentId`), not by date (directive §35). `changeKind: 'import'`, `changeNote` kept. `currentVersionId` → `adoptedRevisionId`. Versions with no parent are roots, in date order only as a tie-break |
+| `versions` | `formulationRevisions` | Ordered by **recorded ancestry** (`parentId`), not by date (directive §35). `changeKind: 'import'`, `changeNote` kept. `currentVersionId` → `adoptedRevisionId`: Mep's current saved version becomes the adopted revision **for continuity**; `changeKind: 'import'` and `adoptedBy: null` distinguish it from an adoption made in Gus, and `adoptedAt` holds when it was saved in Mep. **Adoption is never invented** (D100, S1 D-2): a variation with no versions gets no revision; one whose current version wasn't recorded keeps its versions with none adopted. Both stay readable and available for development, and can't be in force until a revision is adopted. Versions with no parent are roots, in date order only as a tie-break |
 | `lines` | Embedded `IngredientLine` (one unnamed group) | Quantity per §5. `prepNote` → `state`. `basis: null`. Product kept. Component → live `preparation` reference |
 | `steps` | Embedded `MethodStep` | Text, readings and `confirmed` kept. Component references → preparation references |
 | Empty variation | A formulation whose revision is empty | Incomplete is legitimate |
@@ -100,8 +100,8 @@ The lifecycle state is recorded at each step in `importRuns` (§8).
 | `suggestedToChef` | Legacy record linked to the formulation | |
 
 **Formulations in force** (directive §36):
-- Where a preparation has exactly one eligible formulation for a kitchen, Gus resolves it normally. No choice record is needed.
-- Where there are several, the formulation Mep's `getVariationInUse` would have picked is stored as a **suggestion** (`formulationChoiceSuggestions`, origin `mep-import`). It is **never** adopted as a choice.
+- Where a preparation has exactly one eligible formulation for a kitchen, Gus resolves it normally. No choice record is needed. Imported formulations are eligible under the **Mep compatibility rule** (D100): development not recorded is preserved as not recorded, and a recipe recorded in Mep as an idea never becomes a default. Mep's `status: ready` (the step reader had read every step) is not evidence of culinary maturity.
+- Wherever explicit selection is needed (several eligible, or none eligible), the formulation Mep's `getVariationInUse` would have picked is stored as a **suggestion** (`formulationChoiceSuggestions`, origin `mep-import`), provided it has an adopted revision. It is **never** adopted as a choice.
 - **The review puts operationally relevant choices first**: preparations on current menus, section lists or recent sheets. Historical and rarely used preparations don't have to be reviewed before release.
 
 ### 4.3 Dishes and menus
