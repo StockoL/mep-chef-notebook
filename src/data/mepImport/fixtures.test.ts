@@ -120,3 +120,16 @@ describe('what the mapping produces (v14 fixture, made by Mep at the baseline)',
     expect(mapping.records.kitchens.map((k) => k.name)).toEqual(['Example Kitchen']);
   });
 });
+
+describe('suggestions where Gus won’t assume (§4.2, §9)', () => {
+  it('a kitchen with no formulation of its own gets Mep’s pick as a suggestion, never a choice', async () => {
+    const backup = await readMepExport(new Uint8Array(readFileSync(join(dir, 'mep-v14-synthetic.zip'))));
+    backup.tables.kitchens!.push({ id: 'kitchen-second', name: 'Example Bistro', archived: false, builtIn: false, createdAt: '2026-12-01T00:00:00.000Z' });
+    const mapping = mapMepV14(backup);
+    const stock = mapping.records.preparations.find((p) => p.name === 'Chicken stock')!;
+    const suggestion = mapping.records.formulationChoiceSuggestions.find((s) => s.contextId === 'kitchen-second' && s.preparationId === stock.id);
+    // Mep fell back to the only recipe, from the other kitchen; Gus offers it, and resolves nothing by itself.
+    expect(suggestion?.formulationId).toBe(mapping.records.formulations.find((f) => f.preparationId === stock.id)!.id);
+    expect(mapping.review.choicesToReview.filter((c) => c.kitchenId === 'kitchen-second').length).toBeGreaterThan(0);
+  });
+});

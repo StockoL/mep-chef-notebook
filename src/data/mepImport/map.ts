@@ -399,14 +399,16 @@ export function mapMepV14(backup: MepBackup): MappingResult {
     return { id: String(l.id), aggregateId: String(l.dishId), dishId: String(l.dishId), target, quantityPerPortion: per ? mepQuantity(per.amount, per.unit) : null, state: str(l.prepNote), inPrep: l.componentId ? null : ((l.inPrep as boolean | null) ?? null), order: Number(l.order ?? 0), ...timestamps(l) };
   });
 
-  // ─── Formulation suggestions (§4.2): only where Gus can't resolve ─────
+  // ─── Formulation suggestions (§4.2, §9): wherever Gus can't resolve but Mep picked one ─────
+  // Mep's getVariationInUse always picked something, falling back to the oldest recipe even
+  // from another kitchen. Gus never assumes that (D100); Mep's pick is offered as a suggestion.
   const suggestions: MappingResult['records']['formulationChoiceSuggestions'] = [];
   const inForceData = { formulations, choices: [], suggestions: [] };
   for (const preparation of preparations) {
     const own = variations.filter((v) => v.componentId === preparation.id).sort((a, b) => str(a.createdAt).localeCompare(str(b.createdAt)));
-    if (own.length < 2) continue;
+    if (own.length === 0) continue;
     for (const kitchen of kitchens) {
-      if (resolveInForce(preparation.id, [kitchen.id], inForceData).status === 'resolved') continue;
+      if (resolveInForce(preparation.id, [kitchen.id], inForceData).status !== 'unresolved') continue;
       // What Mep's getVariationInUse would have picked: house recipe in this kitchen, else the chef's own, else the oldest.
       const mepPick = own.find((v) => v.source === 'house' && v.kitchenId === kitchen.id) ?? own.find((v) => v.source === 'mine') ?? own[0]!;
       const id = importedId('suggestion', `${preparation.id}|${kitchen.id}`);

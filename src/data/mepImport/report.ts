@@ -66,7 +66,10 @@ export function buildReport(runId: string, backup: MepBackup, mapping: MappingRe
     review: {
       blocking,
       operational: [
-        ...r.choicesToReview.map((c) => `Choose which formulation is in force: preparation ${c.preparationId} in kitchen ${c.kitchenId} (Mep used ${c.suggestionId}; offered as a suggestion).`),
+        // One line per kitchen: which formulation is in force needs the chef's choice (Mep's pick is a suggestion).
+        ...[...r.choicesToReview.reduce((byKitchen, c) => byKitchen.set(c.kitchenId, [...(byKitchen.get(c.kitchenId) ?? []), c]), new Map<string, typeof r.choicesToReview>())].map(
+          ([kitchenId, choices]) => `${choices.length} preparation${choices.length === 1 ? '' : 's'} in kitchen ${kitchenId} need${choices.length === 1 ? 's' : ''} a formulation chosen. Mep’s choice is offered as a suggestion on each; nothing is chosen for you.`,
+        ),
         ...r.restrictionFlags.map((f) => `${f.flag}: formulation ${f.formulationId}.`),
       ],
       historical: r.historicalUncertainty,

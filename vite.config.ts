@@ -140,7 +140,8 @@ export default defineConfig(({ command }) => {
     // Preview serves the same Content-Security-Policy as the host, so browser tests run under it.
     preview: { host: true, port: 4174, strictPort: true, https, headers: { 'Content-Security-Policy': contentSecurityPolicy([THEME_SCRIPT]) } },
     test: {
-      include: ['src/**/*.test.{ts,tsx}', 'tests/guards/**/*.test.ts'],
+      // tests/rehearsal skips itself unless MEP_BACKUP is set (local only).
+      include: ['src/**/*.test.{ts,tsx}', 'tests/guards/**/*.test.ts', 'tests/rehearsal/**/*.test.ts'],
       environment: 'node',
       // An in-memory IndexedDB for data tests.
       setupFiles: ['fake-indexeddb/auto'],

@@ -1,0 +1,74 @@
+/**
+ * The real-backup rehearsal (GUS_MIGRATION §11.2), LOCAL ONLY. Skipped unless
+ * MEP_BACKUP points at a Mep backup outside the repository. Writes a REDACTED
+ * report to MEP_REPORT (counts, categories, problem kinds; no names, no
+ * content) and never anything else. Never run in CI, never committed (§12).
+ *
+ *   $env:MEP_BACKUP='…\mep-export-….zip'; $env:MEP_REPORT='…\scratch\rehearsal.json'; npx vitest run tests/rehearsal
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { formulationAllergens } from '../../src/domain/allergens/recipeAllergens';
+import { resolveInForce } from '../../src/domain/formulations/inForce';
+import { culinaryData, limitations, walkFormulation } from '../../src/domain/formulations/walk';
+import { readMepExport } from '../../src/data/mepImport/legacy/readMepExport';
+import { mapMepV14 } from '../../src/data/mepImport/map';
+import { verifyRestrictions } from '../../src/data/mepImport/restrictions';
+import { verifyCandidate, writeCandidate } from '../../src/data/mepImport/stage';
+import { ensureNotebook } from '../../src/data/records';
+import { emptyDatabase, freshDatabase } from '../../src/data/testing';
+
+const backupPath = process.env.MEP_BACKUP;
+
+describe.skipIf(!backupPath)('real-backup rehearsal (local only)', () => {
+  it('imports within S1’s scope, and reports only counts', { timeout: 120_000 }, async () => {
+    const started = performance.now();
+    const backup = await readMepExport(new Uint8Array(readFileSync(backupPath!)));
+    const mapping = mapMepV14(backup);
+    const restrictions = verifyRestrictions(backup, mapping);
+    const working = await freshDatabase();
+    const staging = await emptyDatabase();
+    await writeCandidate(staging, backup, mapping, await ensureNotebook(working), 'rehearsal');
+    const check = await verifyCandidate(staging, mapping);
+
+    const r = mapping.records;
+    const data = culinaryData({ preparations: r.preparations, formulations: r.formulations, revisions: r.formulationRevisions, suggestions: r.formulationChoiceSuggestions, ingredients: r.ingredients, products: r.products });
+    const resolution: Record<string, Record<string, number>> = {};
+    let limited = 0;
+    let complete = 0;
+    for (const kitchen of r.kitchens) {
+      const tally: Record<string, number> = {};
+      for (const p of r.preparations) {
+        const status = resolveInForce(p.id, [kitchen.id], data);
+        tally[status.status] = (tally[status.status] ?? 0) + 1;
+        if (status.status === 'resolved') {
+          if (limitations(walkFormulation(status.formulationId, [kitchen.id], data).lines).length) limited++;
+          if (formulationAllergens(status.formulationId, kitchen.id, data).complete) complete++;
+        }
+      }
+      resolution[`kitchen ${r.kitchens.indexOf(kitchen) + 1}`] = tally;
+    }
+
+    const report = {
+      redacted: true,
+      schemaVersion: backup.schemaVersion,
+      mediaFiles: backup.media.length,
+      mediaBytes: backup.media.reduce((s, m) => s + m.size, 0),
+      accounting: mapping.accounting,
+      created: Object.fromEntries(Object.entries(r).map(([t, rows]) => [t, rows.length])),
+      legacy: { total: mapping.legacy.length, temporary: mapping.legacy.filter((l) => l.temporary).length },
+      restrictions: { looser: restrictions.looser.length, tightened: restrictions.tightened.length },
+      candidate: { integrityProblems: check.integrity.length, countMismatches: check.counts.length, mediaProblems: check.media.length, problemKinds: [...new Set(check.integrity.map((p) => p.problem.replace(/[0-9a-f-]{8,}/g, '…')))] },
+      review: Object.fromEntries(Object.entries(mapping.review).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0])),
+      transformations: backup.transformations.map((t) => t.replace(/“[^”]*”/g, '“…”')),
+      resolution,
+      resolvedWithLimitations: limited,
+      resolvedWithCompleteAllergens: complete,
+      seconds: Math.round((performance.now() - started) / 100) / 10,
+    };
+    if (process.env.MEP_REPORT) writeFileSync(process.env.MEP_REPORT, JSON.stringify(report, null, 2));
+    await Promise.all([working.delete(), staging.delete()]);
+    expect(report.restrictions.looser).toBe(0);
+    expect(report.candidate).toMatchObject({ integrityProblems: 0, countMismatches: 0, mediaProblems: 0 });
+  });
+});
