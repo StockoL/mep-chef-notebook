@@ -1,0 +1,401 @@
+# Gus: migration, integrity and recovery contract
+
+**Status**: approved, 1 Dec 2026, as amended by the architectural approval directive (Part IV). Decisions: D117 (migration), D118 (backup and portability), D120 (professional trial and authoritative notebook).
+**Authorised now**: documentation only.
+
+Part of `docs/gus/`.
+
+## 1. Principles
+
+1. **Mep and its data stay untouched.** Gus runs on its own origin and reads only Mep **backup files**. Nothing in Gus opens or changes Mep's database, keys or service worker.
+2. **Meaning is preserved, not just rows.** Migration preserves culinary meaning, provenance, restrictions, relationships and practical usefulness. Row counts alone don't show success (directive §33).
+3. **Nothing is invented.** Where Mep didn't establish something, Gus records "not recorded", "unknown" or "unclassified", and keeps the original information with a note on its limits. This covers provenance, classification, development state, yields, ownership, evidential continuity and production resolution (directive §35).
+4. **Restrictions are never loosened.** Every output of every transformation is at least as strict as its sources. This is verified, and a failure blocks the import (§6).
+5. **The working notebook is never put at risk.** A candidate notebook is prepared and verified before it becomes authoritative (§8).
+6. **Every source record is accounted for.** Each one is mapped, mapped with stated uncertainty, preserved as legacy, intentionally omitted, or reported as a blocking problem (§7).
+
+## 2. Supported inputs and compatibility
+
+**The compatibility component.**
+- Mep's upgrade code, frozen at the baseline tag `mep-baseline-2026-12` (the commit is recorded in `src/data/mepImport/legacy/BASELINE.md`), lives in `src/data/mepImport/legacy/` with its tests. It consists of:
+  - `migrations.ts → ROW_FIXES` and `upgradeRow`;
+  - `linkAssignmentsToLines`;
+  - `markWorkplaceV14`;
+  - `readExport`'s checks.
+- It turns any supported backup into v14 rows exactly as Mep would.
+
+| Input | Handling |
+| --- | --- |
+| `mep-export`, `formatVersion 1`, `schemaVersion` 1–14 | Supported. **Each of the 14 schema versions has an automated fixture test** (directive §34). Versions with important structural changes have richer fixtures: v4 (step parts), v5 (unit weights), v8 (dish kitchens), v9 (menu days), v10 (dish lines and assignments), v11 (allergens not recorded), v12 (workplace flags), v13 (journal), v14 (workplace marks on notes and media) |
+| A supported schema containing an **unexpected table** | Accepted with a warning. Its rows are preserved as legacy records with reason `unexpected-table`. This is different from an unsupported or malformed input |
+| Unknown `formatVersion`, `schemaVersion` > 14, a damaged zip, missing `data.json`, rows without keys, missing media files | Refused with a stated reason. Nothing is written |
+| Mep's live database | Not supported, by design |
+
+**Rules**
+- **The original backup is kept independently** (directive §34). The import run records the archive's logical hash (§8.4). The chef keeps the file.
+- The importer can also keep an encrypted copy as an artefact of the import run. This is optional and recommended for the trial import. It's included in complete backups.
+- **Two representations are kept apart**: the backup's original contents, and the v14 rows after normalisation. The report lists the changes Mep's upgrade code made, such as v10 assignment linking and v14 tightening of workplace marks.
+- **If Mep changes its schema or backup meaning in a maintenance fix**, compatibility is updated deliberately: new fixtures, a new frozen copy and a new supported range. An unfamiliar future schema is never accepted silently.
+
+## 3. Pipeline
+
+```
+ read ─► verify ─► normalise (frozen v14 code) ─► map (pure, deterministic) ─► stage ─► verify staged ─► commit ─► verify after ─► report
+                                                                               └──── staging database ────┘ └─ one locked transaction ─┘
+```
+
+1. **Read.** The zip is streamed. Media bytes are hashed while they're read.
+2. **Verify.** The format checks in §2.
+3. **Normalise.** The frozen compatibility component.
+4. **Map.** A pure, **deterministic** function: `mapMepV14(tables, options) → { records, legacyRecords, importMap, review }`.
+   - Generated identities are deterministic: UUIDv5 from the Mep id plus the role, for records created by splitting a Mep row (directive §46).
+   - Mep UUIDs are kept wherever an entity maps one to one.
+5. **Stage.** Records and media go into a staging database (GUS_ARCHITECTURE §8.6).
+6. **Verify staged.** Integrity checker; counts; media hashes; effective restrictions (§6); semantic checks (§9).
+7. **Commit.** Inside a Web Lock: a verified recovery path is established, then the working database is replaced in one transaction, and the indexes are rebuilt.
+8. **Verify after.** The working database is re-read and compared with the staged expectations.
+9. **Report.** A technical report and a review for the chef (§10).
+
+The lifecycle state is recorded at each step in `importRuns` (§8).
+
+## 4. Mapping
+
+`importMap` records, for every Mep id, the Gus record and the element it became.
+
+### 4.1 Culinary core
+
+| Mep | Gus | Rule |
+| --- | --- | --- |
+| `components` | `preparations` | Name, aliases, type (`preparation-types`), tags |
+| `variations` | `formulations` | §4.2 |
+| `versions` | `formulationRevisions` | Ordered by **recorded ancestry** (`parentId`), not by date (directive §35). `changeKind: 'import'`, `changeNote` kept. `currentVersionId` → `adoptedRevisionId`. Versions with no parent are roots, in date order only as a tie-break |
+| `lines` | Embedded `IngredientLine` (one unnamed group) | Quantity per §5. `prepNote` → `state`. `basis: null`. Product kept. Component → live `preparation` reference |
+| `steps` | Embedded `MethodStep` | Text, readings and `confirmed` kept. Component references → preparation references |
+| Empty variation | A formulation whose revision is empty | Incomplete is legitimate |
+| — | Drafts | None created (Mep had none) |
+
+**Element identity across revisions** is conservative (directive §35). The importer walks each variation's ancestry.
+
+| Element | Same id when… | Otherwise |
+| --- | --- | --- |
+| Line | Same target, **and** same quantity and prep note, **and** that target appears only once in both versions | A new id. Changed lines are new elements |
+| Step | **Identical text** after whitespace normalisation | A new id. Position alone never establishes continuity |
+
+- Every Mep line and step id stays in `importMap`, so nothing referring to an old element is lost.
+- **No evidential continuity is inferred from ambiguous matches.** Comparison shows them as removed and added.
+
+### 4.2 Variation → formulation (directive §35)
+
+| Mep | Gus | Rule |
+| --- | --- | --- |
+| `workplace` (v14 mark) | `restriction` | §6. **Never inferred from `source`** |
+| `source` (`house`, `mine`, `book`, `idea`) | `legacy.sourceCategory` (kept, shown as "Recorded in Mep as: house recipe / your own / from a book / an idea") | **Not** turned into ownership or development state |
+| `kitchenId` | `kitchenId` (kitchen association) | |
+| `sourceDetail` | A **separate Source** for each formulation: `kind: 'unknown'`, `title` = the original text; and `attributionText` kept verbatim on the formulation | Identical strings are **not** merged. Possible duplicates are listed as suggestions (directive §38) |
+| `forkedFromId` | `derivedFrom: { formulationId, revisionId: null, relation: 'copy' }` | The revision at fork time is unknown, so it stays `null` |
+| `idea` | `development: null` | Not invented as "experimental". The legacy category is shown |
+| `baseYield` | The **adopted revision** gets `yield` with provenance `mep-variation-level` and a note that "Mep recorded yield for the recipe, not per version". Earlier revisions get `yield: null` plus uncertainty `unknown-yield` | Never claimed as verified for every revision |
+| `status` (`draft` / `ready`) | `legacy.readiness` kept; suitability recalculated by Gus's rules | **Differences are reported** (§10), for example "ready in Mep, not schedulable in Gus: step 3 has no time" |
+| `note` | `note` | |
+| `suggestedToChef` | Legacy record linked to the formulation | |
+
+**Formulations in force** (directive §36):
+- Where a preparation has exactly one eligible formulation for a kitchen, Gus resolves it normally. No choice record is needed.
+- Where there are several, the formulation Mep's `getVariationInUse` would have picked is stored as a **suggestion** (`formulationChoiceSuggestions`, origin `mep-import`). It is **never** adopted as a choice.
+- **The review puts operationally relevant choices first**: preparations on current menus, section lists or recent sheets. Historical and rarely used preparations don't have to be reviewed before release.
+
+### 4.3 Dishes and menus
+
+| Mep | Gus | Rule |
+| --- | --- | --- |
+| `dishes` | `dishes` | Mep's "No kitchen" → `null`. Plating photo → media record. `workplace` → restriction |
+| `dishComponents` | `dishLines` | The five rules are checked |
+| `menus`, `menuDishes` | Same | Restriction, days, services, prices, GP targets |
+| `menuSectionAssignments` | Same | Orphans (`dishLineId: null` after Mep's v10 upgrade) → legacy, reason `orphan`, linked to the menu dish |
+
+### 4.4 Knowledge
+
+| Mep | Gus | Rule |
+| --- | --- | --- |
+| `ingredients` | Same | `allergens: null` stays not recorded. Density, unit weights and yield loss kept |
+| `products`, `suppliers` | Same | Always workplace |
+| `techniques`, `techniqueVariants`, `methodTemplates` | Technique, variants, templates | |
+| `techniqueKitchenNotes` | WorkplacePractice (kitchen + technique) | Always workplace. Reported as **tightened** |
+| `collections` | Personal collections | |
+| `listValues` | Same (`component-types` → `preparation-types`) | |
+| `wordListEntries` | Reader word list | |
+
+### 4.5 Captures, journal and media (directive §39)
+
+| Mep `notes.kind` | Gus | Rule |
+| --- | --- | --- |
+| `inbox` | `captures`, open | |
+| `kitchen` | `captures`, organised, `about` the kitchen | |
+| `attempt` | `journalEntries`, **unclassified**, `about` the formulation and preparation | Never classified by the importer (DECISION 75) |
+| `journal` | `journalEntries` | Kinds kept. Hypothesis `confirmed` is shown as **supported**, and the history records "Recorded in Mep as: confirmed". `open` and `ruled-out` kept. History is kept and gains "Imported from Mep" |
+
+**Media**
+- Every Mep media row becomes **its own MediaRecord**, keyed to bytes by SHA-256. Rows that share bytes share a blob but keep separate records (directive §39).
+- `provenance.originality: 'mep-stored-copy'`. Mep shrank photos when it saved them (`shrinkPhoto`), so they're **never described as full-resolution originals**.
+- **Every media reference and its bytes are verified**: present, hash matches, size matches.
+- Note links become associations (`createdBy: 'import'`). Links to a variation resolve to the formulation.
+
+### 4.6 Operations (directive §40)
+
+| Mep | Gus | Rule |
+| --- | --- | --- |
+| Kitchens, sections, services, shift patterns, events, equipment, checklists, checklist runs | Same | Original dates kept |
+| `sectionItems`, `houseRules` | Same | Preparation ids |
+| `sheets`, `sheetItems` | Sheets and tasks, **historical** | Old sheets aren't today's sheet. Imported tasks never appear as current work |
+| `timings`, `partRuns` | Timing observations at **preparation level** (`formulationId: null`, `origin: 'mep-preparation-level'`) | Kept apart from new formulation-level observations. **Running parts aren't restarted**: an unfinished run is recorded as historical, "not finished when exported" |
+| `batches` | Production batches without a resolution snapshot (`snapshot: null`, "recorded before snapshots existed") | **No snapshot is invented** from today's formulations |
+| `stockCounts` | Dated counts | Never presented as current stock |
+| `orderDrafts` | Orders with status **historical** | Never presented as instructions to order |
+| `wasteEntries`, `weeklyGoals` | Same | |
+
+### 4.7 Settings
+
+| Key | Gus |
+| --- | --- |
+| `place` | The current kitchen, as a device preference |
+| `backup` | Backup reminder settings |
+| `scale.<id>`, `portions.<id>` | Working-quantity preferences |
+| `workplace.review`, `workplace.unconfirmed` | **Restriction review flags** on the listed formulations |
+| `tidy.kept` | Legacy |
+| `hints.seen`, `library.recent`, `storage.persistence`, `storage.marker` | **Intentionally omitted** (Mep interface and device state), listed in the report |
+| Anything else | Legacy, `unmapped-field` |
+
+## 5. Quantities and ingredient names (directive §37)
+
+| Mep | Gus |
+| --- | --- |
+| `quantity: n, unit: u` | `exact n u`. `text` is Mep's display form, with `textOrigin: 'derived'`. `measurement` is `rough` for DECISION 41 units, otherwise `measured` or `counted` by unit. **No extra precision is implied**: "250" stays 250, never "250.0 measured to the gram" |
+| `quantity: null` | `unknown` |
+| Rough units | Kept as written |
+| Prep note | `state` (basis `null`) |
+
+**Malformed ingredient names** ("Salt to taste", "Enough to cover"…) are reported as **suggested corrections** and never automatically renamed, merged or rewritten. A correction may belong to **one formulation** rather than to every record that uses the ingredient. Applying it makes a `correction` revision. The original revision and its evidence stay as they were.
+
+## 6. Restrictions (directive §42)
+
+**Mapping**: Mep `true` → `workplace`; `false` → `personal`; `null` → `unknown`.
+
+**Records with no Mep mark take the strictest rule that applies**:
+
+| Record | Restriction |
+| --- | --- |
+| Products, sheets and their photos, label photos, workplace practices | Workplace |
+| Journal entries | The restriction of their note |
+| Sources made from `sourceDetail` | The strictest of the formulations citing them; **unknown** where identity or ownership is uncertain |
+| Legacy records | The strictest of the source row and its related record |
+| Associations | The strictest of both ends, for disclosure purposes |
+
+**Verification** (blocking):
+1. Compute each Mep record's **effective** restriction with the frozen v14 rules (`strictest`, `effectiveMediaWorkplace`, `isInherentlyWorkplace`).
+2. Compute each Gus output's effective restriction. This covers **every output of a one-to-many transformation**: a variation becomes a formulation, revisions, a source and associations.
+3. Every Gus output must be **equal or stricter**. Anything looser blocks the import, and the report names it.
+4. Tightenings are listed.
+
+The same checks are part of restore, sync merge and every disclosure payload (GUS_ARCHITECTURE §7.4).
+
+## 7. Accounting for every record: categories and legacy preservation (directive §44)
+
+Every source row and field falls into **exactly one** category:
+
+| Category | Meaning |
+| --- | --- |
+| **Fully mapped** | Has a Gus equivalent with the same meaning |
+| **Mapped with historical uncertainty** | Mapped; limits recorded (yields, legacy categories, preparation-level timings, batches without a snapshot, derived text) |
+| **Preserved as legacy** | No natural Gus equivalent yet; kept in the From Mep area |
+| **Intentionally omitted** | Non-essential interface or device state (§4.7), listed |
+| **Blocking** | Prevents the import (malformed input, a loosened restriction, a media mismatch, an integrity failure) |
+
+**Legacy record**
+
+```ts
+interface LegacyRecord {
+  id: Id; importRunId: Id;
+  sourceTable: string; sourceId: string | null;
+  reason: 'unexpected-table' | 'unmapped-field' | 'orphan' | 'superseded-setting' | 'no-equivalent';
+  data: unknown;                 // raw Mep JSON
+  related: RecordRef | null;
+  restriction: Restriction;
+  state: 'unreviewed' | 'kept' | 'resolved' | 'archived' | 'deleted';   // tombstoned when deleted
+  resolution: string;
+}
+```
+
+- **"Resolved" and "deleted" are different states.** "Resolved" means its information was dealt with. "Deleted" is permanent removal, chosen by the chef with confirmation. Archive, retention and deletion rules apply to legacy records and their media, as for any record.
+- **The From Mep area** (Settings): items grouped by category and reason. Each is readable in plain words, with **Open related record**, **Keep**, **Mark resolved**, **Archive** and **Copy as text**.
+  - The related record shows a quiet note.
+  - Export as JSON and CSV.
+  - Included in every backup.
+  - No badges or reminders elsewhere.
+- **Not a substitute for migration**: keeping something as raw legacy data doesn't count as migrating it.
+  - **Essential culinary and operational records must work in ordinary Gus functions before release.**
+  - During reconstruction, legacy can be temporary while a feature is still unbuilt, as long as each rehearsal names it (§11).
+- **Completeness check.** Every field in the backup is compared against the mapping specification, so unexpected fields can't vanish.
+
+## 8. Import integrity and recovery (directive §45–46)
+
+### 8.1 Lifecycle
+
+`importRuns` (and `restoreRuns`) record each run, kept durably:
+- `id`, `logicalHash`, `startedAt`;
+- `state`: `preparing → staged → verified → committing → committed → verified-after → complete`, or `failed` with its reason;
+- `stagingDb`, `recoveryCopy`, `report`.
+
+### 8.2 Staged candidate
+
+The candidate notebook is built and verified in a staging database, never in the working one.
+
+**Before starting**, `navigator.storage.estimate()` must show room for:
+- the candidate;
+- a recovery copy;
+- the media.
+
+If there isn't room, the import stops before writing anything.
+
+### 8.3 Making the candidate authoritative
+
+1. **Take a Web Lock** (`gus-notebook`) so other tabs, background work and sync are held off. Continuity is paused for the duration.
+2. **Establish a verified recovery path.**
+   - If the working notebook isn't empty, write a recovery copy to the staging area, then **re-read it and check it against its manifest**.
+   - If storage doesn't allow that, require the chef to save a backup and **re-open it inside Gus to verify** it. A started download isn't proof of a backup (directive §45).
+3. **Replace** the working data with the verified candidate in one transaction. Rebuild the indexes.
+4. **Verify after**, then mark the run `complete`. Delete the staging data only once the run is complete.
+
+### 8.4 Recovery after interruption
+
+On start-up, any run that isn't `complete` or `failed` is recovered:
+
+| State | Recovery |
+| --- | --- |
+| `preparing`, `staged`, `verified` | Discard the staging data. The working notebook was never touched |
+| `committing` (transaction not committed) | Dexie rolled it back. Discard the staging data |
+| `committed` but not verified after | Run the verification. If it fails, restore from the recovery copy |
+| A failure during restore from the recovery copy | Try again (the procedure is idempotent). If the recovery copy itself fails verification, stop and show the verified backup path; nothing is deleted |
+
+**Every recovery step is safe to repeat.**
+
+**Continuity**: completing an import or restore starts a **new notebook epoch**. Other devices see "This notebook was replaced on [date]: continue with the new one?". The replacement is **never** sent as deletions (GUS_ARCHITECTURE §8.6).
+
+### 8.5 Repeated imports
+
+- No merging of independent notebooks.
+- Importing into a **non-empty** notebook means "replace with this backup", through the full verified-recovery path. Nothing is duplicated and nothing unrelated is quietly overwritten.
+- **Backups are identified by logical content**: SHA-256 of the canonical (key-sorted) `data.json` content plus the sorted list of media hashes. Two zips with different metadata or compression count as the same backup. The importer says "This backup was already imported on [date]".
+- **Deterministic mapping**: the same backup gives the same Gus records, ids and relationships. Only run details (timestamps, run ids) differ.
+
+## 9. Semantic verification (directive §41)
+
+Representative migrated records are checked against Mep's established behaviour, using fixtures and the real-backup rehearsal:
+- **Scaling**: supported conversions give the same working quantities as Mep's `scaleAmount`, `roundForKitchen` and `formatAmount`.
+- **Nested resolution**: Mep's in-use resolution where it was unambiguous; otherwise unresolved, plus a suggestion.
+- **Allergens**: Gus's result equals Mep's (contains, may contain), and is **never more complete**. Unknown stays incomplete.
+- **Costing**: equal per-portion costs where calculable; the same missing items.
+- **Shelf life and food safety**: `shelfLifeFor` rules and critical targets.
+- **Dish lines and section assignments**: the same lines per dish, the same assignments.
+- **Workplace restrictions**: §6.
+- **Revisions and evidence**: ancestry, attempt links and journal links resolve.
+
+**Unknown never becomes zero, allergen-free or operationally complete** just because migration succeeded structurally.
+
+Every difference caused by an approved Gus rule (readiness → suitability; "confirmed" → "supported"; legacy categories) is explained in the report and covered by a test.
+
+## 10. Reports (directive §47)
+
+**Technical reconciliation** (JSON and Markdown, saved with the run). It covers:
+- per-table accounting by category (§7);
+- media integrity;
+- restriction comparison and tightenings;
+- uncertainty created;
+- legacy records;
+- transformations made by Mep's compatibility code;
+- element-identity decisions;
+- readiness differences;
+- suggested corrections.
+
+**Review for the chef**, ordered by urgency. The sections are never shown as equally urgent:
+
+| Section | Examples |
+| --- | --- |
+| **Blocking problems** | Media mismatch, a restriction that would loosen, malformed rows |
+| **Operational decisions to review** | Formulation choices for current menus, restriction review flags |
+| **Historical uncertainty** | Yields not per version, timings at preparation level, batches without a snapshot |
+| **Optional suggested corrections** | "Salt to taste", possible duplicate sources |
+| **Informational changes** | "Confirmed" → "supported", tightened workplace practices, omitted interface settings |
+
+**Comparing rehearsals**: each rehearsal's report is compared automatically with the previous one. You're asked to review only **meaningful differences**, not unchanged reports.
+
+## 11. Rehearsals (C3, every slice; directive §48)
+
+1. **CI**: every fixture backup (all 14 schemas). The expectations **match the scope implemented so far**:
+   - every source record accounted for;
+   - every implemented mapping verified;
+   - unimplemented mappings **named** (preserved as temporary legacy).
+2. **Real data**, only where you authorise it: **locally**, from a copy of your Mep backup kept outside the repository (`MEP_BACKUP`). Never in public CI artefacts (directive §43).
+3. **Property checks**: synthetic notebooks round-trip through import, Gus backup and restore with identical records.
+
+**No claim of complete functional migration is made before the target features exist.** At release, the essential mappings are complete and every blocking issue is resolved.
+
+## 12. Diagnostics and privacy (directive §43)
+
+- Migration reports may contain restricted information. They stay local.
+- Real notebook contents, raw reports, workplace screenshots and private fixtures are **never** sent to external services, issue trackers, pull requests or public CI artefacts for debugging.
+- Development diagnostics are **synthetic or redacted**. The importer can produce a redacted report, with names replaced by stable placeholders and counts kept.
+- Real backups and restricted media are **never committed** to Git. The guard is a `.gitignore` rule for `*.zip` under fixture folders, plus a test that fixture backups are the synthetic ones.
+
+## 13. Professional trial and authoritative notebook (D120; directive §50–51)
+
+**Before the trial** (S10c, after explicit approval):
+1. The agreed initial-release features are complete.
+2. Integrated and device verification are good enough to permit the trial.
+3. Create the latest complete Mep backup and **verify it** (re-open it and check its manifest).
+4. Lock Mep's other copies with its own **Move my notebook** (DECISION 71), so Mep has one final state.
+5. Import and reconcile that backup into the **trial installation**: the intended production origin, database `gus` (D120). The production origin is resolved before S10c.
+6. Establish the recovery path: a verified Gus backup, plus continuity's own copies.
+
+**During the trial**:
+- **Gus is the single authoritative notebook for new work.** You don't keep two notebooks.
+- Mep stays installed, locked, as a fallback.
+- All new Gus work is kept: captures, drafts, revisions, journal entries and operational records.
+
+**Production promotion** (S11):
+- The **authoritative trial installation becomes production**: the same origin, the same `gus` database, the same notebook. Only the build is promoted.
+  - **Contingency only**: if the production origin had to change after the trial began, the notebook moves by a verified Gus backup and staged restore, with continuity re-paired to a new epoch. This needs its own approval.
+- During the trial, experimental builds and destructive tests stay on the testing origin (`gus-test`) and previews. They're never deployed to the production origin.
+- **Nothing is overwritten by importing another Mep backup at S11.**
+
+**Rollback** is three different things:
+
+| Kind | Meaning | Guarantee |
+| --- | --- | --- |
+| **Application rollback** | Deploy an earlier Gus build | Allowed only between builds whose schema the data can be read by. Each release records the schemas it can read and write; an older build refuses a newer schema rather than damaging it. Verified in S10 |
+| **Gus data recovery** | Restore a verified Gus backup | §8 |
+| **Product rollback to Mep** | Return to Mep for a while | Unlock Mep. **Gus knowledge stays recoverable and readable**: the Gus backup plus the readable export (Markdown and CSV). Mep can't represent every Gus record, and no Gus-to-Mep importer is built |
+
+**The rollback window**: 4 weeks, provisional. It's a period of extra recovery readiness (daily backup reminders, Mep kept unlocked-ready), reviewed at S10 (O-12).
+- **The end of the window isn't a deadline for deletion or archiving.**
+- Mep's data on each device is removed only by you.
+
+## 14. Long-term portability (D118; directive §49)
+
+- **The backup format is documented and versioned**: `GUS_BACKUP_FORMAT.md`, from S0.
+- **Fixtures**: historical compatibility fixtures are kept for every Gus schema and backup-format version, as well as Mep's.
+- **Schema changes** have explicit upgrade paths: on the device, and through import for older backups.
+- **Three version numbers stay separate**: the application, the schema and the backup format.
+- **Readable exports** (Markdown and CSV) and documented recovery procedures. Your knowledge never depends on a particular Gus build or hosted interface.
+
+## 15. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| A Mep field is missed | Completeness check (§7) |
+| Wrong element continuity | Conservative matching; no evidential continuity inferred; `importMap` |
+| A restriction is loosened | Blocking comparison over every output (§6) |
+| Storage runs out mid-import | Estimate checked first; staging; recovery path |
+| An interrupted commit | Durable lifecycle record; idempotent recovery (§8.4) |
+| A replacement propagates by sync | New epoch; never sent as deletions |
+| Real data disclosed while debugging | Local-only rehearsals; redacted diagnostics (§12) |
+| Trial work lost at promotion | Promote the trial notebook; never re-import (§13) |

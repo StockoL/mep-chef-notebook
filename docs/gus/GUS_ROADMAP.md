@@ -1,0 +1,532 @@
+# Gus: implementation roadmap and governance
+
+**Status**: approved, 1 Dec 2026, as amended by the architectural approval directive (Parts V and VI).
+**Authorised now**: documentation only. C0 and every slice need their own explicit authorisation.
+
+Part of `docs/gus/`.
+
+## 1. Principles
+
+- **Build incrementally, verify continuously, release holistically.**
+- **Slices are engineering and verification milestones, not product releases** (directive §3).
+- They're ordered by technical dependency, architectural coherence and engineering merit. They aren't ordered for early professional adoption.
+- **Mep stays the working app** until the controlled professional trial (S10c).
+- **The first release is the complete agreed scope (§2), not an MVP.** Operational parity with Mep is necessary but not sufficient.
+- **Writing every planned piece of code isn't release readiness** (directive §70).
+
+## 2. Initial-release scope (directive §4; D108)
+
+| Area | Included |
+| --- | --- |
+| Library core | Preparations; formulations with immutable revisions, drafts and explicit adoption; ingredients, products, suppliers; dishes and direct dish ingredients |
+| Knowledge | Techniques, concepts, sources, reference notes, guidance, workplace practices |
+| Capture | Global capture, original evidence, Inbox, structured consolidation |
+| Retrieval | Unified search, subjects, collections, contextual navigation |
+| Reflection | Journal entries, investigations, deliberate integration |
+| Work | Today, preparation sheets, working recipes, advisory Plan, concurrent timers, production records |
+| Kitchen | Sections, menus, stock, orders, costing, allergens, labels, equipment, checklists and the other retained Mep capabilities |
+| Literature | Consultation, retrievable passages, locators, personal integration (D115) |
+| Continuity | Seamless, explicitly enabled, end-to-end encrypted, across devices (D116) |
+| Foundations | Offline core; backup, migration, recovery, long-term portability; the approved visual identity, compositions, patterns and accessibility |
+
+**After the initial release** (directive §5):
+- AI-assisted interpretation and reasoning, AI providers, credentials, embeddings and adapters.
+- Handwriting recognition beyond the extraction established for literature.
+- Curated knowledge collections.
+- Contexts for the formulation in force other than the kitchen, unless shown to be necessary.
+
+Proportionate boundaries for these are defined now. No speculative infrastructure is built.
+
+## 3. C0: baseline and reconstruction preparation
+
+Done on `main` **only when authorised**. The full sequence is in `RECONCILIATION_MAP.md` §6.
+
+1. **Privacy review** of the pending changes: documentation, screenshots (`docs/ui-audit/`), fixtures and `docs/GUS.md`, for private or workplace material (directive §53, §77).
+2. **Commit the pending changes in deliberate, logical groups.** No bulk commit.
+3. Run and record the existing test suite, type check and build.
+4. **Tag** `mep-baseline-2026-12` (the recoverable Mep baseline).
+5. **Make an independently verified Mep notebook backup**: exported, then re-opened and checked. The Git tag and the notebook backup are separate recovery assets.
+6. **Generate the Mep fixture backups**, one per schema version from 1 to 14, using Mep's own test helpers.
+7. Evaluate hosting options and **seek approval** before setting up any service (O-13).
+8. Create the `gus` branch and the worktree `../mep-chef-notebook-gus`.
+9. Apply the canonical-document changes prepared for the branch (`RECONCILIATION_MAP.md` §3–5) on `gus` only.
+10. Mep's deployment, data and `main` stay as they are. From then on Mep gets maintenance fixes only.
+
+## 4. Branching and deployment
+
+| Branch | Purpose | Deploys to |
+| --- | --- | --- |
+| `main` | Mep, fixes only | Unchanged (`stockol.github.io/mep-chef-notebook/`) |
+| `gus` | Reconstruction trunk | Stable testing origin, `gus-test` (once hosting is approved). Release candidates go to the production origin only with approval (S10c onwards) |
+| `gus/<slice>-<topic>` | Work branches | Ephemeral previews, `gus-preview`. Throwaway; continuity disabled |
+
+- Separate deployment workflows. Mep's `deploy.yml` is never changed to deploy Gus.
+- **Changing the default branch or the deployment workflow must never accidentally replace Mep** (directive §61).
+- **CI on every pull request into `gus`**:
+  - type check;
+  - Vitest;
+  - architecture guards;
+  - Playwright with axe;
+  - build;
+  - fixture migration rehearsal.
+
+## 5. Slices
+
+The criteria in §7 apply to every slice, in addition to its own acceptance criteria.
+
+### S0: Foundations
+
+Organised in four strands (directive §54):
+
+**1. Environment, isolation and deployment safeguards**
+- Branch and worktree; approved hosting.
+- Database and storage namespaces; staging database.
+- Guards for the `'mep'` database name, unprefixed keys and deployment targets.
+- CI, Playwright and axe.
+
+**2. Early technical feasibility investigations**, each with a written outcome in `docs/gus/feasibility/`:
+- **Continuity** (GUS_ARCHITECTURE §12.3). Prototypes on an installed iOS PWA **and** the desk:
+  - mechanisms, authentication, encryption and key recovery;
+  - metadata left outside the encryption;
+  - conflict metadata (feeds §8.2), media, selective literature;
+  - cost.
+  - **If no viable mechanism exists, stop and escalate** (directive §26.1).
+- **Literature**:
+  - realistic document sizes;
+  - extraction workloads (pdf.js and EPUB);
+  - storage on representative mobile devices;
+  - the effect on backups;
+  - Google Play Books access (O-2).
+- **Backup streaming and restore**: memory and time, measured on real devices (V-9).
+
+**3. Domain and persistence foundations**
+- **Quantity fixtures written first**, expanded beyond GUS_ARCHITECTURE §5.5 as needed. Then the quantity model, reader and display.
+- Ports of Mep's core tests: units, scaling, rounding, restriction rules, the step reader.
+- Schema conventions, informed by the continuity investigation: ids, tombstones, per-record versions, epochs.
+- Repositories, the integrity checker, MediaStore with safe garbage collection.
+- Backup format v1 with `GUS_BACKUP_FORMAT.md` and round-trip tests.
+
+**4. Interface foundations**
+- Shell with the five destinations and the desk sidebar.
+- The four compositions, with state kept when switching on narrow screens.
+- Tokens (with the hover fix), self-hosted fonts and their licence notices, the no-network-CSS guard.
+- Shared primitives.
+- **No specialised culinary UI abstractions before real content exists** (S1–S2).
+
+**Acceptance**
+- Quantity fixtures, ported tests and backup round trip all pass.
+- The guards fail when they should.
+- The shell passes axe and manual keyboard checks at 320, 390 and 1400 px, at 200 % text, in light and dark, and offline.
+- Feasibility outcomes are written.
+- **Measured foundations** (bundle size, start-up time, backup memory) are recorded.
+- No unresolved foundational defect carries forward (directive §54).
+
+**Checkpoint C1**: foundations and feasibility.
+
+### S1: Culinary core and Library reading
+
+**Scope**
+- Preparation, Formulation (independent dimensions), FormulationRevision (embedded content, stable ids), Ingredient, Product, Supplier, Dish, DishLine.
+- In-force resolution with suggestions.
+- Nested references: live, pinned, occurrence-aware, path-based cycles.
+- Derived indexes.
+- Reading on phone and desk; working quantities with scaling exceptions.
+- **Mep importer, culinary part**: staged pipeline, legacy, restrictions, reports.
+
+**Difficult cases are required** (directive §55):
+- nested preparations;
+- qualitative quantities;
+- approximation and basis;
+- non-proportional scaling;
+- incomplete workplace recipes;
+- alternative formulations;
+- historical revisions;
+- direct dish ingredients;
+- recursive scaling, costing and allergens.
+
+**Acceptance**
+- Difficult-case fixtures pass.
+- All 14 Mep schema fixtures import within the implemented scope.
+- The real-backup rehearsal (when authorised) shows no blocking items.
+
+**Read-only real-data testing** starts here, as engineering validation only (A-12).
+
+### S2: Formulation development
+
+**Scope**
+- Drafts (autosave, survive restart), adoption with base check, restore as a new revision.
+- Section editors, groups, the quantity reader, the step reader, guidance.
+- Corrections versus revisions; derivation.
+- Comparison: parallel on the desk, switching on narrow screens.
+- Choosing the formulation in force.
+
+**Acceptance**
+- Autosave never adopts.
+- Adoption is atomic.
+- Element ids are stable as specified.
+- Evidential references stay fixed to their revision.
+- Comparison fixtures pass.
+- Escape never discards work.
+- **The desk formulation-development experience is verified**, as well as reading and small corrections on mobile.
+
+**Checkpoint C2**: culinary domain and formulation development. Material weaknesses in the domain model are resolved here, before later features depend on them.
+
+### S3: Capture and evidence
+
+**Scope**
+- Global multimodal capture, with optional removable context and return-to-place.
+- Media records keeping originals, with derivatives.
+- Associations: navigational and evidential.
+- Full restriction propagation and `canDisclose`.
+- Inbox.
+- Pending evidence, the interpretation workflow, and the desk evidence workspace.
+- Importer for notes, media and links.
+
+**Acceptance**
+- Mep's restriction cases are ported and passing.
+- Evidence never changes an adopted revision.
+- Evidence survives reorder and deletion.
+- Originals are kept; garbage collection is safe.
+
+### S4: Library knowledge and search
+
+**Scope**
+- Techniques, concepts, sources and references with locators, reference notes, workplace practices (O-3), guidance.
+- Subjects (O-6) and collections.
+- Library home; search with reasons; related sections; record picker.
+- Importer for techniques, templates, kitchen notes, collections and lists.
+
+**Acceptance**
+- Ranking fixtures pass; exact matches beat context; scope is kept.
+- Performance at a representative size (V-8).
+
+### S5: Journal and investigations
+
+**Scope**
+- Journal entries (four kinds plus unclassified; supported or ruled out; history).
+- Investigations (lifecycle, current understanding, further questions).
+- Deliberate integration.
+- The interface for classifying historical attempts (O-10).
+- Importer for the journal.
+
+**Acceptance**
+- No automatic promotion.
+- Workplace formulations are never touched by integration.
+- Terminology history is kept.
+
+**Integrated knowledge-system review** (after S5; directive §56). Complete journeys connecting:
+- captured evidence;
+- interpretation;
+- developing formulations;
+- source references;
+- techniques and concepts;
+- observations and hypotheses;
+- investigations;
+- deliberate integration.
+
+These include representative troubleshooting journeys that **keep uncertainty** rather than declare findings.
+
+### S6: Today and production
+
+**Prerequisites brought forward**: the minimal kitchen, section, food-safety and validation pieces S6 needs. Full administration screens stay in S7.
+
+**Scope**
+- Preparation sheet: linked preparations and plain tasks; quick add (lookup and text in one box); completion separate from navigation; undo.
+- Working recipe.
+- Advisory Plan (`greedyScheduler` ported).
+- Concurrent timers and the activity region.
+- Production: actual yield, batches, labels, durations, occurrence-aware resolution snapshots.
+- Deliberate carry-forward.
+- Importer for operational history (historical, never current).
+
+**Rules and acceptance**
+- **Labels are never produced against missing or invented shelf-life rules.**
+- Completion, actual yield, batch, label and reflection stay distinct.
+- Timer state survives suspension; alerts are described honestly.
+- **Interaction budgets are part of acceptance testing.** Each of these stays direct and low-friction:
+  - completion;
+  - undo;
+  - opening a linked working recipe;
+  - starting quick add;
+  - opening Capture;
+  - opening Plan;
+  - reaching visible timers.
+
+### S7: Kitchen administration
+
+**Scope**
+- Kitchens, sections, pars, opening and closing, menus (with the menu study view), stock, orders, suppliers, costing and GP, allergens and the matrix, house rules and food safety, labels, waste, equipment, weekly goals.
+- Importer for the remaining tables.
+
+**Acceptance**
+- Mep's allergen, costing, stock and food-safety behaviour is ported and passing.
+- The importer has no `unexpected-table` or unmapped entries for essential records.
+
+**Checkpoint C4: core application completeness review.** Gus isn't described as feature-complete while literature and continuity are outstanding (directive §57).
+
+### S8: Literature
+
+**Scope**
+- Informed by the S0 findings.
+- Documents with per-device availability; extraction; passages; locators; parallel consultation; extraction into reference notes; deliberate integration; offline; selective retention; complete and smaller backups.
+- **The minimum capabilities in GUS_ARCHITECTURE §6.6 stand.** If one proves infeasible, it's escalated for a product decision, never removed quietly (directive §58).
+
+**Slice review** after S8.
+
+### S9: Cross-device continuity
+
+**Scope**
+- Final design from the S0 findings. **Approval of any external provider or service** comes first.
+- Seamless, explicitly enabled, end-to-end encrypted continuity covering:
+  - records, drafts and revisions;
+  - evidence and media;
+  - journal entries;
+  - deletions and restriction changes;
+  - conflicts, epochs;
+  - selective literature.
+- Manual handover kept as a fallback.
+
+**Acceptance**
+- **Mobile capture → desk draft development → mobile consultation**, without routine manual transfer.
+- Offline changes, conflicts, deletions, missing media, interrupted transfers, older restored backups, key recovery and restriction checks.
+
+**Full feature-completeness review** against §2 (directive §59).
+
+### S10: Integrated testing, professional trial and release assessment
+
+- **S10a. Integrated verification**:
+  - full regression;
+  - acceptance journeys (§8);
+  - accessibility;
+  - performance at representative sizes;
+  - offline;
+  - integrity;
+  - final migration rehearsals.
+- **S10b. Device and recovery verification**:
+  - real installations (iOS, Android, desktop);
+  - permissions, interruption, continuity, backup;
+  - recovery drills, including failed and interrupted import, restore and eviction;
+  - application rollback compatibility (GUS_MIGRATION §13).
+- **S10c. Controlled professional trial**, after **explicit approval following S10a and S10b**. The trial runs at the **intended production origin** with the `gus` database: that origin is resolved before S10c (O-1). The authoritative trial notebook is created from the verified final Mep backup (GUS_MIGRATION §13). The release candidate is used for real professional work, and all new work is kept. From here on, experimental builds and destructive tests run only on the testing origin and previews.
+- **S10d. Release assessment**:
+  - resolve blocking defects (§9);
+  - verify the trial data;
+  - review the rollback window (O-12);
+  - assess readiness for promotion.
+  - **No fixed trial length**: completion depends on representative evidence.
+
+**Checkpoint C5**: release readiness.
+
+### S11: Production promotion and release
+
+Only after **explicit approval of production deployment**.
+
+1. Resolve before deployment: the repository arrangement (O-11), and the manifest identity and icons. The production origin and domain (O-1) are already settled before S10c.
+2. **Promote the trial installation itself**: the same origin, the same `gus` notebook; only the build changes. No re-import of Mep, and no data migration unless the contingency in GUS_MIGRATION §13 is separately approved.
+3. Verify the data, media, relationships, restrictions, backup and continuity.
+4. Mep is kept independently as a fallback.
+
+**Checkpoint C6**: production release and rollback readiness.
+
+## 6. Device verification
+
+Kept in `docs/gus/DEVICE_CHECKS.md`, created in S0. Run at C1, C4, after S9, at S10b, and whenever a slice touches the platform.
+
+- **iOS installed PWA**:
+  - install, offline start, update;
+  - camera and microphone permissions;
+  - suspension and return (timer state kept, no alert while closed);
+  - wake lock;
+  - maximum text size;
+  - storage persistence, and the effect of "clear website data";
+  - continuity sign-in and sync after opening;
+  - large documents.
+- **Android Chrome installed PWA**: the same.
+- **Desktop Chrome or Edge**: the same, plus keyboard-only use, the evidence workspace and literature consultation.
+- **Kitchen conditions**:
+  - one-handed use;
+  - wet hands;
+  - low and bright light;
+  - accidental taps next to completion;
+  - interruption mid-edit.
+
+## 7. Criteria for every applicable slice (directive §67)
+
+A criterion is marked not applicable only with a reason.
+
+1. **Functional behaviour**: integrated journeys (Playwright), not just screens rendering.
+2. **Domain integrity**: the integrity checker after every operation in tests.
+3. **Accessibility**: WCAG 2.2 AA target; axe plus keyboard and screen-reader checks. A clean axe run isn't a conformance claim.
+4. **Responsive composition**: 320 px reflow, 390 and 1400 px, 200 % text, light and dark.
+5. **Persistence**: drafts and records survive reload and restart.
+6. **Backup and recovery**: round trip covers new tables and fields.
+7. **Offline**: journeys pass with no network after first load.
+8. **Workplace protection**: restriction tests for new record types; `canDisclose` covers new exits.
+9. **Representative performance**: measured where claimed; no unbounded scans on frequent paths.
+10. **Regression**: all earlier tests pass.
+11. **Migration rehearsal** (C3): fixtures, and the real backup when authorised.
+12. **Documentation**: register, traceability (§11), CHANGELOG and LEARNING entries.
+
+**Real-device checks** wherever browser emulation can't establish the guarantee. Touch targets are at least 48 px.
+
+## 8. Evidence-based release readiness (directive §70)
+
+Release needs evidence that the whole application works, through these representative journeys, run automated **and** on devices:
+1. Acquiring and adopting a formulation (capture → evidence → draft → adoption).
+2. Consulting culinary knowledge (search → preparation → technique → concept → source).
+3. Developing an investigation (observation → hypothesis → evidence → current understanding → integration).
+4. Preparing for work (sheet → plan → working recipe).
+5. Producing a preparation (timer → completion → yield → batch → label).
+6. Maintaining section responsibilities (pars → count → order; checklists; allergens).
+7. Consulting literature (document → passage → locator → note → integration).
+8. Continuing developing work across devices (phone draft → desk → adoption → phone).
+9. Recovering from failure (interrupted import, restore, key recovery, lost device).
+
+Release also needs: device verification, recovery drills, the completed controlled trial, and **explicit release approval**.
+
+## 9. Release-blocking defects (directive §69)
+
+**Critical and major defects block release.** Examples:
+- data loss or unrecoverable corruption;
+- unauthorised disclosure;
+- wrong or misleading allergen or food-safety information;
+- loss of historical evidence;
+- unreliable adoption;
+- broken core scaling or costing;
+- unreliable continuity;
+- failed essential recovery;
+- unusable core workflows.
+
+**Other defects**
+- Moderate defects are assessed one by one.
+- Minor cosmetic defects can be deferred if they don't weaken accessibility, usability or functional guarantees.
+- **A consequential defect is never reclassified to finish the roadmap.**
+
+## 10. Governance (directive §62–66, §71)
+
+**Autonomy within an authorised slice**
+- Routine engineering decisions are made without asking: file edits, utility extraction, tests, refactors, debugging. Auto Mode is fine.
+- Being able to run a command doesn't make a product or architectural decision.
+- **Auto Mode doesn't widen the authorised scope.**
+
+**Before an authorised slice**: a short, proportionate preparation of its scope, dependencies, relevant requirements, acceptance criteria and unresolved decisions.
+
+**Mandatory stop after every slice.** The next slice never starts automatically. The **slice completion report** has these sections:
+- **Scope**: authorised versus implemented.
+- **Verification**: tests executed and their results, counts and failures. Tests written are listed separately from tests executed, and browser automation separately from device checks.
+- **Architecture**: what was kept, material deviations, decisions to review.
+- **Data integrity and migration**: integrity, round trips, rehearsal, restrictions.
+- **User experience**: journeys, responsive behaviour, accessibility, manual checks.
+- **Outstanding work**: defects, unverified assumptions, limitations, deferrals, blockers.
+- **Repository state**: branch, commits, working tree, testing deployment.
+- **Next slice**: proposed scope and dependencies.
+- **Status**: *Implementation stopped pending approval.*
+
+A slice isn't complete just because its planned files exist.
+
+**Stop immediately and ask for a decision** before any material change to:
+- approved scope;
+- culinary semantics;
+- integrity guarantees;
+- historical evidence;
+- disclosure or ownership rules;
+- storage or sync architecture;
+- recovery guarantees;
+- interaction architecture;
+- significant dependencies or services;
+- financial commitments;
+- production deployment;
+- destructive repository or data operations.
+
+A demonstrated browser or platform limitation that blocks an agreed capability is also escalated.
+
+**When escalating**, present the problem, the evidence, the alternatives, a recommendation and the consequences. Never weaken a requirement, remove a feature or change a test to make work look complete.
+
+**Documentation load**
+- Consequential decisions are documented; ordinary ones are implemented.
+- No new broad proposal per slice.
+- Canonical docs are updated when implementation reveals a meaningful change.
+- **No estimates of total completion time** until the S0 investigations establish the main constraints.
+
+**Checkpoints**
+
+| Point | Review |
+| --- | --- |
+| C0 | Baseline and reconstruction preparation |
+| After S0 / C1 | Foundations and feasibility |
+| After S1 | Ordinary slice review |
+| After S2 / C2 | Culinary domain and formulation development |
+| After S3, S4 | Ordinary slice reviews |
+| After S5 | Integrated knowledge-system review |
+| After S6 | Ordinary slice review |
+| After S7 / C4 | Core application completeness |
+| After S8 | Literature slice review |
+| After S9 | Full feature completeness |
+| After S10 / C5 | Release readiness |
+| S11 / C6 | Production release and rollback readiness |
+
+- C3 migration rehearsal runs throughout.
+- Major checkpoints get a broader review; ordinary slice reviews stay proportionate.
+- **Explicit approval is needed before the professional trial and before production promotion.**
+
+## 11. Requirements traceability (directive §68)
+
+This keeps requirements from disappearing during reconstruction. Status values:
+- **Planned**
+- **In progress**
+- **Implemented** (code exists)
+- **Verified** (with evidence: test or journey names, device-check dates)
+- **Limited** (with an approved limitation)
+- **Deferred** (with a decision)
+
+**A requirement isn't verified just because a screen exists.** This table is updated at each slice stop. It doesn't duplicate the specification.
+
+| Requirement (GUS.md) | Decision | Slice | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| §6, §119 Branching, isolation, previews | D108, D109 | C0, S0 | Planned | |
+| §12 One vocabulary | D98, D99 | S0–S1 | Planned | |
+| §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101 | S1–S2 | Planned | |
+| §15 Ingredients as knowledge records | D99 | S1, S4 | Planned | |
+| §16 Techniques | — | S4 | Planned | |
+| §17 Concepts | — | S4 | Planned | |
+| §18, §35 Sources, locators, provenance | D111 | S4 (structure S1) | Planned | |
+| §19 Reference notes, workplace practices | — | S4 | Planned | |
+| §20 Incomplete knowledge legitimate | D101 | S1–S2 | Planned | |
+| §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | Planned | |
+| §22 Ingredient tables and groups | D101 | S1–S2 | Planned | |
+| §23 Scaling, exceptions | D102 | S1 | Planned | |
+| §24–26 Method, sensory guidance, timing and readiness | D105 | S2, S6 | Planned | |
+| §27 Comparison | — | S2 | Planned | |
+| §28–31 Library, scope, classification | — | S4 | Planned | |
+| §32 Collections | — | S4 | Planned | |
+| §33 Search | — | S4 | Planned | |
+| §34 Relationships (direct, derived, suggested) | D111 | S3–S4 | Planned | |
+| §36–38 Global capture, voice, quiet Inbox | D114 | S3 | Planned | |
+| §39, §42–44 Pending evidence, evidence workspace, conflicts, uncertainty | D111 | S3 | Planned | |
+| §40–41 Structured editing, shared interpretation | D101 | S2–S3 | Planned | |
+| §45 Drafts versus adoption; drafts across devices | D101, D116 | S2, S9 | Planned | |
+| §46–50 Journal, investigations, integration | D106 | S5 | Planned | |
+| §51–55 Today, sheet, working recipe, completion | D105 | S6 | Planned | |
+| §56–58 Plan, timers, activity region | D105 | S6 | Planned | |
+| §59 Shift continuity (deliberate carry-forward) | — | S6 | Planned | |
+| §60 Kitchen | — | S6–S7 | Planned | |
+| §61 Interaction budgets | — | S6 (acceptance) | Planned | |
+| §62–66 Literature | D115 | S0 (feasibility), S8 | Planned | |
+| §67–69 Assisted reasoning | D107 | Boundaries S0–S3; providers deferred | Deferred (providers) | |
+| §70–72 Workplace restrictions, disclosure | D112 | S0–S3, S9 | Planned | |
+| §73 Data continuity, backups | D118 | S0, S10 | Planned | |
+| §74 Local-first, continuity | D97, D116 | S0 (feasibility), S9 | Planned | |
+| §75–79 Navigation, compositions, contextual navigation | D104 | S0, then each slice | Planned | |
+| §80–86 Visual foundations, LooseLeaf | D103 | S0 | Planned | |
+| §87–90 Record anatomy, shared patterns | — | S1 onward | Planned | |
+| §91–97 States, empty states, loading, persistence, errors, reversibility, feedback | — | Each slice | Planned | |
+| §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | Planned | |
+| §104 Interface language | — | Each slice | Planned | |
+| §114 Migration and preservation | D117 | S1–S7 (C3), S10 | Planned | |
+| §116–119 Slices, testing, acceptance, release | D108, D119, D120 | All | Planned | |
+
+## 12. Relationship to Mep's process
+
+- The `gus` branch follows this roadmap and the Gus-branch version of `CLAUDE.md` (`RECONCILIATION_MAP.md` §3).
+- Mep's phase-by-phase instructions keep governing `main`.
+- BUILD_ORDER.md stays as Mep's history (D108).

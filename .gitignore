@@ -19,3 +19,8 @@ docs/LEARNING.md
 
 # mkcert certificates for testing on a phone (README)
 .cert/
+
+# Real notebook backups and private rehearsal material: never committed (docs/gus/DEVELOPMENT.md §6).
+# Ignore rules are a safeguard; still inspect staged changes before every commit.
+mep-export-*.zip
+**/real-backups/

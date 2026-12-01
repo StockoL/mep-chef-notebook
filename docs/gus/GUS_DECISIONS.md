@@ -1,0 +1,184 @@
+# Gus: decision register
+
+**Status**: approved, 1 Dec 2026, reconciled with the architectural approval directive (`GUS_ARCHITECTURAL_APPROVAL.md`, Part VII).
+**Authorised now**: documentation only.
+**Not yet in `docs/DECISIONS.md`**: Mep's decisions stay as they are on `main`. How and where these are added is in `RECONCILIATION_MAP.md` §4.
+
+Part of `docs/gus/`. ID prefixes:
+- **B**: established by the brief.
+- **A**: approved in the first review.
+- **P**: proposal items, with their dispositions.
+- **D97–D120**: Gus decisions.
+- **O**: open questions.
+- **V**: to verify.
+
+An approved product requirement doesn't settle the implementation choice behind it. Those choices stay open until the point named (directive §72).
+
+## 1. Established by the brief (B)
+
+These are agreed requirements, not reopened here.
+
+| # | Decision | GUS.md |
+| --- | --- | --- |
+| B-1 | Product name Gus; wordmark `gus.` | §1 |
+| B-2 | Work, Understand, Reflect; product boundaries | §2–4 |
+| B-3 | Architectural reconstruction on a dedicated branch | §5 |
+| B-4 | Priorities: domain, coherence, integrity, usability, testability, use, reuse | §7 |
+| B-5 | No speculative infrastructure without justification | §8 |
+| B-6 | Capture, organisation and consolidation are separate activities | §10 |
+| B-7 | Culinary vocabulary | §12–13 |
+| B-8 | Formulations not assumed to be variations; explicit derivation | §14 |
+| B-9 | Incomplete knowledge is legitimate | §20 |
+| B-10 | Quantity semantics | §21 |
+| B-11 | Scaling produces working quantities | §23 |
+| B-12 | One cumulative Library; scope is separate from context | §28–30 |
+| B-13 | Local, deterministic search | §33 |
+| B-14 | Capture, quiet Inbox, pending evidence | §36–39 |
+| B-15 | Drafts versus adoption | §45 |
+| B-16 | Journal kinds; investigations | §47–49 |
+| B-17 | Today, advisory Plan, timers | §52–57 |
+| B-18 | Literature; no DRM circumvention | §62–66 |
+| B-19 | AI optional and hybrid | §67–69 |
+| B-20 | Workplace protection contract | §70–72 |
+| B-21 | Local-first, not necessarily local-only | §74 |
+| B-22 | Five-destination navigation | §75 |
+| B-23 | Four responsive compositions | §78 |
+| B-24 | Visual identity and typography | §80–83 |
+| B-25 | LooseLeaf as the CSS foundation | §84 |
+| B-26 | WCAG 2.2 AA; 320 px reflow; 48 px targets | §98–101 |
+
+## 2. Approved in the first review (A), confirmed by the directive
+
+| # | Decision | Now recorded in |
+| --- | --- | --- |
+| A-1 | `gus` branch and separate worktree | D108 |
+| A-2 | Recoverable Mep baseline; Mep frozen to fixes | D108 |
+| A-3 | Culinary identifiers and tables | D98 |
+| A-4 | Keep Preact, TypeScript, Vite, Dexie and PWA where justified | Directive §18 |
+| A-5 | Formulation, revision and draft kept separate | D101 |
+| A-6 | Embedded immutable revisions with stable ids | D101 |
+| A-7 | Capture and JournalEntry separate | D111 |
+| A-8 | Typed relationships plus limited associations | D111 |
+| A-9 | LooseLeaf token compiler | D103 |
+| A-10 | Self-hosted fonts, subject to licence | D103 |
+| A-11 | Import from Mep backups | D117 |
+| A-12 | Read-only Library testing as engineering validation | GUS_ROADMAP S1 |
+| A-13 | Separate origin is mandatory | D109 |
+| A-14 | No adoption until the agreed build is complete | D108, D120 |
+
+## 3. Dispositions of P-1 to P-19 (directive §72)
+
+| Proposal | Disposition | Still open |
+| --- | --- | --- |
+| P-1 Hosting | **Isolation requirements approved** (D109) | Provider, testing host and production domain (O-13, O-1) |
+| P-2 Formulation dimensions | **Approved**: independent dimensions (D99) | Starter labels (O-5) |
+| P-3 Formulation in force | **Approved**, with conservative migration suggestions (D100) | More granular contexts (O-7) |
+| P-4 Nested references | **Approved**: occurrence-aware history and path-based cycles (D113) | — |
+| P-5 Quantity model | **Approved**, with uncertainty, purchasing and scaling-exception amendments (D102) | Fixture expansion in S0 |
+| P-6 Code structure | **Approved** | — |
+| P-7 Persistence | **Approved**, subject to literature feasibility and recovery requirements | Literature storage (O-8) |
+| P-8 Sync-ready conventions | **Approved in principle**; validated by the S0 feasibility investigation (D116) | Exact metadata and conflict semantics (O-9) |
+| P-9 Backup format | **Approved**, with strengthened recovery and portability (D118) | Format specification written in S0 |
+| P-10 Search | **Approved**, subject to representative retrieval and performance tests | Library choice only if needed (V-8) |
+| P-11 Test tooling | **Approved**: Playwright and axe | Further dependencies only if justified |
+| P-12 Continuity | **Product requirements approved** (D116) | Mechanism and provider (O-9) |
+| P-13 Platform | **Approved**: one PWA | Native only on device evidence |
+| P-14 Navigation | **Approved** (D104) | — |
+| P-15 LooseLeaf improvements | **Each evaluated separately**; none required | Each candidate |
+| P-16 Processing boundaries | **Approved, without provider implementation** (D107) | — |
+| P-17 Track GUS.md | **Approved, subject to privacy review** | Done at C0 (RECONCILIATION_MAP §5) |
+| P-18 Slice order | **Approved**, with roadmap and governance amendments (D108, D119) | — |
+| P-19 Migration | **Approved**, with the migration, integrity and recovery amendments (D117) | — |
+
+## 4. Gus decisions D97–D120
+
+All are **approved** (directive §73), in the reconciled wording below. Earlier Mep decisions are kept and marked as amended or superseded. They are never rewritten as though Mep already does these things. D113–D120 are new: they record approved requirements that D97–D112 didn't cover (directive §73).
+
+| # | Decision | Affects (Mep) | Why |
+| --- | --- | --- | --- |
+| D97 | **Local-first, not local-only.** Everyday work, capture and consultation never need a connection. Optional network services are added only when the chef enables them, starting with end-to-end encrypted continuity (D116). Each kind of disclosure has its own permission: continuity, sharing with a person, publishing, external AI, external OCR or transcription, diagnostics. Enabling one never enables another. No account is needed to use Gus | Supersedes 1; closes the sync part of 65 | GUS §74; directive §26–27 |
+| D98 | **Gus vocabulary on the reconstruction branch.** On `gus`, code, types, tables, interface and documents use the culinary vocabulary. On `main`, Mep keeps its identifiers, address and storage names. The final repository, manifest and icon identity are settled before S11 (O-11) | Amends 74 and 22 | GUS §12 |
+| D99 | **Culinary building blocks.** Dish, preparation, formulation (with immutable revisions and a draft), ingredient, technique, concept, source, kitchen, menu, journal entry, investigation, collection. A recipe is how a formulation reads; a component is a role in a dish. A formulation has **independent** dimensions: restriction, kitchen association, provenance, derivation, development state and descriptive labels. None implies another. Labels never decide disclosure or epistemic authority | Replaces 17 and the vocabulary in 18 | GUS §12–14; directive §6–7 |
+| D100 | **Formulation in force.** Chosen explicitly per kitchen. Falls back automatically only when exactly one eligible candidate exists; never by ownership, recency, order or priority. A formulation the chef is only looking at never becomes in force. A choice migrated from Mep is recorded as a **suggestion**, never as a choice; operationally relevant ambiguities are reviewed. Further contexts can be added later through the same resolution boundary | Replaces 46 | Directive §10, §36 |
+| D101 | **Revisions, drafts and adoption.** Adopted revisions are immutable and self-contained, marked as correction, revision, restore or import. Element ids are stable where identity continues; materially new elements get new ids. Autosave writes only drafts. Drafts survive restart and **take part in continuity**, but sync never adopts. Adoption is explicit, atomic and checks the base revision. Restoring creates a new revision. "Ready" (39's rule) becomes operational suitability, worked out rather than set | Amends 5, 39, 45 | Directive §8 |
+| D102 | **Quantities and scaling.** Each quantity keeps its original text, and holds a value: exact, range (optionally approximate), approximate, relative (when reliable), qualitative or unknown. It also records measurement (measured, counted, rough), container sizes, any remaining text, preparation state and basis. Numbers don't imply physical precision. A purchasing quantity is never a recipe amount. Unknown is never zero. Display rounding never changes the value. Lines may optionally depart from proportional scaling (fixed, adjust, not scalable); no classification is required. Temperatures, durations, storage periods, endpoints, equipment and batch capacity are never scaled automatically. Mep's policies stay: 34 (units), 41 (rough units), 42 (rounding), density and yield-loss conversion, and listing incomplete calculations | Extends 34, 41, 42 | Directive §12–13 |
+| D103 | **Look.** Gus v0.4 LooseLeaf tokens with a distinct action-hover in both themes; forest-green action; Instrument Serif (editorial, regular only) and DM Sans (functional), self-hosted with their licence notices; 6 px and 8 px radii; no network font imports. **Restrained action colour with a clear primary-action hierarchy in context**, rather than an absolute "one filled action per screen". 26 kept | Replaces 24; amends DESIGN and UX Principle 2 | Directive §31 |
+| D104 | **Navigation and consequential actions.** Today (with Plan), Library, Capture (central action), Journal, Kitchen; a desk sidebar; Settings in the shell. Resume the last meaningful location; navigation state and developing work are kept independently. Four compositions; switching on narrow screens keeps selection, scroll and unsaved work. Confirmation for consequential or destructive actions; Undo where an action can genuinely be reversed | Replaces 56, the navigation parts of 48 and UX → Navigation; amends 58, 86; rewords UX Rule 3 | Directive §30 |
+| D105 | **Advisory Plan, concurrent work, timers.** The scheduler suggests; the chef decides; nothing is inferred from incomplete instructions. Several timers (countdown, elapsed, measured) run at once in an activity region. **Timer state persists; alerts while closed aren't promised.** Expiry draws attention and never declares readiness | Amends 50, 51 | GUS §56–58; directive §29 |
+| D106 | **Journal and investigations.** Journal entries are their own records: observation, hypothesis, finding, lesson, or unclassified for history. A hypothesis is open, supported or ruled out, with history; terminology changes keep the original words. Investigations are enduring questions with a revisable current understanding, evidence and further questions. Open, paused and concluded are administrative states, not certainty. Integration is deliberate and never alters workplace formulations | Amends 73, 75; settles 89 | Directive §17 |
+| D107 | **Processing boundaries without providers.** Interfaces for extraction, retrieval, interpretation and disclosure checks. Deterministic processing and assisted reasoning stay distinct, and an interface doesn't authorise external processing. No AI providers, credentials, agent infrastructure or embedding stores in the initial reconstruction. Original material, extracted content, retrieved passages, interpretation, general explanation, hypothesis and adopted knowledge stay distinguishable | Narrowly amends 96 | Directive §32 |
+| D108 | **Reconstruction strategy and scope.** Gus is rebuilt on `gus` in a separate worktree, in slices ordered by dependency and merit. Slices are verification milestones, not releases. **The initial release is the complete agreed scope** (GUS_ROADMAP §2), not an MVP. Operational parity is necessary but not sufficient. Mep stays the working app, gets maintenance fixes only, and its data reaches Gus only through backup import. BUILD_ORDER.md becomes Mep's history; GUS_ROADMAP.md is the plan | Amends 20, 31; PRODUCT_DIRECTION's "incremental" line no longer applies to Gus | Directive §3–5 |
+| D109 | **Separate origin and namespaces.** Gus has its own web origin, database names (`gus` for the authoritative trial and production notebook, `gus-test` for disposable engineering testing and rehearsals, `gus-preview` for ephemeral previews), `gus.` storage keys, service-worker scope, cache names and deployment workflows, enforced by automated guards. Previews are never durable notebooks and never reach the authoritative notebook. A stable testing origin supports device testing and the trial. Provider and domain are approved before any service or deployment | Amends 27 (Mep's address unchanged) | Directive §19 |
+| D110 | **Manual handover as fallback.** No temporary production handover workflow during reconstruction. Once continuity is complete, manual handover stays as a recovery and continuity fallback. Mep's DECISION 71 continues to govern Mep | Amends 71 (for Gus) | Directive §73 |
+| D111 | **Captures, associations and evidential anchoring.** Captures and journal entries are separate records that can be related without duplicating material. Domain relationships are typed. Supplementary associations are indexed, have roles, and are either direct or suggested. Derived relationships are computed through defined paths. **Navigational references follow the current state; evidential references keep the exact revision and element**, across deletion, backup, migration and sync | Amends 76's note model | Directive §9, §14, §16 |
+| D112 | **Restrictions and actual-payload disclosure.** Workplace, personal or unknown, on every record that could be disclosed. Automatic operations preserve or tighten, never loosen, and this is checked for every output of copies, derivations, imports, restores and syncs. Checks run on the actual payload, including embedded records, attachments, derived content and metadata. Encrypted continuity is a separate permission from sharing, publishing, external AI, OCR, transcription and diagnostics. Reclassifying something is an assertion recorded by the chef. Encryption isn't authorisation | Extends 63, 72, 76 | Directive §27, §42 |
+| D113 | **Nested preparations.** References are live (through the formulation in force) or pinned to a formulation. Production records keep **occurrence-aware resolution snapshots**, keyed by path, recording revision and working quantity. Cycles are detected on the active traversal path; the same preparation repeated in another branch isn't a cycle. Scaling, costing, allergens and production share one resolution. Unresolved stays visible and never becomes zero, free or complete | New | Directive §11 |
+| D114 | **Original evidence and media identity.** Original photos, recordings and files are kept by default. Optimised derivatives are for display, and never replace an original without a deliberate retention choice. Media-record identity is separate from byte identity; content addressing deduplicates bytes only. Garbage collection respects revisions, drafts, captures, journal entries, legacy records, pending imports and sync state | New | Directive §15 |
+| D115 | **Literature in the initial release.** Bibliographic sources without documents; import of supported, permitted documents; local consultation; extraction and retrievable passages; locator navigation; annotations; parallel consultation; deliberate integration; offline use; selective retention of originals; complete and smaller backups. Large documents may stay on one device while their source records, notes, locators and permitted knowledge sync, and local versus unavailable content is shown. Formats and performance are set by evidence. No publication-specific importers; no DRM circumvention. A capability found infeasible is escalated, never quietly dropped | New (extends 92–95) | Directive §28, §58 |
+| D116 | **Seamless encrypted continuity in the initial release.** Explicitly enabled and end-to-end encrypted. Once set up, no routine export, import, file picker or bundle transfer. Covers records, drafts, revisions, evidence and media, journal entries, investigations, deletions, restriction changes, explicit conflicts and selective documents. Conflicting adoptions are never combined. Sync is never the only backup. The mechanism comes from an S0 feasibility investigation that includes the installed iOS PWA. If nothing viable exists, the work stops and escalates. The provider is approved before S9 | New (supersedes the sync part of 65) | Directive §26 |
+| D117 | **Migration contract.** Explicit, staged import from Mep backups using the frozen Mep compatibility code. Schemas 1–14 are each tested. Nothing invented: no yields per revision, development states, ownership from source categories, source identities, evidential continuity from ambiguous matches, or production snapshots. Ancestry is followed, not dates. Every record is accounted for: mapped, mapped with uncertainty, legacy, intentionally omitted, or blocking. Legacy is inspectable in a From Mep area, and essential records must work before release. The working notebook is never risked: candidate staging, a verified recovery path, a durable lifecycle, idempotent recovery, coordination across tabs and sync. Backups are identified by logical content; mapping is deterministic. Real-data diagnostics stay local | New | Directive §33–48 |
+| D118 | **Backup format and long-term portability.** A documented, versioned format with a manifest and hashes; complete and smaller kinds; application, schema and format versions kept separate; derived data regenerated; streaming and memory verified on devices; readable exports; fixtures and upgrade paths kept for every version | New | Directive §23, §49 |
+| D119 | **Development governance.** Autonomy for routine engineering within an authorised slice; Auto Mode doesn't widen scope. A mandatory stop and standard report after every slice. Immediate escalation for material changes. Critical and major defects block release, and no defect is reclassified to finish the roadmap. Lightweight requirements traceability (GUS_ROADMAP §11). Documentation serves implementation | New | Directive §62–71 |
+| D120 | **Professional trial and authoritative notebook.** After explicit approval, the trial notebook is created from the verified final Mep backup and becomes the single authoritative notebook for new work. Mep is kept as a fallback. The trial runs at the **intended production origin** with the `gus` database (settled before S10c), so production promotion keeps the same installation and notebook, with no data migration wherever possible and no re-import from Mep. Once the trial begins, experimental builds and destructive tests stay on `gus-test` and `gus-preview`. Application rollback, Gus data recovery and product rollback to Mep are kept distinct, and there's no Gus-to-Mep importer. The 4-week rollback window is provisional, reviewed at S10, and isn't a deletion deadline | New | Directive §50–51 |
+
+## 5. Open questions and when they're settled (directive §74)
+
+| # | Question | Decision point |
+| --- | --- | --- |
+| O-13 | Testing host and deployment isolation (provider, stable testing origin, previews) | C0/S0, with approval before any service is set up |
+| O-1 | Production origin and domain, and name clearance (DECISION 74 checks) | **Before S10c** (the trial runs at the production origin) |
+| O-9 | Continuity: feasibility (S0); final mechanism and provider | Feasibility in S0; mechanism and provider before S9 implementation |
+| O-8 | Literature storage: feasibility (S0); detailed storage and indexing | Feasibility in S0; detail in S8 |
+| O-2 | What Google Play Books lets you access and export | Investigated during feasibility; resolved where possible by S8 |
+| O-5 | Starter formulation labels and preparation types | S1 |
+| O-4 | Further guidance kinds | S2 |
+| O-3 | How workplace practices apply | S4 (earlier domain provisions as needed) |
+| O-6 | Starter culinary subject framework | S4 |
+| O-10 | Interface for classifying historical attempts | S5 |
+| O-7 | Formulation contexts more granular than the kitchen | After the initial release, unless shown to be necessary |
+| O-11 | Final repository arrangement, manifest identity and icons | Before S11 |
+| O-12 | Length of the rollback window | S10 |
+
+## 6. Assumptions to verify (V)
+
+None of these is treated as established until verified.
+
+| # | Assumption | Verification |
+| --- | --- | --- |
+| V-1 | Instrument Serif and DM Sans may be self-hosted and redistributed (expected: SIL Open Font Licence 1.1) | Read the licence files in the official releases before bundling (S0) |
+| V-2 | IndexedDB on an installed iOS PWA holds photo-scale and document-scale Blobs with `persist()` granted, without eviction in normal use | Device tests (S0, S8) |
+| V-3 | Installed PWAs can't deliver timer alerts once suspended or closed without push; what in-app alerts can do while open | Device tests (S6) |
+| V-4 | Wake Lock works in installed PWAs on iOS and Android | Device tests (S6) |
+| V-5 | Mep backups are small enough to map in memory (one real backup on 30 Nov 2026 was about 2.3 MB with 3 photos) | Measured at each rehearsal |
+| V-6 | The chosen host serves HTTPS, the service worker, a stable origin and preview origins as needed | Pilot, after hosting approval (C0/S0) |
+| V-7 | A distinct action-hover keeps WCAG AA contrast in both themes | Configurator report, then rendered checks |
+| V-8 | The in-house search index is fast enough at representative library sizes | Benchmark (S4) |
+| V-9 | Streaming backup and restore keep memory bounded across the whole browser download and restore path on real devices | Device measurement (S0) |
+| V-10 | Metadata outside the encryption (names, ids, hashes, sizes) can be kept opaque by the chosen continuity mechanism | S0 continuity investigation |
+| V-11 | Web Locks and `navigator.storage.estimate()` behave reliably enough on installed iOS PWAs for import coordination and space checks | Device tests (S0) |
+
+## 7. Reconciliation with Mep's decisions
+
+The table below shows which Gus decision resolves each conflict. The wording changes for `docs/DECISIONS.md`, `SPEC.md`, `UX.md`, `DESIGN.md`, `BUILD_ORDER.md`, `CLAUDE.md` and `GUS.md` are prepared in `RECONCILIATION_MAP.md`. None has been applied.
+
+| Mep decision or document | Gus decision |
+| --- | --- |
+| 1 (and the sync part of 65) | D97, D116 |
+| 17, 18 | D99 |
+| 20, 31, BUILD_ORDER | D108 |
+| 22, 74 | D98 |
+| 24, DESIGN Look and Tokens, UX Principle 2 | D103 |
+| 27 | D109 |
+| 34, 41, 42 | D102 |
+| 46 | D100 |
+| 5, 39, 45 | D101 |
+| 48 (navigation), 56, 58, 86, UX Navigation and Rule 3 | D104 |
+| 50, 51 | D105 |
+| 63, 72, 76 | D112 |
+| 71 | D110 |
+| 73, 75, 89 | D106 |
+| 76 (note model) | D111 |
+| 92–95 | D115 |
+| 96 | D107 |
+
+**Carried forward unchanged in substance**: 16, 28, 52, 53, 54, 55, 60, 61, 62, 63, 64, 66, 67, 70, 77–91. Their wording moves to Gus vocabulary when applied on the branch.
