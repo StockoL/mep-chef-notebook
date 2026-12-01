@@ -9,13 +9,13 @@ import {
  * Icons and iOS splash screens, generated at build time from one SVG by
  * vite-plugin-pwa (vite.config.ts → pwaAssets). Nothing generated is committed.
  *
- * Colours are literal here because PNGs can't read CSS tokens:
- *   #b84400 = --action-500 (the icon)
- *   #f9f4f0 / #292623 = --color-surface-sunken, light / dark (the app's background)
+ * Colours are literal here because PNGs can't read CSS tokens (src/styles/gus-tokens.css):
+ *   #395c45 = --action-600 (the icon)
+ *   #f5f6ed / #070804 = --color-surface, light / dark (the app's background)
  */
-const ICON_ORANGE = '#b84400';
-const PAGE_LIGHT = '#f9f4f0';
-const PAGE_DARK = '#292623';
+const ICON_GREEN = '#395c45';
+const PAGE_LIGHT = '#f5f6ed';
+const PAGE_DARK = '#070804';
 
 /** iPhones that run iOS 17.4 or later (LooseLeaf's minimum), plus iPads in use. */
 const DEVICES: AppleDeviceName[] = [
@@ -35,10 +35,10 @@ export default defineConfig({
   preset: combinePresetAndAppleSplashScreens(
     {
       ...minimal2023Preset,
-      // The SVG is already full bleed with the M inside the safe zone, so no
-      // extra padding: Android's mask and iOS's rounding crop the orange.
-      maskable: { sizes: [512], padding: 0, resizeOptions: { background: ICON_ORANGE } },
-      apple: { sizes: [180], padding: 0, resizeOptions: { background: ICON_ORANGE } },
+      // The SVG is already full bleed with the G inside the safe zone, so no
+      // extra padding: Android's mask and iOS's rounding crop the green.
+      maskable: { sizes: [512], padding: 0, resizeOptions: { background: ICON_GREEN } },
+      apple: { sizes: [180], padding: 0, resizeOptions: { background: ICON_GREEN } },
     },
     {
       // Splash: the icon, small, on the app's own background, light and dark.

@@ -1,17 +1,21 @@
 {
-  "name": "mep",
+  "name": "gus",
   "private": true,
-  "version": "0.0.0",
-  "description": "Mep: chef's notebook and prep planner",
+  "version": "0.1.0",
+  "description": "Gus: a chef's notebook (the reconstruction of Mep; docs/gus)",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && npm run tokens:check && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "parser:score": "vitest run src/core/parser/parserScore.test.ts"
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check",
+    "e2e": "playwright test",
+    "measure": "node scripts/measure.mjs",
+    "parser:score": "vitest run src/domain/parsing/parserScore.test.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",
@@ -21,6 +25,8 @@
     "preact-iso": "^2.12.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^24.19.2",
     "@vite-pwa/assets-generator": "^2.0.0",

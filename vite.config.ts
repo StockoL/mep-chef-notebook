@@ -6,112 +6,126 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Vitest's defineConfig is Vite's, plus a `test` section: one config for both.
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
-
-/** The app's permanent path on GitHub Pages (DECISIONS 27). */
-const BASE = '/mep-chef-notebook/';
+import { findNetworkReferences } from './scripts/networkCss.ts';
+import { namespaceThemeScript } from './scripts/themeScript.ts';
 
 /**
- * Puts LooseLeaf's theme.js inside a <script> in <head>.
- *
- * theme.js must run before the first paint, or the page flashes light before
- * switching to dark. A blocking script in <head> does that, and inlining it
- * means no extra file to fetch or cache. The package's `exports` don't list
- * dist/theme.js, so we find the package folder through its package.json
- * (which is exported) and read the file from disk.
+ * Gus runs at the root of its own origin (GUS_ARCHITECTURE §2, D109): never on
+ * stockol.github.io, never beside Mep.
  */
-function inlineThemeScript(): Plugin {
+const BASE = '/';
+
+/**
+ * Which deployment this build is for, chosen at build time and never from the
+ * URL (§2). It picks the database name, the notices and what's allowed:
+ *   development  `npm run dev` on this computer (database gus-test)
+ *   test         the stable testing origin (gus-test; disposable)
+ *   preview      a throwaway branch preview (gus-preview)
+ *   production   the professional trial and production (gus); built only with approval
+ * Builds default to `test`: an unlabelled build can never open the authoritative notebook.
+ */
+const KINDS = ['development', 'test', 'preview', 'production'] as const;
+type DeploymentKind = (typeof KINDS)[number];
+
+function deploymentKind(command: 'build' | 'serve'): DeploymentKind {
+  const requested = process.env.VITE_GUS_DEPLOYMENT;
+  if (requested === undefined || requested === '') return command === 'serve' ? 'development' : 'test';
+  if (!KINDS.includes(requested as DeploymentKind)) throw new Error(`VITE_GUS_DEPLOYMENT must be one of ${KINDS.join(', ')}; got "${requested}"`);
+  return requested as DeploymentKind;
+}
+
+/**
+ * Puts LooseLeaf's theme.js inside a <script> in <head>, so the chosen theme
+ * is on <html> before the first paint. Its storage keys are rewritten to the
+ * `gus.` namespace (theme, motion, sound → gus.theme, gus.motion, gus.sound):
+ * every key Gus stores starts `gus.` (§2). The build fails if the script
+ * changes and the keys can't be found.
+ */
+function gusThemeScript(): Plugin {
   const require = createRequire(import.meta.url);
   const packageDir = dirname(require.resolve('looseleaf-ui/package.json'));
-  const themePath = join(packageDir, 'dist', 'theme.js');
-
+  const script = namespaceThemeScript(readFileSync(join(packageDir, 'dist', 'theme.js'), 'utf8'));
   return {
-    name: 'mep:inline-theme-script',
+    name: 'gus:theme-script',
     transformIndexHtml() {
-      return [
-        {
-          tag: 'script',
-          children: readFileSync(themePath, 'utf8'),
-          injectTo: 'head-prepend',
-        },
-      ];
+      return [{ tag: 'script', children: script, injectTo: 'head-prepend' }];
     },
   };
 }
 
-/**
- * HTTPS for testing on a phone. Service workers and crypto.randomUUID() need
- * a secure context, which a phone reaching http://192.168.x.x doesn't have.
- * When mkcert's files exist in .cert/ (README → Testing on a phone), dev and
- * preview serve https; otherwise plain http, which is fine on this computer.
- */
+/** Fails the build if any emitted stylesheet refers to the network (§10 guard). */
+function noNetworkCss(): Plugin {
+  return {
+    name: 'gus:no-network-css',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue;
+        const found = findNetworkReferences(String(file.source));
+        if (found.length) this.error(`${file.fileName} refers to the network: ${found.join(', ')}`);
+      }
+    },
+  };
+}
+
+/** HTTPS for phone testing when mkcert's files are in .cert/ (as in Mep). */
 const certDir = new URL('./.cert/', import.meta.url);
 const https = existsSync(new URL('cert.pem', certDir))
   ? { cert: readFileSync(new URL('cert.pem', certDir)), key: readFileSync(new URL('key.pem', certDir)) }
   : undefined;
 
-const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
-  version: string;
-};
+const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
-export default defineConfig({
-  // The same base is used in dev and preview, so paths, the service worker's
-  // scope and routes behave the same everywhere.
-  base: BASE,
-  plugins: [
-    preact(),
-    inlineThemeScript(),
-    VitePWA({
-      // A new version installs in the background and waits; src/pwa.ts decides
-      // when it takes over (never mid-task). Updates never touch IndexedDB.
-      registerType: 'prompt',
-      injectRegister: false, // src/pwa.ts registers it
-      // Icons and splash screens from pwa-assets.config.ts, added to the
-      // manifest and to <head> automatically.
-      pwaAssets: { config: true, overrideManifestIcons: true },
-      manifest: {
-        id: BASE,
-        name: "Mep: chef's notebook and prep planner",
-        short_name: 'Mep',
-        description: "A chef's notebook and prep planner. Your data stays on your phone.",
-        lang: 'en-GB',
-        start_url: BASE,
-        scope: BASE,
-        display: 'standalone',
-        background_color: '#f9f4f0', // --color-surface-sunken (light)
-        theme_color: '#ffffff', // --color-surface-raised (light): the top bar
-      },
-      workbox: {
-        // Everything the app needs to open offline is saved on install.
-        globPatterns: ['**/*.{js,css,html,svg,png}'], // the plugin adds the manifest itself
-        // iOS fetches its one splash screen when Mep is added to the Home
-        // Screen; caching all 64 on every phone would waste space.
-        globIgnores: ['**/apple-splash-*'],
-        // Any page inside the app opens the app shell when offline.
-        navigateFallback: `${BASE}index.html`,
-        cleanupOutdatedCaches: true,
-      },
-      devOptions: { enabled: false }, // test offline with `npm run build && npm run preview`
-    }),
-  ],
-  // Replaced in the code at build time (declared in src/env.d.ts).
-  define: {
-    __APP_VERSION__: JSON.stringify(packageJson.version),
-  },
-  server: {
-    host: true, // listen on the local network so a phone can reach it
-    https,
-  },
-  preview: {
-    host: true,
-    https,
-  },
-  test: {
-    // Tests sit next to the code they test: formatMinutes.ts → formatMinutes.test.ts
-    include: ['src/**/*.test.{ts,tsx}'],
-    // src/core is pure logic, so plain Node is enough: no browser, no DOM.
-    environment: 'node',
-    // An in-memory IndexedDB, installed before any test file loads, so the
-    // app's own database (created when db.ts is imported) has one to use.
-    setupFiles: ['fake-indexeddb/auto'],
-  },
+export default defineConfig(({ command }) => {
+  const kind = deploymentKind(command);
+  return {
+    base: BASE,
+    plugins: [
+      preact(),
+      gusThemeScript(),
+      noNetworkCss(),
+      VitePWA({
+        // A new version installs in the background and waits; the app decides when it takes over.
+        registerType: 'prompt',
+        injectRegister: false,
+        pwaAssets: { config: true, overrideManifestIcons: true },
+        manifest: {
+          id: BASE,
+          name: kind === 'production' ? 'Gus' : `Gus (${kind})`,
+          short_name: kind === 'production' ? 'Gus' : 'Gus test',
+          description: "A chef's notebook. Your notebook stays on your device.",
+          lang: 'en-GB',
+          start_url: BASE,
+          scope: BASE,
+          display: 'standalone',
+          // Literal because the manifest can't read CSS: --color-surface (neutral-100) and
+          // --color-surface-raised (neutral-0), light, from src/styles/gus-tokens.css.
+          background_color: '#f5f6ed',
+          theme_color: '#ffffff',
+        },
+        workbox: {
+          // Gus's own caches, never Mep's (§2).
+          cacheId: 'gus',
+          globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
+          globIgnores: ['**/apple-splash-*'],
+          navigateFallback: `${BASE}index.html`,
+          cleanupOutdatedCaches: true,
+        },
+        devOptions: { enabled: false },
+      }),
+    ],
+    define: {
+      __APP_VERSION__: JSON.stringify(packageJson.version),
+      __GUS_DEPLOYMENT__: JSON.stringify(kind),
+    },
+    // Its own ports, so the dev server is never Mep's origin (localhost:5173).
+    server: { host: true, port: 5174, strictPort: true, https },
+    preview: { host: true, port: 4174, strictPort: true, https },
+    test: {
+      include: ['src/**/*.test.{ts,tsx}', 'tests/guards/**/*.test.ts'],
+      environment: 'node',
+      // An in-memory IndexedDB for data tests.
+      setupFiles: ['fake-indexeddb/auto'],
+    },
+  };
 });

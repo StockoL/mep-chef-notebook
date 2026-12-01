@@ -1,9 +1,9 @@
 {
-  // Type-checks the files that run in Node (the Vite config), not in the browser.
+  // Type-checks the files that run in Node (config, build scripts, guard tests, Playwright), not in the browser.
   // Kept apart from tsconfig.json so app code can't use Node-only APIs by mistake.
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
@@ -12,8 +12,10 @@
     "noUnusedParameters": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    // The Vite config imports scripts/networkCss.ts by its full name, as Node needs.
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "pwa-assets.config.ts"]
+  "include": ["vite.config.ts", "pwa-assets.config.ts", "playwright.config.ts", "scripts/**/*.ts", "tests/guards/**/*.ts", "e2e/**/*.ts"]
 }

@@ -21,6 +21,8 @@
 
     // Each file must compile on its own, as Vite compiles them.
     "isolatedModules": true,
+    // Fixtures (src/domain/quantity/fixtures.json) are imported as data.
+    "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
 
