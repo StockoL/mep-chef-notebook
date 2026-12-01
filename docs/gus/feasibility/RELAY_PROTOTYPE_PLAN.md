@@ -1,6 +1,13 @@
 # Continuity prototypes P2 (relay) and P3 (Dropbox): what they need
 
-**Status**: plan for approval, 1 Dec 2026. Investigation is approved: the relay first, Dropbox where useful (C1 review §4). **Nothing below has been set up.** These are feasibility prototypes on the testing origin with synthetic data only. They aren't the final sync architecture, and they aren't a prerequisite for S1.
+**Status**: investigation approved in principle (C1 reviews, 1 Dec 2026): the relay first, Dropbox where useful. The Pages token stays unchanged; the relay uses a separate short-lived token. **Nothing below has been set up.** The prototype must show:
+- encrypted transfer;
+- concurrent changes;
+- draft continuity;
+- deletion conflicts;
+- media integrity;
+- recovery from interrupted transfers;
+- device recovery. These are feasibility prototypes on the testing origin with synthetic data only. They aren't the final sync architecture, and they aren't a prerequisite for S1.
 
 ## P2: same-origin encrypted relay on Cloudflare (first)
 
@@ -23,8 +30,9 @@
 | Item | Detail |
 | --- | --- |
 | Account | The same free Cloudflare account as Pages. **No payment method, no paid plan** |
-| API token permissions | Add **Account → Workers Scripts → Edit** to the existing token (Pages → Edit stays). Scoped to this one account |
-| Worker | `gus-relay-proto`, deployed by a **manually triggered** job added to `gus-deploy.yml` (testing only; never on push) |
+| Pages token | **Unchanged** (`CLOUDFLARE_API_TOKEN`, Cloudflare Pages: Edit) |
+| Relay token (separate, short-lived) | A new custom token, **only** for deploying the relay Worker. **Name the secret `CLOUDFLARE_RELAY_TOKEN`**. Permission: **Account → Workers Scripts → Edit**, and nothing else. Account resources: include your account only. **TTL: an end date about 30 days ahead**, renewed only if the investigation needs longer. Revoke it when the prototype ends |
+| Worker | `gus-relay-proto`, deployed by a **manually triggered** job added to `gus-deploy.yml` (testing only; never on push), using `CLOUDFLARE_RELAY_TOKEN` and the existing account id |
 | Binding | The Pages project `gus-test` gets a Durable Object binding `RELAY` to `gus-relay-proto`, declared in the Pages Wrangler config in the repository |
 | Secrets | None new. The capability is made on the device |
 | Data | Synthetic only. A "Delete everything" call empties the object; deleting the Worker removes the rest |
