@@ -134,3 +134,12 @@ The Mep verification checked the following for each file:
   - v14: older notes "not known", label and paper-sheet photos workplace, and forks of workplace recipes workplace again.
 - **Media**: blobs restored at their original sizes.
 - **Round trip**: today's export, then import again, gives the same data.
+
+## The states fixture (`mep-v14-states-synthetic.zip`)
+
+It is derived from `mep-v14-synthetic.zip` by [`tests/mep-fixtures/make-states-fixture.ts`](../../../../tests/mep-fixtures/make-states-fixture.ts) (`node tests/mep-fixtures/make-states-fixture.ts`). The generator is deterministic: fixed ids, timestamps and zip dates. It adds three recipes, in Mep v14's exact row shapes, in states real Mep data can hold but the Mep-made fixture doesn't:
+- **Pickled shallots**: a house recipe with no versions;
+- **Brown butter**: two versions and no current version recorded;
+- **Smoked tomato**: recorded as an idea, with a current version.
+
+Unlike the others, it was **not written by Mep's own code**. It's used by the fixture pipeline test, `inForceImport.test.ts` and `e2e/library-states.spec.ts` (D122).

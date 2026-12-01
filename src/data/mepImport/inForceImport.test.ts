@@ -93,3 +93,23 @@ describe('restrictions are preserved', () => {
     expect(formulation('unknown').restriction).toBe('unknown');
   });
 });
+
+describe('the states fixture (mep-v14-states-synthetic.zip)', () => {
+  it('maps its three recipes to the states it was made for', async () => {
+    const states = mapMepV14(await readMepExport(new Uint8Array(readFileSync(join(__dirname, 'fixtures', 'mep-v14-states-synthetic.zip')))));
+    const s = states.records;
+    const d = culinaryData({ preparations: s.preparations, formulations: s.formulations, revisions: s.formulationRevisions, suggestions: s.formulationChoiceSuggestions, ingredients: s.ingredients, products: s.products });
+    const byName = (name: string) => s.formulations.find((f) => s.preparations.find((p) => p.id === f.preparationId)?.name === name)!;
+    const resolve = (name: string) => resolveInForce(byName(name).preparationId, [kitchenId], d);
+    expect(byName('Pickled shallots').adoptedRevisionId).toBeNull();
+    expect(s.formulationRevisions.filter((r) => r.formulationId === byName('Pickled shallots').id)).toEqual([]);
+    expect(resolve('Pickled shallots')).toMatchObject({ status: 'unresolved', candidates: [], suggestionId: null });
+    expect(byName('Brown butter').adoptedRevisionId).toBeNull();
+    expect(s.formulationRevisions.filter((r) => r.formulationId === byName('Brown butter').id)).toHaveLength(2);
+    expect(resolve('Brown butter')).toMatchObject({ status: 'unresolved', candidates: [] });
+    expect(resolve('Smoked tomato')).toMatchObject({ status: 'unresolved', reason: 'none-eligible', suggestionId: byName('Smoked tomato').id });
+    // The base fixture's "Mine" fork keeps its workplace restriction and is the chef's personal practice.
+    const mine = s.formulations.find((f) => f.legacy?.sourceCategory === 'mine')!;
+    expect([mine.personalPractice, mine.restriction]).toEqual([true, 'workplace']);
+  });
+});

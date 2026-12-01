@@ -72,6 +72,13 @@ describe.skipIf(!backupPath)('real-backup rehearsal (local only)', () => {
         developmentRecorded: r.formulations.filter((f) => f.development !== null).length,
         ideas: r.formulations.filter((f) => f.legacy?.sourceCategory === 'idea').length,
         restriction: Object.fromEntries(['workplace', 'personal', 'unknown'].map((k) => [k, r.formulations.filter((f) => f.restriction === k).length])),
+        // Personal practice by restriction: the two dimensions side by side (D123).
+        personalPractice: Object.fromEntries(
+          ([['yes', true], ['no', false], ['not recorded', null]] as const).map(([label, value]) => [
+            label,
+            Object.fromEntries(['workplace', 'personal', 'unknown'].map((k) => [k, r.formulations.filter((f) => f.personalPractice === value && f.restriction === k).length])),
+          ]),
+        ),
       },
       suggestions: r.formulationChoiceSuggestions.length,
       resolvedWithLimitations: limited,
