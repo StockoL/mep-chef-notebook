@@ -232,3 +232,4 @@ On the iPhone (installed PWA, testing origin), with a **Mep backup made from syn
 | L-6 | Landscape and largest text on a preparation page: nothing cut off; quantities above their ingredient at the largest text | Reflow |
 | L-7 | Airplane mode: the Library still opens and reads | Offline |
 | L-8 | **VoiceOver** (carried forward from C1): navigation, a Library list, a preparation's ingredient list read in order | Accessibility |
+| L-9 | Settings → Import from Mep → `mep-v14-states-synthetic.zip` (replace when asked). **Pickled shallots** says "Nothing has been recorded" and offers no "Use this one"; **Brown butter** says no revision is adopted, shows revision 2, and Revision 1 opens; **Smoked tomato** (an idea) isn't in force, says Mep used it as a suggestion, and "Use this one in Example Kitchen" makes it in force | Unadopted, empty and idea states (D122) |

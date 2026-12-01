@@ -72,3 +72,12 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Import**: no invented adoptions. A Mep recipe with no versions gets no revision; one with no recorded current version keeps its versions with none adopted. Both stay readable. Mep's pick is suggested only when it can be chosen.
 - **Reading**: a formulation without an adopted revision shows its latest revision, marked as not adopted, or "Nothing has been recorded". Mep's current version is shown as "carried over from Mep".
 - **Tests**: D100 hierarchy and import fixtures, choice refusal, and reading without adoption. The deployment data check has its own tests.
+
+### S1 correction: personal practice (1 Dec 2026, D123)
+
+- **Data**: schema v3 adds `Formulation.personalPractice` (yes, no or not recorded). One row fix (`rowFixes.ts`) serves the database upgrade and restoring older backups. It is set only from Mep's "Mine", never from the restriction.
+- **Resolution**: the personal tier reads `personalPractice === true`. The restriction no longer takes part.
+- **Import**: "Mine" → yes; everything else not recorded. Restrictions unchanged.
+- **Interface**: ownership wording removed. The restriction reads "Not workplace material" or "Workplace status not known yet". Cards show personal practice when recorded.
+- **Fixtures**: `mep-v14-states-synthetic.zip`, with empty, unadopted and idea recipes, in the import tests and a new browser journey with axe.
+- **Docs**: D122 and D123 recorded. D99, D100 and D112 marked as amended. Architecture, migration and backup format updated.

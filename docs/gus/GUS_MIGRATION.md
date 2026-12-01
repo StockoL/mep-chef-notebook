@@ -71,7 +71,7 @@ The lifecycle state is recorded at each step in `importRuns` (§8).
 | `versions` | `formulationRevisions` | Ordered by **recorded ancestry** (`parentId`), not by date (directive §35). `changeKind: 'import'`, `changeNote` kept. `currentVersionId` → `adoptedRevisionId`: Mep's current saved version becomes the adopted revision **for continuity**; `changeKind: 'import'` and `adoptedBy: null` distinguish it from an adoption made in Gus, and `adoptedAt` holds when it was saved in Mep. **Adoption is never invented** (D100, S1 D-2): a variation with no versions gets no revision; one whose current version wasn't recorded keeps its versions with none adopted. Both stay readable and available for development, and can't be in force until a revision is adopted. Versions with no parent are roots, in date order only as a tie-break |
 | `lines` | Embedded `IngredientLine` (one unnamed group) | Quantity per §5. `prepNote` → `state`. `basis: null`. Product kept. Component → live `preparation` reference |
 | `steps` | Embedded `MethodStep` | Text, readings and `confirmed` kept. Component references → preparation references |
-| Empty variation | A formulation whose revision is empty | Incomplete is legitimate |
+| Empty variation | A formulation with **no revision** and no adopted revision (D122) | Readable and available for development; never in force until a revision is adopted. Reported |
 | — | Drafts | None created (Mep had none) |
 
 **Element identity across revisions** is conservative (directive §35). The importer walks each variation's ancestry.
@@ -89,7 +89,7 @@ The lifecycle state is recorded at each step in `importRuns` (§8).
 | Mep | Gus | Rule |
 | --- | --- | --- |
 | `workplace` (v14 mark) | `restriction` | §6. **Never inferred from `source`** |
-| `source` (`house`, `mine`, `book`, `idea`) | `legacy.sourceCategory` (kept, shown as "Recorded in Mep as: house recipe / your own / from a book / an idea") | **Not** turned into ownership or development state |
+| `source` (`house`, `mine`, `book`, `idea`) | `legacy.sourceCategory` (kept, shown as "Recorded in Mep as: a house recipe / “Mine” / from a book / an idea"). `mine` → `personalPractice: true`; the others → `null` (D123) | **Not** turned into restriction or development state. "Mine" establishes personal practice only: it never loosens the restriction, which still comes from Mep's `workplace` mark |
 | `kitchenId` | `kitchenId` (kitchen association) | |
 | `sourceDetail` | A **separate Source** for each formulation: `kind: 'unknown'`, `title` = the original text; and `attributionText` kept verbatim on the formulation | Identical strings are **not** merged. Possible duplicates are listed as suggestions (directive §38) |
 | `forkedFromId` | `derivedFrom: { formulationId, revisionId: null, relation: 'copy' }` | The revision at fork time is unknown, so it stays `null` |
@@ -186,7 +186,7 @@ The lifecycle state is recorded at each step in `importRuns` (§8).
 | --- | --- |
 | Products, sheets and their photos, label photos, workplace practices | Workplace |
 | Journal entries | The restriction of their note |
-| Sources made from `sourceDetail` | The strictest of the formulations citing them; **unknown** where identity or ownership is uncertain |
+| Sources made from `sourceDetail` | The strictest of the formulations citing them; **unknown** where identity or workplace status is uncertain |
 | Legacy records | The strictest of the source row and its related record |
 | Associations | The strictest of both ends, for disclosure purposes |
 

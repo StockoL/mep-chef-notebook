@@ -1,6 +1,6 @@
 # S1 D-4: Personal practice, distinct from disclosure restriction
 
-**Status**: *Proposed amendment, for approval.* It needs a new field and amends D99, D100 and D112, so nothing is implemented. Until it's approved, tier 4 keeps the interim reading `restriction === 'personal'`, named in `inForce.ts` and in the D100 row.
+**Status**: *Approved 1 Dec 2026 and implemented* as **D123** (schema v3). The interim reading `restriction === 'personal'` is removed. Deviations from this proposal are listed in §8.
 
 ## 1. The question
 
@@ -89,3 +89,16 @@ personalPractice: boolean | null;
 - Restriction is unchanged by every `personalPractice` value.
 - Import: `mine` → `true`, others `null`, restrictions identical.
 - Restore of a schema 2 backup.
+
+## 8. As implemented (1 Dec 2026)
+
+- **Field and resolution**: as proposed. Tier 4 reads `personalPractice === true` with D122's eligibility.
+- **Row fix**: `src/data/rowFixes.ts → fixFormulationV3`, shared by the Dexie v3 upgrade and `restoreBackup` through `upgradeRows`. It's named per table, not `fixRowsV3`.
+- **Editing**: `src/data/culinary.ts → setPersonalPractice`, an ordinary record update with no revision. There's no interface control until S2, as proposed.
+- **Interface wording**:
+  - the card shows "Your personal practice" or "Not your personal practice", and nothing when not recorded;
+  - the card's fallback name is "Your practice", not "Your own";
+  - the restriction reads "Not workplace material" or "Workplace status not known yet";
+  - Mep's category reads "Recorded in Mep as “Mine”".
+- **Not changed**: `canDisclose` (a test asserts that it never reads `personalPractice`); restriction values and propagation.
+- **No other deviations.**

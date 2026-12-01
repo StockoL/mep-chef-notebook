@@ -16,7 +16,13 @@ A reader accepts:
 - format version 1 only;
 - a schema version no newer than its own.
 
-Older schemas are upgraded on restore by the database's versioned upgrades. A newer schema is refused with a request to update Gus.
+Older schemas are upgraded on restore by the same row fixes as the database upgrade (`src/data/rowFixes.ts → upgradeRows`), so a restored backup and an upgraded database hold identical rows. A newer schema is refused with a request to update Gus.
+
+| Schema | Change | Row fix |
+| --- | --- | --- |
+| 1 | S0 foundations | — |
+| 2 | S1 culinary tables (additive) | — |
+| 3 | `personalPractice` on formulations (D123) | Set from preserved Mep provenance: `legacy.sourceCategory === 'mine'` → `true`, else `null`. Never from `restriction`. Change metadata untouched; repeating it changes nothing |
 
 ## 2. Layout
 
@@ -119,7 +125,7 @@ A backup is restored only into an **empty** database: a staging database (`gus-s
 
    Only then is it written to the target.
 4. At the end, every listed blob has arrived.
-5. The records and the notebook identity are written in one transaction.
+5. Rows from an older schema get the row fixes (§1), then the records and the notebook identity are written in one transaction.
 6. The integrity checker runs on the result (`src/data/integrity.ts`).
 
 | Problem code | Meaning |

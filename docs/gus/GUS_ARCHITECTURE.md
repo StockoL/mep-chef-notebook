@@ -160,8 +160,9 @@ erDiagram
 | --- | --- |
 | `id`, `preparationId` | |
 | `name` | Optional label; presented with its provenance when empty |
-| `restriction` | **Ownership and disclosure**: `workplace \| personal \| unknown` (§7.4) |
-| `kitchenId \| null` | **Kitchen association and historical context**: the kitchen it is associated with. Not ownership, and not a disclosure rule |
+| `restriction` | **Disclosure restriction**: `workplace \| personal \| unknown` (§7.4). The value `personal` means "not workplace material"; it says nothing about practice, ownership or rights (amended by D123) |
+| `kitchenId \| null` | **Kitchen association and historical context**: the kitchen it is associated with. Not a disclosure rule; independent of personal practice |
+| `personalPractice: boolean \| null` | **Personal practice** (D123): `true` = established as part of the chef's personal culinary practice; `false` = deliberately established as not; `null` = not recorded, never a "no". Used only by D100's personal tier. Not legal ownership, not a disclosure permission, not a rights statement. Editable metadata: changing it makes no revision and needs no re-adoption |
 | `sourceRefs[]` | **Provenance**: where it came from (§6.3). Empty means "not recorded" |
 | `derivedFrom \| null` | **Derivation**: `{ formulationId, revisionId \| null, relation: 'copy' \| 'adaptation', note }` |
 | `development \| null` | **Development state**: `established \| experimental`; `null` = not recorded |
@@ -175,19 +176,23 @@ erDiagram
 
 ### 4.2 Independent dimensions (Approved, D99; directive §7)
 
-The six dimensions above are **independent**. None of them implies another:
+The seven dimensions above (restriction, kitchen association, personal practice, provenance, derivation, development state, labels) are **independent**. None of them implies another (amended by D123):
 
 | Statement | Allowed |
 | --- | --- |
-| A formulation associated with a workplace kitchen is personal | Yes. Kitchen association ≠ ownership |
-| A personal formulation is restricted | Yes. Ownership ≠ disclosure permission |
+| A formulation associated with a workplace kitchen is part of the chef's personal practice | Yes. Kitchen association ≠ personal practice |
+| A formulation of personal practice keeps a workplace restriction inherited from its sources | Yes. Personal practice ≠ disclosure permission |
+| An unrestricted formulation (`restriction: personal`) is not the chef's practice, for example a reference kept for study | Yes. Disclosure status ≠ personal practice |
+| A formulation derived from the chef's own is not recorded as personal practice | Yes. Derivation alone never establishes personal practice |
+| A published recipe is unrestricted, and its publisher still holds rights | Yes. Rights belong to the source, never to `restriction` or `personalPractice` |
 | A published formulation is also classical | Yes. Provenance and labels are independent |
-| A personal formulation is experimental | Yes |
+| A formulation of personal practice is experimental | Yes |
 | A formulation has a source but no derivation, or a derivation but no source | Yes |
 
 **Rules**
 - `labelIds` never decide disclosure permission or epistemic authority. Nothing computes permissions or trust from them.
-- `restriction` is set by explicit rules (§7.4), never inferred from `kitchenId`, `sourceRefs` or labels.
+- `restriction` is set by explicit rules (§7.4), never inferred from `kitchenId`, `sourceRefs`, labels or `personalPractice`.
+- `personalPractice` is set by the chef (S2's editors) or from established Mep provenance ("Mine"), never inferred from `restriction`, `kitchenId` or `derivedFrom`. It never loosens a restriction, never authorises transferring workplace material and never feeds `canDisclose`. Gus does not establish legal ownership or publication rights (D123).
 - `development` is recorded by the chef. `null` is a legitimate value (D117: migration doesn't invent it).
 
 ### 4.3 Revisions, drafts and adoption (Approved, D101)
@@ -262,7 +267,7 @@ interface MethodStep { id: Id; text: string; parts: StepPart[]; sourceRefs: Sour
 1. A valid **explicit operational choice** for the context: a formulation of the preparation, not archived, with an adopted revision. An adopted experimental formulation can be chosen deliberately.
 2. Otherwise the **sole eligible** formulation associated with the current kitchen.
 3. Several eligible kitchen formulations: **unresolved**; the chef chooses.
-4. No eligible kitchen formulation: the **sole eligible personal** formulation.
+4. No eligible kitchen formulation: the **sole eligible formulation of personal practice** (`personalPractice === true`; not recorded and "no" never qualify, and the disclosure restriction plays no part; D123).
 5. Several eligible personal formulations: **unresolved**; the chef chooses.
 6. None eligible: **unresolved**. Where it matters, the UI asks, offering the suggestion first if there is one.
 
@@ -580,7 +585,7 @@ An unavailable document never hides the personal knowledge linked to it.
 ### 7.1 Capture and media
 
 **Capture**
-- Fields: `body`, `mediaRecordIds[]`, `capturedAt`, `kitchenId` (where it was taken, not ownership), `restriction` (starts `unknown`), `status: 'open' | 'organised' | 'set-aside'`.
+- Fields: `body`, `mediaRecordIds[]`, `capturedAt`, `kitchenId` (where it was taken, not a disclosure status), `restriction` (starts `unknown`), `status: 'open' | 'organised' | 'set-aside'`.
 - No classification is needed. Context is optional and can be removed.
 
 **Original evidence is kept by default** (D114; directive §15).
@@ -641,7 +646,7 @@ interface Association {
 4. Copies, derivations, restores, imports and sync merges inherit the strictest restriction of everything they came from. For one-to-many transformations, every output is checked (directive §42).
 5. **Loosening is a recorded assertion by the chef** (`assertedBy`, `at`, optional reason). It isn't proof of entitlement.
 
-**Kitchen ≠ ownership** (GUS §70).
+**Kitchen ≠ disclosure status ≠ personal practice** (GUS §70, D123). `restriction` is disclosure only: Gus does not establish legal ownership, and published-source rights are a property of the source, never of `restriction` or `personalPractice`.
 
 **Operational sharing** stays usable (GUS §72): sheets, orders, the allergen matrix, reports.
 
