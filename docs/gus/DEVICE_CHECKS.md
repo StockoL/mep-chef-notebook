@@ -61,15 +61,82 @@ Same as 1.1, plus:
 | K-4 | No accidental taps next to completion actions (from S6) |
 | K-5 | Interrupted mid-edit: nothing lost on return (from S2) |
 
-## 2. What S0 asks for at C1
+## 2. C1: what to run, and how (about 45 minutes on the iPhone, 15 on the desk)
 
-| Check | Needs |
-| --- | --- |
-| I-1 to I-11, on an iPhone | The testing origin live: Louis creates the Cloudflare account and token (HOSTING_OPTIONS.md) |
-| A-1 to A-11, if an Android phone is available | As above |
-| D-1 to D-16, on the desk | As above, or `npm run build && npm run preview` locally for everything except installation from the real origin |
-| CONTINUITY.md P1 (iOS crypto and storage, no account needed) | A small prototype page on the testing origin. Not built in S0; proposed for the next step |
+**Before you start**:
+- The testing origin is live: you've added the Cloudflare project and secrets, and `npm run verify:deployment -- https://gus-test.pages.dev` passes.
+- Use **synthetic data only**. Settings → About this build must say build `test`, database `gus-test`.
+- Write what you saw, even when something "nearly" works.
+
+**On the iPhone** (Safari, latest iOS):
+
+1. **Install** (I-1). Open the testing address in Safari → Share → Add to Home Screen → open Gus **from the icon**.
+   - Settings → About this build shows `test`, `gus-test`.
+   - There's no Safari address bar: it's running standalone.
+2. **Screen and scrolling** (I-5, viewport).
+   - On Settings and on Testing tools (Settings → Testing tools), scroll to the bottom. The content scrolls; the bottom bar and header stay put and never cover the last item.
+   - Rotate the phone and check the same.
+   - Check that nothing sits under the notch or the home indicator.
+3. **Keyboard** (viewport). Settings → Check the screen layouts → choose any item → tap the "Unsaved note" box.
+   - The keyboard opens and the box stays visible above it; you can scroll to it while typing.
+   - Close the keyboard: the layout returns with no gap.
+4. **Draft state and navigation** (compositions, resume).
+   - With text in "Unsaved note", tap "Back to items", then the same item again. The text and both scroll positions are still there.
+   - Go to Kitchen, swipe Gus away, reopen from the icon: it opens on Kitchen.
+   - (Unsaved text in that test box is *not* expected to survive closing the app; drafts that persist arrive in S2.)
+5. **Fonts** (I-2). Headings are in the serif (Instrument Serif) and body text in DM Sans, not Times or Helvetica.
+6. **Offline launch** (I-2).
+   - Turn on Airplane Mode, swipe Gus away, open it from the icon. It opens.
+   - Visit all five destinations and Settings. Fonts are unchanged.
+   - Airplane Mode off.
+7. **Storage** (I-4, V-2). Settings → Storage: note whether "This browser has agreed to keep Gus's storage". If not, tap "Ask to keep storage" and note the result.
+8. **Backup and recovery** (I-7).
+   - Settings → Back up now → save to Files. Note the time shown.
+   - Check a saved backup → choose that file. It should say "complete and can be restored", with a time.
+9. **Size and memory** (I-8, V-9). Testing tools:
+   - Add 100 × 1 MB, then back up and check it (step 8). Note the times and whether it completed.
+   - Then Add 100 × 10 MB (1 GB) and repeat. Note anything slow, any reload or crash, and the storage figures.
+   - Finally, Remove all synthetic media, and confirm storage use drops.
+10. **Interruption** (I-9). Start a backup with the 1 GB loaded, then lock the phone for 30 seconds and unlock. Note what Gus says. It must never claim a backup it didn't make.
+11. **Continuity probe P1** (Testing tools).
+    - Time unlocking and note the milliseconds.
+    - Make and store a key; swipe Gus away; reopen; Check the stored key. PASS or FAIL, with its text.
+    - Remove the key.
+    - Copy the results into §3.
+12. **VoiceOver** (I-6). Turn it on (triple-click the side button if set up). The five destinations, Capture and Settings are announced by name, and moving to a new screen announces its heading.
+13. **Largest text** (I-5). Settings → Accessibility → Display & Text Size → Larger Text: maximum. Reopen Gus. Every screen still reads; nothing is cut off; the bar is usable.
+14. **Clear website data** (I-10; last, because it deletes the test notebook).
+    - iPhone Settings → Apps → Safari → Advanced → Website Data → remove the testing origin's data, or delete the home-screen app.
+    - Mep, on its own icon, must be untouched.
+15. **Camera and microphone** (I-12): *not applicable at C1*. Gus has no capture yet (S3). Mark "not applicable", not "pass".
+
+**On the desk** (Chrome or Edge):
+- Install from the address bar.
+- Repeat steps 1, 2, 5, 6, 8 and 11.
+- Then back up with 100 × 10 MB loaded (D-16): the save-file dialog appears and the file streams to disk. Note the time and the tab's memory in the browser's Task Manager (Shift+Esc).
+- Keyboard only (D-15): Tab through the shell, open Capture with Enter, close it with Escape, use the layout tabs with the arrow keys.
+
+**Android** (if you have one): steps 1–14 in Chrome, installing with "Install app".
+
+**Recording** (in §3, one table per device):
+
+| Check | Automated (browser emulation, not device evidence) | On this device | Notes |
+| --- | --- | --- | --- |
+| … | Passed in Playwright on <date>, or "not automated" | Pass / Fail / Not possible / Not applicable | What you saw |
+
+Only "On this device" counts as device evidence. An unperformed check stays empty.
 
 ## 3. Results
 
-*None yet.*
+**Automated runs so far** (Playwright, Chrome on Windows and Chromium on Linux CI, *not device evidence*):
+- step 2: content scrolls in `<main>` and the bar covers nothing (axe target size, 48 px check) at 320, 390 and 1400 px;
+- step 4: draft text and scroll survive switching panels; resume reopens the last destination;
+- steps 5–6: offline reload and navigation, with both fonts loaded from the cache;
+- step 8: back up, then check the saved file; a tampered copy is refused;
+- step 9: a 25 MB synthetic backup and check (sizes on a phone not automated);
+- step 11: the probe key survives a page reload in Chrome (not an app restart, and not iOS);
+- step 13: reflow and axe at 200 % text (emulated by root font size, not iOS Larger Text).
+
+**Not automated at all**: install, the on-screen keyboard (step 3), the storage grant (7), interruption (10), VoiceOver (12), clearing website data (14).
+
+**Device results**: *none yet.*
