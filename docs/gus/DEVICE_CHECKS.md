@@ -152,4 +152,61 @@ Only "On this device" counts as device evidence. An unperformed check stays empt
 
 This is browser automation against the real host, not device evidence.
 
-**Device results**: *none yet.*
+### C1 device run: iPhone 14 Pro, iOS 27.0.1, installed PWA at gus-test.pages.dev (reported by Louis, 1 Dec 2026)
+
+Results as reported. No timings, storage figures or impressions were supplied, and none are recorded or inferred here.
+
+| # | Check | Automated (browser emulation, not device evidence) | On this device | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | Installation | Not automated | **Pass** | |
+| 2 | Scrolling and safe areas | Scrolling passed in Playwright. Safe areas weren't automated before C1 | **Qualified pass** | The testing-build message was partly hidden in portrait; in landscape the camera cut-out hid page content. Defect: corrected in `0e0cacc` (§4); **retest needed** |
+| 3 | Keyboard | Not automated | **Pass** | |
+| 4 | State restoration | Passed in Playwright | **Pass** | |
+| 5 | Typography | Fonts confirmed loaded in Playwright | **Pass** | |
+| 6 | Offline launch | Passed in Playwright and on the host | **Pass** | |
+| 7 | Persistent storage | Not automated | **Pass** | |
+| 8 | Basic backup | Passed in Playwright | **Pass** | |
+| 9 | 100 MB backup | 25 MB in Playwright only | **Pass** | |
+| 10 | 1 GB backup | Not automated | **Pass** | |
+| 11 | Interrupted backup | Not automated | **Pass** | |
+| 12 | Encryption probe (P1, local only) | Key survived a reload in Chrome | **Pass** | Local device crypto only. **Not** evidence of cross-device sync; that's the relay investigation, then S9 |
+| 13 | VoiceOver | Not automated | **Not tested** | Remains open |
+| 14 | Maximum text size | 200 % emulated in Playwright | **Pass** | |
+| 15 | Data isolation | Passed on the host (`verify:deployment`) | **Pass** | |
+| 16 | Camera and microphone | n/a | **Not applicable** | No capture until S3 |
+
+**Still to confirm on the iPhone**:
+- the safe-area correction (§4);
+- VoiceOver (not tested, so not passed).
+
+## 4. Safe-area correction (C1 corrective work)
+
+**Cause**:
+- **Portrait**: the top inset (`safe-area-inset-top`) was applied to the header, the shell's *second* row. The testing notice, the first row, sat under the status bar and Dynamic Island.
+- **Landscape**: no left or right insets were applied anywhere, so content ran under the camera cut-out.
+- The viewport was already correct (`viewport-fit=cover`).
+
+**Correction** (`src/styles/blocks/shell.css`, central to the shell; `page.css` for the dialog):
+- Uses LooseLeaf's own `--safe-top/right/bottom/left`, its single definition from `env(safe-area-inset-*)`.
+- Whichever row is topmost takes the top inset, once.
+- Sides and bottom use `max(spacing, inset)`, so nothing is doubled and nothing is added where there's no cut-out.
+- Backgrounds (notice, header, bar) still reach the screen edges; text and controls stay clear.
+- The desk layout and the Capture dialog are covered too.
+- Scrolling, keyboard and composition behaviour are unchanged; all earlier journeys pass.
+
+**Regression coverage**:
+- Simulated: `e2e/safe-area.spec.ts` sets iPhone-like insets in Chromium: 59 px top in portrait, 59 px each side in landscape, and the home indicator.
+  - Text and controls clear the insets on every screen; backgrounds reach the edges; the dialog clears the cut-out; nothing is added without insets.
+  - Against the old CSS, the portrait and landscape tests fail as the device did (notice text 5 px from the top; heading 18 px from the edge).
+- Guards: the viewport keeps `viewport-fit=cover`, and no stylesheet reads `env(safe-area-inset-*)` directly.
+- **These are simulations, not device evidence.**
+
+**Retest on the iPhone**:
+1. Portrait, on Today and Settings: the whole "Testing build: data here is disposable." line is visible below the status bar.
+2. Rotate both ways. In each landscape orientation:
+   - the page heading and text, the header (Gus and Settings) and the bottom bar's buttons are all clear of the camera cut-out;
+   - the bar and header colours still run to the screen edges.
+3. Landscape: open Capture. The dialog is clear of the cut-out; close it.
+4. Portrait and landscape: the bottom bar's buttons sit above the home indicator.
+5. Settings → Check the screen layouts → tap "Unsaved note" in landscape. The keyboard still behaves as before (regression check of step 3).
+
