@@ -1,6 +1,6 @@
 # Gus: documentation reconciliation map
 
-**Status**: prepared 1 Dec 2026; C0 authorised the same day. What C0 applied is marked **Applied at C0**. Items for the `gus` branch are applied there (§3, §4).
+**Status**: prepared 1 Dec 2026; C0 authorised the same day. What C0 applied is marked **Applied at C0**. The `gus` branch items (§3, §4, §6 steps 7–10) were **applied on `gus` at C0**; `main` doesn't carry them.
 
 This map lists what needs to change outside `docs/gus/` so that the canonical documentation is consistent with the approved Gus architecture. It also says **where** each change belongs:
 
@@ -56,7 +56,7 @@ C0 authorisation §3 requires the approved development governance to be version-
 
 **main**: unchanged. Mep's decisions stay authoritative for Mep.
 
-**gus** (at C0, on the branch): keep every Mep decision and add explicit supersession notes **without rewriting history**:
+**gus** (**applied at C0** on the branch): keep every Mep decision and add explicit supersession notes **without rewriting history**:
 
 1. Under `## Settled`, add a short note: "From 1 Dec 2026, decisions for Gus are recorded in `docs/gus/GUS_DECISIONS.md` (D97–D120). Mep decisions below are kept as history; where a Gus decision supersedes or amends one, it's noted on that row."
 2. Append to the affected rows only, in the existing style ("**Amended by 74:** …"):
@@ -80,7 +80,7 @@ C0 authorisation §3 requires the approved development governance to be version-
 | 92–95 | "**Initial-release capabilities for Gus: D115.**" |
 | 96 | "**Narrowly amended for Gus by D107.**" |
 
-3. Under `## Open`, close the items that GUS_DECISIONS §3 and §5 now settle or reassign, and point to GUS_DECISIONS §5:
+3. Under `## Open`, close the items that GUS_DECISIONS §4 and §5 now settle or reassign, and point to them (each item keeps its text, with a "For Gus:" note):
    - "How workplace material is marked";
    - the sync review under 65;
    - "Product name";
@@ -112,9 +112,9 @@ Each step waits for C0 authorisation. Commits are grouped by topic. No Claude at
    4. Optional: the stale-line fixes to `SPEC.md` (§2).
 4. **Verify**: `npm test`, `npm run typecheck`, `npm run build` on main. Record the results.
 5. **Notebook backup**: export from Mep on the live device, then re-open the backup and check it (Mep's importer on a scratch profile, or the rehearsal script). Store it outside the repository. Keep it separate from the Git tag (directive §53).
-6. **Tag** `mep-baseline-2026-12` on the main commit from step 3, and push the tag. Push `main` only if you choose to; pushing deploys Mep's docs-only changes, which is harmless.
-7. **Fixtures**: generate Mep backups for schema versions 1–14 with Mep's test helpers, as synthetic data, ready to commit on `gus`.
-8. **Hosting**: evaluate the options (GUS_ARCHITECTURE §2) and present them for approval. **No service is set up yet.**
+6. **Tag** `mep-baseline-2026-12` on the main commit from step 3 (**local at C0; pushing waits for approval**). Push `main` only if you choose to; pushing deploys Mep's docs-only changes, which is harmless.
+7. **Fixtures**: generate Mep backups for schema versions 1–14, each with that version's own code, as synthetic data, committed on `gus` (`src/data/mepImport/fixtures/`).
+8. **Hosting**: evaluate the options (GUS_ARCHITECTURE §2) and present them for approval (`HOSTING_OPTIONS.md`). **No service is set up yet.**
 9. **Branch and worktree**: `git branch gus mep-baseline-2026-12`, then `git worktree add ../mep-chef-notebook-gus gus`.
 10. **On `gus`**: apply §4 (DECISIONS.md notes), create the worktree's local `CLAUDE.md` (§3), and commit the fixtures from step 7.
 11. **Stop.** Report C0 and propose S0.

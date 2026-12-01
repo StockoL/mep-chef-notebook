@@ -24,7 +24,9 @@ The directive records the outcome of those reviews. These documents have been re
 | `docs/gus/GUS_MIGRATION.md` | Migration, integrity and recovery contract | Data contract |
 | `docs/gus/GUS_ROADMAP.md` | Implementation sequence, acceptance, checkpoints, governance, traceability | Delivery contract |
 | `docs/gus/ARCHITECTURE_BASELINE.md` | Historical assessment of Mep at `03ff6a5` | Historical record; not changed to match the target |
-| `docs/gus/RECONCILIATION_MAP.md` | Amendments needed in `GUS.md`, `CLAUDE.md` and Mep's canonical docs, prepared for the reconstruction branch | Prepared changes, not applied |
+| `docs/gus/RECONCILIATION_MAP.md` | Amendments needed in `GUS.md`, `CLAUDE.md` and Mep's canonical docs | Applied at C0 (main and `gus`); kept as the record |
+| `docs/gus/HOSTING_OPTIONS.md` | Hosting comparison and recommendation (C0 step 8) | For approval; nothing set up (O-13, O-1) |
+| `src/data/mepImport/fixtures/README.md` | Historical Mep backup fixtures, v1–v14: provenance, coverage, verification | Test material (synthetic) |
 | `docs/gus/README.md` | Navigation, status and authority (this file) | |
 | Existing Mep documentation (`docs/*.md`) | Historical reference and the behaviour Gus keeps | Mep's working rules on `main` |
 
@@ -38,7 +40,8 @@ The directive records the outcome of those reviews. These documents have been re
 4. `GUS_MIGRATION.md`: preserving the chef's data.
 5. `GUS_ROADMAP.md`: how it's built, verified and released.
 6. `ARCHITECTURE_BASELINE.md`: where Mep is today.
-7. `RECONCILIATION_MAP.md`: what other documents must change, and when.
+7. `RECONCILIATION_MAP.md`: what other documents had to change, and when.
+8. `HOSTING_OPTIONS.md`: where Gus will run (for approval).
 
 ## Status labels
 

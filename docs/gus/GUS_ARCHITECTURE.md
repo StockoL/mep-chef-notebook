@@ -95,9 +95,9 @@ Mep's database is named `'mep'`, and some of its keys are unprefixed (`theme`, `
 | A. New repository on `stockol.github.io` | **No** | — | — | Fails the requirement |
 | B. GitHub Pages with a custom domain | Yes | Yes | No | Needs a domain (O-1) |
 | C. Static host with per-branch preview origins | Yes | Yes (fixed project URL or custom domain) | Yes | Needs an account with the provider; hosting only |
-| D. GitHub Pages under a separate organisation (`<org>.github.io`) | Yes | Yes | No | No domain needed |
+| D. GitHub Pages under a separate organisation (`<org>.github.io`) | Yes | **Not separate from production**: project sites share `<org>.github.io` | No | Needs a second organisation or a domain to keep testing and production apart |
 
-A permanent product domain isn't needed to start the foundations. The testing origin can be renamed later only through a Gus backup and restore (§8.5), because data lives per origin.
+The full comparison and recommendation are in `HOSTING_OPTIONS.md` (C0 step 8, for approval). A permanent product domain isn't needed to start the foundations. The testing origin can be renamed later only through a Gus backup and restore (§8.5), because data lives per origin.
 
 ---
 
