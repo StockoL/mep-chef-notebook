@@ -45,8 +45,8 @@ export interface Quantity {
   remainder: string;
 }
 
-/** Which state of the ingredient the quantity measures (§5.3). Null = not recorded. */
-export type Basis = 'as-bought' | 'after-preparation' | null;
+/** Which state of the ingredient the quantity measures (§4.3, §5.3). Null = not recorded. */
+export type Basis = 'as-listed' | 'before-preparation' | 'after-preparation' | null;
 
 /** Kinds of uncertainty a line can carry (§5.4). No confidence scores. */
 export type UncertaintyKind =
