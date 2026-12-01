@@ -52,6 +52,11 @@ Done on `main` **only when authorised**. The full sequence is in `RECONCILIATION
 9. Apply the canonical-document changes prepared for the branch (`RECONCILIATION_MAP.md` §3–5) on `gus` only.
 10. Mep's deployment, data and `main` stay as they are. From then on Mep gets maintenance fixes only.
 
+**C0 outcome (1 Dec 2026): complete, with one explicit waiver.**
+- Done: privacy review and corrections; grouped commits on `main`; tests (525), type check and build passing; tag `mep-baseline-2026-12` (`a99a7c5`); fixtures for schema v1–v14, generated and verified with Mep's importer; hosting compared; `gus` branch and worktree; branch documentation applied.
+- **Waived by Louis**: step 5, a fresh, independently verified backup of the live notebook. He accepted that the latest existing backup (30 Nov 2026) is out of date. Development and migration testing use the synthetic fixtures and the existing historical backups, which stay local. The waiver doesn't change D120: the professional trial still starts from a verified final Mep backup.
+- Approved after C0: Cloudflare Pages as the testing host (O-13). Pushing `main`, the baseline tag and `gus` was authorised, under the deployment and privacy safeguards. The production origin and domain stay open until S10c (O-1).
+
 ## 4. Branching and deployment
 
 | Branch | Purpose | Deploys to |

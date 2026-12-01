@@ -125,7 +125,7 @@ All are **approved** (directive §73), in the reconciled wording below. Earlier 
 
 | # | Question | Decision point |
 | --- | --- | --- |
-| O-13 | Testing host and deployment isolation (provider, stable testing origin, previews) | C0/S0, with approval before any service is set up |
+| O-13 | Testing host and deployment isolation (provider, stable testing origin, previews) | **Settled 1 Dec 2026: Cloudflare Pages for the testing origin and previews** (HOSTING_OPTIONS.md). Account and token are set up by Louis; production stays O-1 |
 | O-1 | Production origin and domain, and name clearance (DECISION 74 checks) | **Before S10c** (the trial runs at the production origin) |
 | O-9 | Continuity: feasibility (S0); final mechanism and provider | Feasibility in S0; mechanism and provider before S9 implementation |
 | O-8 | Literature storage: feasibility (S0); detailed storage and indexing | Feasibility in S0; detail in S8 |
