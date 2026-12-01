@@ -1,0 +1,358 @@
+{
+  "$comment": "Representative quantity fixtures (GUS_ARCHITECTURE §5.5, D102). Written before the code. Each case states five things: the reading, the canonical text (which must read back to the same reading), the display, the working quantity at ×2, and what costing does with the line when nothing else is known about the ingredient. `scaling` is the line's optional exception (§5.6).",
+  "cases": [
+    {
+      "typed": "butter 500g",
+      "read": { "name": "butter", "value": { "kind": "exact", "amount": 500, "unit": "g" }, "measurement": "measured", "quantityText": "500g" },
+      "text": "butter 500g",
+      "display": "500g",
+      "times2": "1kg",
+      "costing": { "kind": "amount", "amount": 500, "unit": "g" }
+    },
+    {
+      "typed": "½ lemon",
+      "read": { "name": "lemon", "value": { "kind": "exact", "amount": 0.5, "unit": "each" }, "measurement": "counted", "quantityText": "½" },
+      "text": "lemon ½",
+      "display": "½",
+      "times2": "1",
+      "costing": { "kind": "amount", "amount": 0.5, "unit": "each" }
+    },
+    {
+      "typed": "1½ tbsp honey",
+      "read": { "name": "honey", "value": { "kind": "exact", "amount": 1.5, "unit": "tbsp" }, "measurement": "measured", "quantityText": "1½ tbsp" },
+      "text": "honey 1½ tbsp",
+      "display": "1½ tbsp",
+      "times2": "3 tbsp",
+      "costing": { "kind": "amount", "amount": 1.5, "unit": "tbsp" }
+    },
+    {
+      "typed": "1 1/2 tbsp honey",
+      "read": { "name": "honey", "value": { "kind": "exact", "amount": 1.5, "unit": "tbsp" }, "measurement": "measured", "quantityText": "1 1/2 tbsp" },
+      "text": "honey 1½ tbsp",
+      "display": "1½ tbsp",
+      "times2": "3 tbsp",
+      "costing": { "kind": "amount", "amount": 1.5, "unit": "tbsp" }
+    },
+    {
+      "typed": "1,5kg potatoes",
+      "read": { "name": "potatoes", "value": { "kind": "exact", "amount": 1.5, "unit": "kg" }, "measurement": "measured", "quantityText": "1,5kg" },
+      "text": "potatoes 1.5kg",
+      "display": "1.5kg",
+      "times2": "3kg",
+      "costing": { "kind": "amount", "amount": 1.5, "unit": "kg" }
+    },
+    {
+      "typed": "5cl brandy",
+      "read": { "name": "brandy", "value": { "kind": "exact", "amount": 50, "unit": "ml" }, "measurement": "measured", "quantityText": "5cl" },
+      "text": "brandy 50ml",
+      "display": "50ml",
+      "times2": "100ml",
+      "costing": { "kind": "amount", "amount": 50, "unit": "ml" }
+    },
+    {
+      "typed": "2–3 cloves garlic",
+      "read": { "name": "garlic", "value": { "kind": "range", "min": 2, "max": 3, "unit": "clove", "approximate": false }, "measurement": "counted", "quantityText": "2–3 cloves" },
+      "text": "garlic 2–3 cloves",
+      "display": "2–3 cloves",
+      "times2": "4–6 cloves",
+      "costing": { "kind": "amount", "amount": 3, "unit": "clove", "upperBound": true }
+    },
+    {
+      "typed": "garlic 2-3 cloves",
+      "read": { "name": "garlic", "value": { "kind": "range", "min": 2, "max": 3, "unit": "clove", "approximate": false }, "measurement": "counted", "quantityText": "2-3 cloves" },
+      "text": "garlic 2–3 cloves",
+      "display": "2–3 cloves",
+      "times2": "4–6 cloves",
+      "costing": { "kind": "amount", "amount": 3, "unit": "clove", "upperBound": true }
+    },
+    {
+      "typed": "garlic 2 to 3 cloves",
+      "read": { "name": "garlic", "value": { "kind": "range", "min": 2, "max": 3, "unit": "clove", "approximate": false }, "measurement": "counted", "quantityText": "2 to 3 cloves" },
+      "text": "garlic 2–3 cloves",
+      "display": "2–3 cloves",
+      "times2": "4–6 cloves",
+      "costing": { "kind": "amount", "amount": 3, "unit": "clove", "upperBound": true }
+    },
+    {
+      "typed": "approx 100ml cream",
+      "read": { "name": "cream", "value": { "kind": "approximate", "amount": 100, "unit": "ml" }, "measurement": "measured", "quantityText": "approx 100ml" },
+      "text": "cream approx 100ml",
+      "display": "approx 100ml",
+      "times2": "approx 200ml",
+      "costing": { "kind": "amount", "amount": 100, "unit": "ml", "approximate": true }
+    },
+    {
+      "typed": "about 100ml cream",
+      "read": { "name": "cream", "value": { "kind": "approximate", "amount": 100, "unit": "ml" }, "measurement": "measured", "quantityText": "about 100ml" },
+      "text": "cream approx 100ml",
+      "display": "approx 100ml",
+      "times2": "approx 200ml",
+      "costing": { "kind": "amount", "amount": 100, "unit": "ml", "approximate": true }
+    },
+    {
+      "typed": "c. 100ml cream",
+      "read": { "name": "cream", "value": { "kind": "approximate", "amount": 100, "unit": "ml" }, "measurement": "measured", "quantityText": "c. 100ml" },
+      "text": "cream approx 100ml",
+      "display": "approx 100ml",
+      "times2": "approx 200ml",
+      "costing": { "kind": "amount", "amount": 100, "unit": "ml", "approximate": true }
+    },
+    {
+      "typed": "~100ml cream",
+      "read": { "name": "cream", "value": { "kind": "approximate", "amount": 100, "unit": "ml" }, "measurement": "measured", "quantityText": "~100ml" },
+      "text": "cream approx 100ml",
+      "display": "approx 100ml",
+      "times2": "approx 200ml",
+      "costing": { "kind": "amount", "amount": 100, "unit": "ml", "approximate": true }
+    },
+    {
+      "typed": "cream 100–150ml approx",
+      "read": { "name": "cream", "value": { "kind": "range", "min": 100, "max": 150, "unit": "ml", "approximate": true }, "measurement": "measured", "quantityText": "100–150ml approx" },
+      "text": "cream approx 100–150ml",
+      "display": "approx 100–150ml",
+      "times2": "approx 200–300ml",
+      "costing": { "kind": "amount", "amount": 150, "unit": "ml", "upperBound": true, "approximate": true }
+    },
+    {
+      "typed": "salt to taste",
+      "read": { "name": "salt", "value": { "kind": "qualitative", "expression": "to-taste" }, "quantityText": "to taste" },
+      "text": "salt, to taste",
+      "display": "to taste",
+      "times2": "to taste",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "salt (to taste)",
+      "read": { "name": "salt", "value": { "kind": "qualitative", "expression": "to-taste" }, "quantityText": "to taste" },
+      "text": "salt, to taste",
+      "display": "to taste",
+      "times2": "to taste",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "oil, enough to cover",
+      "read": { "name": "oil", "value": { "kind": "qualitative", "expression": "to-cover" }, "quantityText": "enough to cover" },
+      "text": "oil, enough to cover",
+      "display": "enough to cover",
+      "times2": "enough to cover",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "flour for dusting",
+      "read": { "name": "flour", "value": { "kind": "qualitative", "expression": "for-dusting" }, "quantityText": "for dusting" },
+      "text": "flour, for dusting",
+      "display": "for dusting",
+      "times2": "for dusting",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "chives, to finish",
+      "read": { "name": "chives", "value": { "kind": "qualitative", "expression": "to-finish" }, "quantityText": "to finish" },
+      "text": "chives, to finish",
+      "display": "to finish",
+      "times2": "to finish",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "stock, as required",
+      "read": { "name": "stock", "value": { "kind": "qualitative", "expression": "as-required" }, "quantityText": "as required" },
+      "text": "stock, as required",
+      "display": "as required",
+      "times2": "as required",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "mirepoix",
+      "read": { "name": "mirepoix", "value": { "kind": "unknown" }, "quantityText": "" },
+      "text": "mirepoix",
+      "display": "not recorded",
+      "times2": "not recorded",
+      "times2Note": "unknown",
+      "costing": { "kind": "missing", "reason": "not-recorded" }
+    },
+    {
+      "typed": "a pinch of salt",
+      "read": { "name": "salt", "value": { "kind": "exact", "amount": 1, "unit": "pinch" }, "measurement": "rough", "quantityText": "a pinch" },
+      "text": "salt 1 pinch",
+      "display": "1 pinch",
+      "times2": "2 pinches",
+      "costing": { "kind": "amount", "amount": 0.125, "unit": "tsp", "estimate": true }
+    },
+    {
+      "typed": "half a lemon",
+      "read": { "name": "lemon", "value": { "kind": "exact", "amount": 0.5, "unit": "each" }, "measurement": "counted", "quantityText": "half a" },
+      "text": "lemon ½",
+      "display": "½",
+      "times2": "1",
+      "costing": { "kind": "amount", "amount": 0.5, "unit": "each" }
+    },
+    {
+      "typed": "3 large eggs",
+      "read": { "name": "eggs", "state": "large", "value": { "kind": "exact", "amount": 3, "unit": "each" }, "measurement": "counted", "quantityText": "3" },
+      "text": "eggs 3 (large)",
+      "display": "3",
+      "times2": "6",
+      "costing": { "kind": "amount", "amount": 3, "unit": "each" }
+    },
+    {
+      "typed": "egg yolks 4",
+      "read": { "name": "egg yolks", "value": { "kind": "exact", "amount": 4, "unit": "each" }, "measurement": "counted", "quantityText": "4" },
+      "text": "egg yolks 4",
+      "display": "4",
+      "times2": "8",
+      "costing": { "kind": "amount", "amount": 4, "unit": "each" }
+    },
+    {
+      "typed": "2 x 400g tins tomatoes",
+      "read": { "name": "tomatoes", "value": { "kind": "exact", "amount": 2, "unit": "tin" }, "measurement": "counted", "container": { "amount": 400, "unit": "g" }, "quantityText": "2 x 400g tins" },
+      "text": "tomatoes 2 × 400g tins",
+      "display": "2 × 400g tins",
+      "times2": "4 × 400g tins (1.6kg)",
+      "costing": { "kind": "amount", "amount": 800, "unit": "g", "derived": true }
+    },
+    {
+      "typed": "butter 1 pack",
+      "read": { "name": "butter", "value": { "kind": "exact", "amount": 1, "unit": "pack" }, "measurement": "counted", "quantityText": "1 pack" },
+      "text": "butter 1 pack",
+      "display": "1 pack",
+      "times2": "2 packs",
+      "costing": { "kind": "missing", "reason": "needs-pack-size" }
+    },
+    {
+      "typed": "500g red peppers, roasted and peeled",
+      "read": { "name": "red peppers", "state": "roasted and peeled", "basis": null, "value": { "kind": "exact", "amount": 500, "unit": "g" }, "measurement": "measured", "quantityText": "500g", "uncertainties": ["ambiguous-basis"] },
+      "text": "red peppers 500g (roasted and peeled)",
+      "display": "500g",
+      "times2": "1kg",
+      "costing": { "kind": "missing", "reason": "basis-not-recorded" }
+    },
+    {
+      "typed": "500g roasted peeled red peppers",
+      "read": { "name": "red peppers", "state": "roasted peeled", "basis": "after-preparation", "value": { "kind": "exact", "amount": 500, "unit": "g" }, "measurement": "measured", "quantityText": "500g" },
+      "text": "roasted peeled red peppers 500g",
+      "display": "500g",
+      "times2": "1kg",
+      "costing": { "kind": "missing", "reason": "needs-yield-loss" }
+    },
+    {
+      "typed": "lemon juice ½ lemon",
+      "read": { "name": "lemon juice", "value": { "kind": "exact", "amount": 0.5, "unit": "lemon" }, "measurement": "counted", "quantityText": "½ lemon" },
+      "text": "lemon juice ½ lemon",
+      "display": "½ lemon",
+      "times2": "1 lemon",
+      "costing": { "kind": "missing", "reason": "needs-unit-weight" }
+    },
+    {
+      "typed": "3–4 tbsp, or to taste",
+      "read": { "name": "", "value": { "kind": "range", "min": 3, "max": 4, "unit": "tbsp", "approximate": false }, "measurement": "measured", "remainder": "or to taste", "quantityText": "3–4 tbsp" },
+      "text": "3–4 tbsp, or to taste",
+      "display": "3–4 tbsp, or to taste",
+      "times2": "6–8 tbsp, or to taste",
+      "costing": { "kind": "amount", "amount": 4, "unit": "tbsp", "upperBound": true }
+    },
+    {
+      "typed": "sugar, same weight as the egg whites",
+      "read": { "name": "sugar", "value": { "kind": "relative", "toLineId": null, "factor": 1, "dimension": "weight" }, "reference": "egg whites", "quantityText": "same weight as the egg whites" },
+      "text": "sugar, same weight as the egg whites",
+      "display": "same weight as the egg whites",
+      "times2": "same weight as the egg whites",
+      "times2Note": "follows-reference",
+      "costing": { "kind": "missing", "reason": "unresolved-reference" }
+    },
+    {
+      "typed": "butter, the weight of the eggs in their shells",
+      "read": { "name": "butter", "value": { "kind": "qualitative", "expression": "other" }, "quantityText": "the weight of the eggs in their shells" },
+      "text": "butter, the weight of the eggs in their shells",
+      "display": "the weight of the eggs in their shells",
+      "times2": "the weight of the eggs in their shells",
+      "times2Note": "qualitative",
+      "costing": { "kind": "missing", "reason": "qualitative" }
+    },
+    {
+      "typed": "salt 10g",
+      "scaling": "fixed",
+      "read": { "name": "salt", "value": { "kind": "exact", "amount": 10, "unit": "g" }, "measurement": "measured", "quantityText": "10g" },
+      "text": "salt 10g",
+      "display": "10g",
+      "times2": "10g",
+      "times2Note": "fixed",
+      "costing": { "kind": "amount", "amount": 10, "unit": "g" }
+    },
+    {
+      "typed": "salt 10g",
+      "scaling": "adjust",
+      "read": { "name": "salt", "value": { "kind": "exact", "amount": 10, "unit": "g" }, "measurement": "measured", "quantityText": "10g" },
+      "text": "salt 10g",
+      "display": "10g",
+      "times2": "20g",
+      "times2Note": "adjust",
+      "costing": { "kind": "amount", "amount": 10, "unit": "g" }
+    },
+    {
+      "typed": "saffron 1 pinch",
+      "scaling": "not-scalable",
+      "read": { "name": "saffron", "value": { "kind": "exact", "amount": 1, "unit": "pinch" }, "measurement": "rough", "quantityText": "1 pinch" },
+      "text": "saffron 1 pinch",
+      "display": "1 pinch",
+      "times2": "1 pinch",
+      "times2Note": "not-scalable",
+      "costing": { "kind": "amount", "amount": 0.125, "unit": "tsp", "estimate": true }
+    },
+    {
+      "typed": "shallots 200g (brunoise)",
+      "read": { "name": "shallots", "state": "brunoise", "basis": null, "value": { "kind": "exact", "amount": 200, "unit": "g" }, "measurement": "measured", "quantityText": "200g", "uncertainties": ["ambiguous-basis"] },
+      "text": "shallots 200g (brunoise)",
+      "display": "200g",
+      "times2": "400g",
+      "costing": { "kind": "missing", "reason": "basis-not-recorded" }
+    },
+    {
+      "typed": "thyme 3 sprigs",
+      "read": { "name": "thyme", "value": { "kind": "exact", "amount": 3, "unit": "sprig" }, "measurement": "counted", "quantityText": "3 sprigs" },
+      "text": "thyme 3 sprigs",
+      "display": "3 sprigs",
+      "times2": "6 sprigs",
+      "costing": { "kind": "amount", "amount": 3, "unit": "sprig" }
+    },
+    {
+      "typed": "milk ½ pint",
+      "read": { "name": "milk", "value": { "kind": "exact", "amount": 0.5, "unit": "pint" }, "measurement": "measured", "quantityText": "½ pint" },
+      "text": "milk ½ pint",
+      "display": "½ pint",
+      "times2": "1 pint",
+      "costing": { "kind": "amount", "amount": 0.5, "unit": "pint" }
+    },
+    {
+      "typed": "bay leaf",
+      "read": { "name": "bay leaf", "value": { "kind": "unknown" }, "quantityText": "" },
+      "text": "bay leaf",
+      "display": "not recorded",
+      "times2": "not recorded",
+      "times2Note": "unknown",
+      "costing": { "kind": "missing", "reason": "not-recorded" }
+    },
+    {
+      "typed": "flour 1kg",
+      "read": { "name": "flour", "value": { "kind": "exact", "amount": 1, "unit": "kg" }, "measurement": "measured", "quantityText": "1kg" },
+      "text": "flour 1kg",
+      "display": "1kg",
+      "times2": "2kg",
+      "costing": { "kind": "amount", "amount": 1, "unit": "kg" }
+    },
+    {
+      "typed": "cream 0.3 ml",
+      "read": { "name": "cream", "value": { "kind": "exact", "amount": 0.3, "unit": "ml" }, "measurement": "measured", "quantityText": "0.3 ml" },
+      "text": "cream 0.3ml",
+      "display": "0.3ml",
+      "times2": "0.5ml",
+      "$why": "Display rounding never rounds to nothing (DECISION 42): ×2 is 0.6 ml, shown at the smallest step",
+      "costing": { "kind": "amount", "amount": 0.3, "unit": "ml" }
+    }
+  ]
+}
