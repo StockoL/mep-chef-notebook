@@ -1,0 +1,69 @@
+/* Text size follows the device (DECISION 26, kept for Gus): every size and
+   space token is in rem, so the whole layout scales from here. */
+
+/* 17 px where the browser's default is 16 px (Android, desktop). */
+html {
+  font-size: 106.25%;
+  /* Instrument Serif is used at 400 only; never fake bold or italic. */
+  font-synthesis: none;
+  /* Gus's minimum touch target, fixed (not LooseLeaf's 44 px). */
+  --target-min: var(--tap);
+}
+
+/* iPhone and iPad: follow Settings → Display & Brightness → Text Size. */
+@supports (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+/* The `font` shorthand resets family and line height: set them from the tokens. */
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: var(--leading-body);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  /* Long words wrap at the largest text sizes and at 320 px. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+}
+
+h1 {
+  font-size: min(var(--heading-1), 11vw);
+}
+
+h2 {
+  font-size: min(var(--heading-2), 9vw);
+}
+
+/* Focus is always visible. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Buttons and inputs are never smaller than a fingertip. */
+:is(.button, .input, .textarea, .select) {
+  min-block-size: var(--tap);
+}
+
+/* A hover distinct from the resting colour (V-7). */
+@media (hover: hover) {
+  .button[data-variant='primary']:hover {
+    background-color: var(--color-action-hover);
+    border-color: var(--color-action-hover);
+  }
+}
+
+.start-error {
+  padding: var(--space-m);
+}

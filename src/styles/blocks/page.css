@@ -1,0 +1,63 @@
+/* BLOCK: PAGE (src/ui/primitives/Page.tsx, settings) */
+
+.page-heading:focus {
+  outline: none;
+}
+
+.page-heading:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.section-label {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: none;
+}
+
+.settings-section {
+  padding-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.empty-state {
+  padding: var(--inset-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-surface);
+  background-color: var(--color-surface-raised);
+}
+
+.empty-state__heading {
+  font-size: var(--heading-3);
+}
+
+.details-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3xs) var(--space-s);
+  margin: 0;
+}
+
+.details-list dt {
+  color: var(--color-text-muted);
+}
+
+.details-list dd {
+  margin: 0;
+}
+
+/* At 320 px or large text, the list stacks. */
+@media (max-width: 24em) {
+  .details-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .details-list dd {
+    margin-block-end: var(--space-2xs);
+  }
+}
+
+.capture-dialog {
+  inline-size: min(90vw, var(--measure));
+}

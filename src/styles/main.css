@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Gus styles: the one stylesheet main.tsx imports (GUS_ARCHITECTURE §10).
+   Layers, lowest to highest: reset, global, compositions, blocks, motion, utilities.
+   Blocks use semantic tokens only, never literal colours.
+   Nothing here may refer to the network: the build fails if it does.
+   ========================================================================== */
+
+@layer reset, global, compositions, blocks, motion, utilities;
+
+/* 1. LooseLeaf: fills every layer. */
+@import 'looseleaf-ui/css';
+
+/* 2. The compiled Gus v0.4 theme (npm run tokens). Already wrapped in `global`. */
+@import './gus-tokens.css';
+
+/* 3. Self-hosted fonts and the root rules. */
+@import './fonts.css' layer(global);
+@import './global/root.css' layer(global);
+
+/* 4. Gus blocks. */
+@import './blocks/shell.css' layer(blocks);
+@import './blocks/regions.css' layer(blocks);
+@import './blocks/page.css' layer(blocks);
+@import './blocks/dev.css' layer(blocks);

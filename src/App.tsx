@@ -1,0 +1,72 @@
+/**
+ * The app root: the shell, the routes (one per feature screen), Capture as
+ * the central action, and resuming where the chef left off (§11.1). The root
+ * is the one place that may import every layer.
+ */
+
+import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { DEPLOYMENT, DEPLOYMENT_NOTICE } from './config/deployment';
+import { CaptureDialog } from './features/capture/CaptureDialog';
+import { JournalScreen, KitchenScreen, LibraryScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
+import { CompositionsScreen } from './features/dev/CompositionsScreen';
+import { SettingsScreen } from './features/settings/SettingsScreen';
+import { readStored, writeStored } from './platform/storage';
+import { AppShell, type Destination } from './ui/shell/AppShell';
+
+const DESTINATIONS: Destination[] = [
+  { href: '/', label: 'Today', icon: 'today' },
+  { href: '/library', label: 'Library', icon: 'library' },
+  { href: '/journal', label: 'Journal', icon: 'journal' },
+  { href: '/kitchen', label: 'Kitchen', icon: 'kitchen' },
+];
+
+/** Paths worth reopening at start-up. Dialogs and the camera are never restored. */
+const RESUMABLE = new Set(['/', '/library', '/journal', '/kitchen', '/settings']);
+const RESUME_KEY = 'resume';
+
+function Shell() {
+  const location = useLocation();
+  const [capturing, setCapturing] = useState(false);
+  const first = useRef(true);
+
+  // Resume: on the first load of "/", go back to where the chef was.
+  useEffect(() => {
+    if (!first.current) return;
+    first.current = false;
+    const last = readStored<string | null>(RESUME_KEY, null);
+    if (location.path === '/' && last && last !== '/' && RESUMABLE.has(last)) location.route(last, true);
+  }, []);
+
+  // Remember where the chef is, and mark later loads as in-app navigation (for focus).
+  const previousPath = useRef(location.path);
+  useEffect(() => {
+    if (RESUMABLE.has(location.path)) writeStored(RESUME_KEY, location.path);
+    if (previousPath.current !== location.path) document.documentElement.dataset.navigated = 'true';
+    previousPath.current = location.path;
+  }, [location.path]);
+
+  return (
+    <AppShell destinations={DESTINATIONS} path={location.path} onCapture={() => setCapturing(true)} notice={DEPLOYMENT_NOTICE[DEPLOYMENT]}>
+      <Router>
+        <Route path="/" component={TodayScreen} />
+        <Route path="/library" component={LibraryScreen} />
+        <Route path="/journal" component={JournalScreen} />
+        <Route path="/kitchen" component={KitchenScreen} />
+        <Route path="/settings" component={SettingsScreen} />
+        {/* The layout check never exists in production builds. */}
+        <Route path="/dev/compositions" component={DEPLOYMENT === 'production' ? NotFoundScreen : CompositionsScreen} />
+        <Route default component={NotFoundScreen} />
+      </Router>
+      <CaptureDialog open={capturing} onClose={() => setCapturing(false)} />
+    </AppShell>
+  );
+}
+
+export function App() {
+  return (
+    <LocationProvider>
+      <Shell />
+    </LocationProvider>
+  );
+}

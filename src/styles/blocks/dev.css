@@ -1,0 +1,25 @@
+/* BLOCK: DEV (the layout check, src/features/dev; not in production builds) */
+
+.dev-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-list__item {
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--space-3xs) var(--space-2xs);
+  border: none;
+  border-block-end: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dev-list__item[aria-current='true'] {
+  background-color: var(--color-surface-sunken);
+  font-weight: var(--weight-semibold);
+}

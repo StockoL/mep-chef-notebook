@@ -1,0 +1,55 @@
+/* BLOCK: REGIONS (src/ui/compositions/Compositions.tsx)
+   The focused composition, and the regions of the three multi-region compositions. */
+
+.composition-focused {
+  max-inline-size: var(--measure);
+}
+
+.regions {
+  display: grid;
+  gap: var(--space-s);
+  min-inline-size: 0;
+}
+
+.regions__region {
+  min-inline-size: 0;
+}
+
+.regions__region[hidden] {
+  display: none;
+}
+
+.regions__tabs {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-raised);
+  background-color: var(--color-surface);
+}
+
+.regions__back {
+  margin-block-end: var(--space-s);
+}
+
+/* Desk: side by side. */
+.regions[data-wide='true'] {
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-l);
+}
+
+.regions[data-wide='true'][data-layout='content-context'] {
+  grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+}
+
+.regions[data-wide='true'][data-layout='parallel'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Desk regions scroll on their own, so one stays put while the other moves. */
+.regions[data-wide='true'] > .regions__region {
+  position: sticky;
+  inset-block-start: var(--space-s);
+  max-block-size: calc(100dvh - 2 * var(--space-s));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

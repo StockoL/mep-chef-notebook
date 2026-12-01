@@ -1,0 +1,205 @@
+/* BLOCK: SHELL (src/ui/shell/AppShell.tsx)
+   Mobile: header with Settings, content, bottom navigation with Capture in the middle.
+   Desk (56.25em, 900 px at the default size): sidebar navigation, Settings at its foot. */
+
+.shell {
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    'notice'
+    'header'
+    'main'
+    'nav';
+}
+
+.shell__notice {
+  grid-area: notice;
+  margin: 0;
+  padding: var(--space-3xs) var(--space-s);
+  background-color: var(--color-status-warning-surface);
+  color: var(--color-status-warning-text);
+  border-block-end: 1px solid var(--color-status-warning-border);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.shell__header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-inline: var(--space-s);
+  padding-block-start: env(safe-area-inset-top);
+  background-color: var(--color-surface-raised);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.shell__brand,
+.shell-nav__brand {
+  font-family: var(--font-heading);
+  font-size: var(--step-2);
+}
+
+.shell__settings,
+.shell-nav__link,
+.shell-nav__capture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs);
+  min-block-size: var(--tap);
+  min-inline-size: var(--tap);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.shell__settings[aria-current='page'],
+.shell-nav__link[aria-current='page'] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.shell__main {
+  grid-area: main;
+  padding: var(--space-m) var(--space-s) var(--space-xl);
+  min-inline-size: 0;
+}
+
+.shell__main:focus {
+  outline: none;
+}
+
+/* Bottom navigation (mobile). */
+.shell-nav {
+  grid-area: nav;
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-nav);
+  background-color: var(--color-surface-raised);
+  border-block-start: 1px solid var(--color-border);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.shell-nav__brand,
+.shell-nav__settings {
+  display: none;
+}
+
+.shell-nav__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-nav__link,
+.shell-nav__capture {
+  inline-size: 100%;
+  flex-direction: column;
+  gap: 0;
+  padding-block: var(--space-3xs);
+  font-size: var(--text-small);
+}
+
+/* Capture: the central action, filled with the action colour. */
+.shell-nav__capture {
+  border: none;
+  border-radius: var(--radius-control);
+  background-color: var(--color-action);
+  color: var(--color-action-text);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .shell-nav__capture:hover {
+    background-color: var(--color-action-hover);
+  }
+  .shell-nav__link:hover,
+  .shell__settings:hover {
+    color: var(--color-text);
+  }
+}
+
+/* At large text sizes the labels would crowd: keep the icons, hide the words visually. */
+@media (max-width: 22em) {
+  .shell-nav__list .shell-nav__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Desk: a sidebar. */
+@media (min-width: 56.25em) {
+  .shell {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'nav notice'
+      'nav main';
+  }
+
+  .shell__header {
+    display: none;
+  }
+
+  .shell-nav {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-s);
+    border-block-start: none;
+    border-inline-end: 1px solid var(--color-border);
+  }
+
+  .shell-nav__brand {
+    display: block;
+    padding-inline: var(--space-2xs);
+  }
+
+  .shell-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  /* Capture first in the sidebar: the action before the places. */
+  .shell-nav__item--capture {
+    order: -1;
+    margin-block-end: var(--space-s);
+  }
+
+  .shell-nav__link,
+  .shell-nav__capture {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-2xs);
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+  }
+
+  .shell-nav__link[aria-current='page'] {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .shell-nav__settings {
+    display: inline-flex;
+    margin-block-start: auto;
+  }
+
+  .shell__main {
+    padding: var(--space-l) var(--space-l) var(--space-2xl);
+  }
+}
