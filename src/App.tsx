@@ -38,12 +38,18 @@ function Shell() {
     if (location.path === '/' && last && last !== '/' && RESUMABLE.has(last)) location.route(last, true);
   }, []);
 
-  // Remember where the chef is, and mark later loads as in-app navigation (for focus).
+  // Mark in-app navigation before the new screen renders, so its heading can take focus
+  // (children's effects run before this component's).
   const previousPath = useRef(location.path);
+  if (previousPath.current !== location.path) {
+    previousPath.current = location.path;
+    document.documentElement.dataset.navigated = 'true';
+  }
+
+  // Remember where the chef is; a new screen starts at its top.
   useEffect(() => {
     if (RESUMABLE.has(location.path)) writeStored(RESUME_KEY, location.path);
-    if (previousPath.current !== location.path) document.documentElement.dataset.navigated = 'true';
-    previousPath.current = location.path;
+    document.getElementById('main')?.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.path]);
 
   return (

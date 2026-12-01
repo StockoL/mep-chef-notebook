@@ -19,6 +19,16 @@
   display: none;
 }
 
+.regions__tabs .tabs__tab {
+  /* LooseLeaf styles tabs as links; these are buttons, so drop the browser's button look. */
+  border-inline: none;
+  border-block-start: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
 .regions__tabs {
   position: sticky;
   inset-block-start: 0;
@@ -49,7 +59,7 @@
 .regions[data-wide='true'] > .regions__region {
   position: sticky;
   inset-block-start: var(--space-s);
-  max-block-size: calc(100dvh - 2 * var(--space-s));
+  max-block-size: calc(100dvh - 4 * var(--space-l));
   overflow-y: auto;
   overscroll-behavior: contain;
 }

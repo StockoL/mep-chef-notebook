@@ -1,9 +1,11 @@
 /* BLOCK: SHELL (src/ui/shell/AppShell.tsx)
    Mobile: header with Settings, content, bottom navigation with Capture in the middle.
-   Desk (56.25em, 900 px at the default size): sidebar navigation, Settings at its foot. */
+   Desk (56.25em, 900 px at the default size): sidebar navigation, Settings at its foot.
+   The shell is the height of the screen and only <main> scrolls, so the navigation never
+   covers content or a focused control (WCAG 2.4.11), at any scroll position. */
 
 .shell {
-  min-block-size: 100dvh;
+  block-size: 100dvh;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   grid-template-areas:
@@ -65,17 +67,18 @@
   grid-area: main;
   padding: var(--space-m) var(--space-s) var(--space-xl);
   min-inline-size: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .shell__main:focus {
   outline: none;
 }
 
-/* Bottom navigation (mobile). */
+/* Bottom navigation (mobile): its own grid row, never over the content. */
 .shell-nav {
   grid-area: nav;
-  position: sticky;
-  inset-block-end: 0;
   z-index: var(--layer-nav);
   background-color: var(--color-surface-raised);
   border-block-start: 1px solid var(--color-border);
@@ -152,9 +155,8 @@
   }
 
   .shell-nav {
-    position: sticky;
-    inset-block-start: 0;
-    block-size: 100dvh;
+    min-block-size: 0;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: var(--space-s);

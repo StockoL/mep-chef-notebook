@@ -17,6 +17,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useWide } from '../hooks/useWide';
 import { Icon } from '../primitives/Icon';
 
+/** The element the screen scrolls in: the shell's <main> (src/ui/shell/AppShell.tsx), or the page outside the shell. */
+function scrollContainer(): HTMLElement {
+  return document.getElementById('main') ?? (document.scrollingElement as HTMLElement) ?? document.documentElement;
+}
+
 export function Focused({ children }: { children: ComponentChildren }) {
   return <div class="composition-focused flow">{children}</div>;
 }
@@ -59,16 +64,17 @@ function Regions({ name, layout, regions, active: controlled, onActiveChange }: 
   // (a tab, "Back to…", or the parent choosing an item).
   useEffect(() => {
     if (wide) return;
-    const record = () => scrollPositions.current.set(shown.current, window.scrollY);
-    window.addEventListener('scroll', record, { passive: true });
-    return () => window.removeEventListener('scroll', record);
+    const scroller = scrollContainer();
+    const record = () => scrollPositions.current.set(shown.current, scroller.scrollTop);
+    scroller.addEventListener('scroll', record, { passive: true });
+    return () => scroller.removeEventListener('scroll', record);
   }, [wide]);
 
-  // After switching, put the region now shown back where it was.
+  // After switching, put the region now shown back where it was: at once, not animated.
   useLayoutEffect(() => {
     if (shown.current === active) return;
     shown.current = active;
-    if (!wide) window.scrollTo({ top: scrollPositions.current.get(active) ?? 0 });
+    if (!wide) scrollContainer().scrollTo({ top: scrollPositions.current.get(active) ?? 0, behavior: 'instant' });
   }, [active, wide]);
 
   const onTabKey = (event: KeyboardEvent, index: number) => {
@@ -118,6 +124,8 @@ function Regions({ name, layout, regions, active: controlled, onActiveChange }: 
             role={useTabs ? 'tabpanel' : undefined}
             aria-labelledby={useTabs ? `${name}-tab-${region.id}` : undefined}
             aria-label={useTabs ? undefined : region.label}
+            // On the desk each region scrolls on its own, so it must be reachable from the keyboard.
+            tabIndex={wide ? 0 : undefined}
           >
             {backTo && region.id === active && (
               <button type="button" class="button regions__back" data-variant="ghost" onClick={() => show(backTo.id)}>

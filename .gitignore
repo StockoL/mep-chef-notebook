@@ -24,3 +24,7 @@ docs/LEARNING.md
 # Ignore rules are a safeguard; still inspect staged changes before every commit.
 mep-export-*.zip
 **/real-backups/
+
+# Playwright output
+test-results/
+playwright-report/
