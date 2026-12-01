@@ -161,6 +161,9 @@ npm run build          # type check, tokens check, production build (a `test` bu
 npm run preview        # serve dist/ on http://localhost:4174 with the same CSP as the host
 npm run e2e            # Playwright journeys with axe at 320, 390 and 1400 px (builds first)
 npm run measure        # desk measurements → docs/gus/feasibility/measurements-desk.json
+npm run verify:deployment -- https://gus-test.pages.dev   # the testing origin's 25 checks
+# Real-backup rehearsal, LOCAL ONLY (never in CI, never committed; GUS_MIGRATION §11–12):
+#   $env:MEP_BACKUP='<path outside the repo>'; $env:MEP_REPORT='<scratch path>'; npx vitest run tests/rehearsal
 ```
 - **Deployment kind**: `VITE_GUS_DEPLOYMENT` is `development`, `test`, `preview` or `production`. It picks the database (`gus-test`, `gus-preview`, `gus`). Production is never built by a workflow without approval; a guard checks this.
 - **Testing host**: Cloudflare Pages, project `gus-test` (`.github/workflows/gus-deploy.yml`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; until they exist, the workflow skips.

@@ -31,3 +31,37 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Dependencies added**:
   - `@playwright/test`: browser journeys (approved S0 scope);
   - `@axe-core/playwright`: automated accessibility checks.
+
+## S1: Culinary core and Library reading (1 Dec 2026)
+
+- **Domain**:
+  - preparations, formulations (six independent dimensions), immutable revisions with embedded content and stable element ids;
+  - ingredients, products, suppliers, dishes and dish lines (Mep's rules).
+  - Allergens and costing moved from Mep's core with their tests.
+- **In force** (D100):
+  - explicit choices, the single-candidate rule and import suggestions; several candidates are never decided for the chef.
+  - "Use this one in [kitchen]" is the only S1 write.
+- **Nested preparations** (D113): one walker for scaling, allergens and costing.
+  - Occurrences by path; path-based cycles reported, never thrown.
+  - Nested working quantities by the share of the yield.
+  - Unresolved, unknown and cyclic branches are never zero and never complete.
+- **Difficult-case fixtures**: nested, qualitative, approximation and basis, fixed scaling, incomplete workplace recipe, alternative formulations, historical revisions, cycle, dish with direct ingredients, recursive scaling, costing and allergens.
+- **Data**: schema v2 (additive). The integrity checker knows the culinary rules.
+  - Derived indexes (`ingredientUses`, `preparationUses`), with incremental updates equal to a rebuild.
+  - Backups cover every record table.
+- **Mep importer, culinary part**:
+  - the frozen v14 compatibility code from the baseline;
+  - a deterministic mapping (UUIDv5 for split rows);
+  - blocking restriction verification;
+  - staging, then a verified recovery copy, a one-transaction commit and verification afterwards;
+  - durable runs with recovery after interruption, and repeat detection by logical content;
+  - reports with the review ordered by urgency;
+  - legacy records and the From Mep area.
+  - All 14 schema fixtures import within scope, and semantic checks agree with Mep's own answers.
+  - Everything not yet mapped is named temporary legacy.
+- **Interface**: Library reading on phone and desk (lists, preparations, dishes, ingredients, working quantities ×½–×4, nested "What goes in", allergens, revisions, used in); a kitchen picker; Import from Mep; From Mep.
+- **Accessibility fix**: links are underlined by default (token `link.decoration`), because axe found a link in a sentence distinguishable by colour alone (WCAG 1.4.1).
+- **Tests**:
+  - 705 Vitest tests (the rehearsal skips without a backup);
+  - 65 Playwright journeys at 320, 390 and 1400 px with axe, light and dark, 200 %.
+- **Real-backup rehearsal** (local, redacted report outside the repository): no blocking items.

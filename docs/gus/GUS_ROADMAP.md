@@ -489,17 +489,17 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | Requirement (GUS.md) | Decision | Slice | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | §6, §119 Branching, isolation, previews | D108, D109 | C0, S0 | In progress | `gus` branch and worktree; database names by build kind; `gus.` keys (theme script rewritten); own ports, caches, workflows; guards in `tests/guards/guards.test.ts`; journey "isolation from Mep" (e2e/shell.spec.ts). Testing origin and previews: workflow ready, not piloted (waits for the Cloudflare token) |
-| §12 One vocabulary | D98, D99 | S0–S1 | In progress | S0 code uses Gus terms (`src/domain/quantity`, restriction, notebook). Mep's moved modules (`domain/parsing`, `ingredients`) keep Mep names until S1 adopts them |
-| §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101 | S1–S2 | Planned | |
-| §15 Ingredients as knowledge records | D99 | S1, S4 | Planned | |
+| §12 One vocabulary | D98, D99 | S0–S1 | In progress | S1 code and screens use preparation, formulation, revision, dish line. The Mep importer keeps Mep words only for Mep's own rows. Moved Mep modules (`domain/parsing`) keep Mep names until S6 |
+| §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101 | S1–S2 | In progress | S1: `src/domain/culinary/types.ts` (six independent dimensions, derivation, `changeKind`); imported forks keep derivation with unknown revision. Drafts and adoption: S2 |
+| §15 Ingredients as knowledge records | D99 | S1, S4 | In progress | S1: ingredients, products, suppliers stored and read (allergens not-recorded kept, weights, yield loss); ingredient page with products and used-in |
 | §16 Techniques | — | S4 | Planned | |
 | §17 Concepts | — | S4 | Planned | |
 | §18, §35 Sources, locators, provenance | D111 | S4 (structure S1) | Planned | |
 | §19 Reference notes, workplace practices | — | S4 | Planned | |
-| §20 Incomplete knowledge legitimate | D101 | S1–S2 | Planned | |
-| §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | In progress | Fixtures first: `src/domain/quantity/fixtures.json`, 42 cases × 5 assertions (reading, round trip, display, ×2, costing) plus principles and 31 Mep regression cases: `fixtures.test.ts`, 247 tests |
-| §22 Ingredient tables and groups | D101 | S1–S2 | Planned | |
-| §23 Scaling, exceptions | D102 | S1 | Planned | |
+| §20 Incomplete knowledge legitimate | D101 | S1–S2 | In progress | S1: empty formulations, unknown quantities, missing yields shown as such; never zero, never complete (`difficultCases.test.ts`, `semantic.test.ts`) |
+| §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | In progress | S0 fixtures (247 tests); S1: lines carry quantities through import (derived text, measurement), working quantities shown on reading pages |
+| §22 Ingredient tables and groups | D101 | S1–S2 | In progress | S1: embedded groups and lines with stable ids; imported as one unnamed group; read as a plain list. Named groups in the editor: S2 |
+| §23 Scaling, exceptions | D102 | S1 | Implemented | Recursive working quantities with per-line exceptions and nested yields (`walk.ts`; `difficultCases.test.ts`); equal to Mep's scaling on imported lines (`semantic.test.ts`); ×½–×4 on the preparation page (e2e/library.spec.ts). Device check pending |
 | §24–26 Method, sensory guidance, timing and readiness | D105 | S2, S6 | Planned | |
 | §27 Comparison | — | S2 | Planned | |
 | §28–31 Library, scope, classification | — | S4 | Planned | |
@@ -527,7 +527,7 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §91–97 States, empty states, loading, persistence, errors, reversibility, feedback | — | Each slice | Planned | |
 | §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | In progress | S0 shell: axe at 320, 390 and 1400 px, light and dark, and at 200 % text; keyboard journeys; 48 px targets; offline reload; strict CSP with no console errors (e2e/shell.spec.ts). Device and screen-reader checks pending |
 | §104 Interface language | — | Each slice | Planned | |
-| §114 Migration and preservation | D117 | S1–S7 (C3), S10 | Planned | |
+| §114 Migration and preservation | D117 | S1–S7 (C3), S10 | In progress | S1: the culinary part of the importer, staged, verified and recoverable (`importMepBackup.test.ts`); 14 schema fixtures (`fixtures.test.ts`); semantic checks against Mep's own answers (`semantic.test.ts`); local real-backup rehearsal passing with no blocking items. Everything else kept as named temporary legacy |
 | §116–119 Slices, testing, acceptance, release | D108, D119, D120 | All | In progress | C0 complete with the backup waiver (§3); S0 report `reports/C1.md`; CI `gus-ci.yml` |
 
 ## 12. Relationship to Mep's process

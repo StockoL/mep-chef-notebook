@@ -217,3 +217,18 @@ Results as reported. No timings, storage figures or impressions were supplied, a
 | 1–5 | Portrait notice fully visible; both landscape orientations clear of the cut-out; Capture dialog clear; bar above the home indicator; keyboard unchanged | **Pass** | Reported as "all good" for the retest. Item 2 in the C1 table moves from qualified pass to pass |
 
 **Still open, carried forward**: VoiceOver (not tested, not passed). It goes on the S1 device checklist.
+
+## 5. S1: Library reading and Mep import (to run at the S1 stop)
+
+On the iPhone (installed PWA, testing origin), with a **Mep backup made from synthetic or test data** (Mep's App settings → Back up now on a test notebook, or `src/data/mepImport/fixtures/mep-v14-synthetic.zip` saved to Files). Not the real notebook: the real-data rehearsal stays local (GUS_MIGRATION §11).
+
+| # | Check | Covers |
+| --- | --- | --- |
+| L-1 | Settings → Import from Mep → choose the backup from Files. It says "Imported: …", with a link to the report | Import on the device; file picker |
+| L-2 | Settings → What came from Mep: the report reads clearly; the decisions to review come first; one kept item can be copied as text | From Mep area |
+| L-3 | Library: the three lists; finding by name with the on-screen keyboard; opening a preparation; Back to library returns to the same place in the list | Library reading, keyboard, composition state |
+| L-4 | A preparation: formulations with their kitchen and "Recorded in Mep as…"; tap ×2 and the quantities double; "What goes in" opens a nested preparation | Working quantities, nested |
+| L-5 | Choose a formulation with "Use this one in [kitchen]", then reopen the app: still in force | Choice persists |
+| L-6 | Landscape and largest text on a preparation page: nothing cut off; quantities above their ingredient at the largest text | Reflow |
+| L-7 | Airplane mode: the Library still opens and reads | Offline |
+| L-8 | **VoiceOver** (carried forward from C1): navigation, a Library list, a preparation's ingredient list read in order | Accessibility |
