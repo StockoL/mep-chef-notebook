@@ -1,0 +1,132 @@
+{
+  "measuredAt": "2026-12-01T06:58:49.088Z",
+  "machine": "win32 x64, Node v24.15.0",
+  "browser": "Chrome 158.0.8127.37",
+  "bundle": {
+    "js": {
+      "bytes": 168987,
+      "gzip": 58526
+    },
+    "css": {
+      "bytes": 77449,
+      "gzip": 14261
+    },
+    "fontsWoff2Bytes": 182828,
+    "precacheEntries": 21
+  },
+  "startup": {
+    "cold": {
+      "medianMsToHeading": 81,
+      "runs": [
+        89,
+        80,
+        82,
+        81,
+        81
+      ]
+    },
+    "warm": {
+      "medianMsToHeading": 48,
+      "runs": [
+        47,
+        48,
+        49,
+        57,
+        45
+      ]
+    },
+    "coldThrottled": {
+      "medianMsToHeading": 327,
+      "runs": [
+        327,
+        327,
+        326,
+        326,
+        327
+      ]
+    }
+  },
+  "backup": [
+    {
+      "media": "25 × 1 MB",
+      "totalMb": 25,
+      "steps": [
+        {
+          "step": "backup streamed (chunks discarded, as to a file on the desk)",
+          "ms": 101,
+          "heapBeforeMb": 2.8,
+          "heapPeakMb": 3.1,
+          "heapRiseMb": 0.3
+        },
+        {
+          "step": "backup collected into one Blob (the download path, as on iOS)",
+          "ms": 102,
+          "heapBeforeMb": 3,
+          "heapPeakMb": 3.2,
+          "heapRiseMb": 0.2
+        },
+        {
+          "step": "restore from that Blob into a staging database, every hash checked",
+          "ms": 383,
+          "heapBeforeMb": 3,
+          "heapPeakMb": 4.2,
+          "heapRiseMb": 1.2
+        }
+      ]
+    },
+    {
+      "media": "100 × 1 MB",
+      "totalMb": 100,
+      "steps": [
+        {
+          "step": "backup streamed (chunks discarded, as to a file on the desk)",
+          "ms": 381,
+          "heapBeforeMb": 2.9,
+          "heapPeakMb": 3.6,
+          "heapRiseMb": 0.8
+        },
+        {
+          "step": "backup collected into one Blob (the download path, as on iOS)",
+          "ms": 396,
+          "heapBeforeMb": 3.2,
+          "heapPeakMb": 3.9,
+          "heapRiseMb": 0.7
+        },
+        {
+          "step": "restore from that Blob into a staging database, every hash checked",
+          "ms": 1445,
+          "heapBeforeMb": 3.3,
+          "heapPeakMb": 41.2,
+          "heapRiseMb": 38
+        }
+      ]
+    },
+    {
+      "media": "20 × 10 MB",
+      "totalMb": 200,
+      "steps": [
+        {
+          "step": "backup streamed (chunks discarded, as to a file on the desk)",
+          "ms": 509,
+          "heapBeforeMb": 2.8,
+          "heapPeakMb": 3.3,
+          "heapRiseMb": 0.5
+        },
+        {
+          "step": "backup collected into one Blob (the download path, as on iOS)",
+          "ms": 520,
+          "heapBeforeMb": 3.2,
+          "heapPeakMb": 3.6,
+          "heapRiseMb": 0.4
+        },
+        {
+          "step": "restore from that Blob into a staging database, every hash checked",
+          "ms": 2456,
+          "heapBeforeMb": 3.2,
+          "heapPeakMb": 29.2,
+          "heapRiseMb": 26
+        }
+      ]
+    }
+  ]
+}

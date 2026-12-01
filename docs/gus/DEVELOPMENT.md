@@ -150,6 +150,20 @@ Escalate too when a browser or platform limitation blocks an agreed capability.
 
 ## 8. Commands and environment
 
-- `npm test`, `npm run typecheck`, `npm run build`, as in Mep. S0 adds the token compile, Playwright and the architecture guards. They're listed here when created.
+```
+npm install
+npm run dev            # http://localhost:5174 (Mep's dev server is 5173: a different origin)
+npm test               # Vitest: domain, data, app and the architecture guards (tests/guards)
+npm run typecheck      # app (tsconfig.json) and Node-side files (tsconfig.node.json)
+npm run tokens         # compile design/gus-tokens.json → src/styles/gus-tokens.css
+npm run tokens:check   # fail if the compiled tokens are stale or any contrast pair fails
+npm run build          # type check, tokens check, production build (a `test` build unless VITE_GUS_DEPLOYMENT says otherwise)
+npm run preview        # serve dist/ on http://localhost:4174 with the same CSP as the host
+npm run e2e            # Playwright journeys with axe at 320, 390 and 1400 px (builds first)
+npm run measure        # desk measurements → docs/gus/feasibility/measurements-desk.json
+```
+- **Deployment kind**: `VITE_GUS_DEPLOYMENT` is `development`, `test`, `preview` or `production`. It picks the database (`gus-test`, `gus-preview`, `gus`). Production is never built by a workflow without approval; a guard checks this.
+- **Testing host**: Cloudflare Pages, project `gus-test` (`.github/workflows/gus-deploy.yml`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; until they exist, the workflow skips.
+- **Mep's pure modules** waiting for their slice live in `src/core` with their tests. A slice moves what it adopts to `src/domain`; nothing new imports `src/core`.
 - **On this Windows machine**, run Vitest from PowerShell. Git Bash's `F:` drive letter makes Vitest load twice, and every file fails with "reading 'config'".
 - **Learning log**: a short `docs/LEARNING.md` entry per slice (concepts, files to read first, three questions). LEARNING.md stays local, as in Mep.

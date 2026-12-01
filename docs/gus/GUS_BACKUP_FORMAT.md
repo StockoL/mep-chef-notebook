@@ -1,0 +1,157 @@
+# Gus backup format
+
+**Status**: format version 1, written in S0 (1 Dec 2026). Approved by D118 and GUS_ARCHITECTURE §8.5. The code that writes and reads it is `src/data/backup/`; this document is the authority. If the two disagree, the code is wrong.
+
+A Gus backup is a complete, self-checking copy of one notebook. Gus must be able to read it after the app has changed, and a person must be able to read it without Gus.
+
+## 1. Three separate versions
+
+| Version | Where | Changes when |
+| --- | --- | --- |
+| App version | `manifest.appVersion` | Every release (package.json) |
+| Database schema version | `manifest.schemaVersion` | The stored shape of records changes (`src/data/schema.ts → SCHEMA_VERSION`) |
+| Backup format version | `manifest.backupFormatVersion` | The layout of this file changes (this document) |
+
+A reader accepts:
+- format version 1 only;
+- a schema version no newer than its own.
+
+Older schemas are upgraded on restore by the database's versioned upgrades. A newer schema is refused with a request to update Gus.
+
+## 2. Layout
+
+A zip archive with three kinds of entry, **in this order**, so it can be checked while it streams:
+
+```
+manifest.json      the claims: versions, kind, counts, hashes, media list
+data.json          the canonical records
+media/<sha256>     one file per distinct blob, named by its SHA-256 in lowercase hex
+```
+
+| Entry | Stored as | Why |
+| --- | --- | --- |
+| `manifest.json` | Deflated | Small text |
+| `data.json` | Deflated | Text; compresses well |
+| `media/*` | Stored (no compression) | Photos, recordings and documents are already compressed. Storing keeps the processor cost low |
+
+No other entries are allowed. A reader refuses an archive that has a file its manifest doesn't list.
+
+## 3. `manifest.json`
+
+```json
+{
+  "format": "gus-backup",
+  "backupFormatVersion": 1,
+  "appVersion": "0.1.0",
+  "schemaVersion": 1,
+  "kind": "complete",
+  "createdAt": "2026-12-01T10:00:00.000Z",
+  "notebookId": "<uuid>",
+  "epoch": "<uuid>",
+  "counts": { "settings": 3, "mediaRecords": 4 },
+  "data": { "file": "data.json", "sha256": "<hex>", "size": 1234 },
+  "media": [{ "hash": "<hex>", "size": 4096, "type": "image/jpeg" }],
+  "omitted": []
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | `complete`: everything. `smaller`: chosen, reacquirable literature files left out (§6). Format 1 writes `complete` only |
+| `notebookId` | The notebook's identity. It never changes, even across restores |
+| `epoch` | The notebook epoch at backup time. A restore that replaces a working notebook starts a new epoch, so other devices never read the replacement as mass deletion (§8.6) |
+| `counts` | Rows per table in `data.json` |
+| `data` | The SHA-256 and byte length of `data.json` exactly as stored |
+| `media` | Every blob in `media/`, once each, with its size and type |
+| `omitted` | Smaller backups only: each left-out document's hash and the reason |
+
+## 4. `data.json`
+
+```json
+{
+  "notebook": { "notebookId": "<uuid>", "epoch": "<uuid>", "createdAt": "<iso>" },
+  "tables": {
+    "settings": [ … ],
+    "mediaRecords": [ … ]
+  }
+}
+```
+
+**Canonical records only.** These are left out:
+- derived indexes (search, "used in", related), which are rebuilt on restore;
+- staging and run records;
+- the device's own identity (its device id and counter).
+
+A restored installation is a new device: it never reuses another installation's device id (CONTINUITY.md §4).
+
+**Every record keeps its full change metadata**:
+- `id`, `aggregateId`;
+- `createdAt`, `updatedAt`;
+- `deletedAt`, `deletedBy`;
+- `epoch`;
+- `vv`, the version vector;
+- `dot`, the change that produced it.
+
+Tombstoned records are included, along with the blobs they refer to: a deletion travels with its history.
+
+**Format 1 tables**:
+
+| Table | Holds |
+| --- | --- |
+| `settings` | `key`, `value` |
+| `mediaRecords` | `blobHash`, `type`, `size`, `restriction`, `inherentlyWorkplace`, `original` |
+
+Every later slice that adds a table adds it here and to the round-trip test, in the same change (GUS_ROADMAP §7, criterion 6).
+
+## 5. Reading and restoring (what Gus checks)
+
+A backup is restored only into an **empty** database: a staging database (`gus-staging-<run>`, §8.6). Reading streams in chunks. Each entry is checked as it completes, and the whole restore stops at the first problem:
+
+1. The first entry is `manifest.json`. Its format, format version and schema version are acceptable, and its required fields are present.
+2. `data.json`:
+   - its SHA-256 and size match the manifest;
+   - it parses;
+   - the row count of every table matches `counts`.
+3. Each `media/<hash>`:
+   - is listed in the manifest;
+   - its size matches;
+   - its bytes hash to its name.
+
+   Only then is it written to the target.
+4. At the end, every listed blob has arrived.
+5. The records and the notebook identity are written in one transaction.
+6. The integrity checker runs on the result (`src/data/integrity.ts`).
+
+| Problem code | Meaning |
+| --- | --- |
+| `not-a-backup` | Not a readable zip, or a damaged entry |
+| `missing-manifest`, `unknown-format`, `unsupported-format-version`, `newer-schema` | Not a backup this Gus can read |
+| `missing-data`, `data-hash-mismatch`, `malformed-data`, `count-mismatch` | The records are damaged or don't match the manifest |
+| `media-missing`, `media-hash-mismatch`, `unexpected-file` | Media damaged, missing or unaccounted for |
+| `target-not-empty` | A restore never merges into an existing notebook |
+| `integrity` | The restored candidate failed the integrity checker |
+
+**Verifying a saved backup** (Settings → Check a saved backup) runs the same restore into a throwaway staging database, then deletes it. A started download isn't proof that a backup exists; a passing check is.
+
+**Replacing the working notebook** from a candidate is outside format 1's code. That covers the recovery copy, the space check, the Web Lock, the durable run record and the new epoch. It's built with import and restore (§8.6).
+
+## 6. Smaller backups (planned, not in format 1's writer)
+
+These leave out only chosen, **reacquirable** literature files. They keep:
+- source records, locators, annotations and knowledge;
+- each omitted document's hash and size in `omitted`;
+
+so a re-chosen file is reconnected by hash (LITERATURE.md §2.5). Irreplaceable files are never omitted.
+
+## 7. Memory and streaming
+
+- **Writing** holds one file's bytes at a time. On the desk, where File System Access exists, the chunks stream straight to a file. Elsewhere (iOS) they're collected into one Blob for a download.
+- **Reading** streams the zip and holds one entry at a time.
+- Desk measurements are in `feasibility/BACKUP_STREAMING.md`. Device measurements (V-9) are on the device checklist (`DEVICE_CHECKS.md`).
+
+## 8. Reading a backup without Gus
+
+1. Unzip it with any zip tool.
+2. `manifest.json` and `data.json` are plain JSON.
+3. `media/<hash>` files are the original bytes. The type is in the manifest; add the matching extension (`.jpg`, `.m4a`) to open them.
+4. Readable exports (Markdown and CSV per record kind, D118) are a separate export, built as content arrives (S1 onwards).

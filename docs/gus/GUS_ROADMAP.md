@@ -488,8 +488,8 @@ This keeps requirements from disappearing during reconstruction. Status values:
 
 | Requirement (GUS.md) | Decision | Slice | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| §6, §119 Branching, isolation, previews | D108, D109 | C0, S0 | Planned | |
-| §12 One vocabulary | D98, D99 | S0–S1 | Planned | |
+| §6, §119 Branching, isolation, previews | D108, D109 | C0, S0 | In progress | `gus` branch and worktree; database names by build kind; `gus.` keys (theme script rewritten); own ports, caches, workflows; guards in `tests/guards/guards.test.ts`; journey "isolation from Mep" (e2e/shell.spec.ts). Testing origin and previews: workflow ready, not piloted (waits for the Cloudflare token) |
+| §12 One vocabulary | D98, D99 | S0–S1 | In progress | S0 code uses Gus terms (`src/domain/quantity`, restriction, notebook). Mep's moved modules (`domain/parsing`, `ingredients`) keep Mep names until S1 adopts them |
 | §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101 | S1–S2 | Planned | |
 | §15 Ingredients as knowledge records | D99 | S1, S4 | Planned | |
 | §16 Techniques | — | S4 | Planned | |
@@ -497,7 +497,7 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §18, §35 Sources, locators, provenance | D111 | S4 (structure S1) | Planned | |
 | §19 Reference notes, workplace practices | — | S4 | Planned | |
 | §20 Incomplete knowledge legitimate | D101 | S1–S2 | Planned | |
-| §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | Planned | |
+| §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | In progress | Fixtures first: `src/domain/quantity/fixtures.json`, 42 cases × 5 assertions (reading, round trip, display, ×2, costing) plus principles and 31 Mep regression cases: `fixtures.test.ts`, 247 tests |
 | §22 Ingredient tables and groups | D101 | S1–S2 | Planned | |
 | §23 Scaling, exceptions | D102 | S1 | Planned | |
 | §24–26 Method, sensory guidance, timing and readiness | D105 | S2, S6 | Planned | |
@@ -516,19 +516,19 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §59 Shift continuity (deliberate carry-forward) | — | S6 | Planned | |
 | §60 Kitchen | — | S6–S7 | Planned | |
 | §61 Interaction budgets | — | S6 (acceptance) | Planned | |
-| §62–66 Literature | D115 | S0 (feasibility), S8 | Planned | |
+| §62–66 Literature | D115 | S0 (feasibility), S8 | In progress | `feasibility/LITERATURE.md` (desk): pdf.js and FTS5 desk figures; O-2 answered (DRM-free only, no circumvention); device measurements pending |
 | §67–69 Assisted reasoning | D107 | Boundaries S0–S3; providers deferred | Deferred (providers) | |
-| §70–72 Workplace restrictions, disclosure | D112 | S0–S3, S9 | Planned | |
-| §73 Data continuity, backups | D118 | S0, S10 | Planned | |
-| §74 Local-first, continuity | D97, D116 | S0 (feasibility), S9 | Planned | |
-| §75–79 Navigation, compositions, contextual navigation | D104 | S0, then each slice | Planned | |
-| §80–86 Visual foundations, LooseLeaf | D103 | S0 | Planned | |
+| §70–72 Workplace restrictions, disclosure | D112 | S0–S3, S9 | In progress | `src/domain/restriction`: Mep's rules ported (strictest, effective media, inherent workplace, tighten only, recorded loosening) and `canDisclose` per purpose: `restriction.test.ts`, 26 tests. CSP `connect-src 'self'` |
+| §73 Data continuity, backups | D118 | S0, S10 | In progress | Backup format v1 (`GUS_BACKUP_FORMAT.md`); streaming write and checked restore; round trip and 12 refusal cases (`src/data/backup/backup.test.ts`); Settings: back up and check a saved backup (e2e/backup.spec.ts). Desk measurements in `feasibility/BACKUP_STREAMING.md`; device V-9 pending |
+| §74 Local-first, continuity | D97, D116 | S0 (feasibility), S9 | In progress | `feasibility/CONTINUITY.md` (desk): no sign that no mechanism exists. Relay (B) and Dropbox (A-D) to prototype; P2 and P3 need accounts and approval. D121 change metadata in every record |
+| §75–79 Navigation, compositions, contextual navigation | D104 | S0, then each slice | In progress | Shell with five destinations and Capture; desk sidebar; resume under `gus.resume`; four compositions keeping selection, scroll and unsaved work (e2e/compositions.spec.ts) |
+| §80–86 Visual foundations, LooseLeaf | D103 | S0 | Implemented | v0.4 tokens compiled by LooseLeaf's compiler (`npm run tokens:check`, 22 contrast pairs); distinct hover; self-hosted OFL fonts with metric-matched fallbacks; no-network-CSS guard (build and tests). Device appearance not yet checked |
 | §87–90 Record anatomy, shared patterns | — | S1 onward | Planned | |
 | §91–97 States, empty states, loading, persistence, errors, reversibility, feedback | — | Each slice | Planned | |
-| §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | Planned | |
+| §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | In progress | S0 shell: axe at 320, 390 and 1400 px, light and dark, and at 200 % text; keyboard journeys; 48 px targets; offline reload; strict CSP with no console errors (e2e/shell.spec.ts). Device and screen-reader checks pending |
 | §104 Interface language | — | Each slice | Planned | |
 | §114 Migration and preservation | D117 | S1–S7 (C3), S10 | Planned | |
-| §116–119 Slices, testing, acceptance, release | D108, D119, D120 | All | Planned | |
+| §116–119 Slices, testing, acceptance, release | D108, D119, D120 | All | In progress | C0 complete with the backup waiver (§3); S0 report `reports/C1.md`; CI `gus-ci.yml` |
 
 ## 12. Relationship to Mep's process
 

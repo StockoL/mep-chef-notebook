@@ -90,6 +90,10 @@ Mep's database is named `'mep'`, and some of its keys are unprefixed (`theme`, `
 
 **Hosting choice** (O-13). The options are evaluated during C0/S0 preparation. **Approval comes before any external service is set up or anything is deployed** (directive §19).
 
+**Settled 1 Dec 2026 (O-13): Cloudflare Pages** for the stable testing origin and previews (HOSTING_OPTIONS.md). Production stays open until S10c (O-1).
+- **Implemented in S0**: `.github/workflows/gus-deploy.yml` deploys `gus` as a `test` build and `gus/**` branches as `preview` builds, once Louis adds the account's token.
+- The build emits `_headers` with a Content-Security-Policy whose `connect-src 'self'` makes the browser refuse any network call to another origin. A door opens only with an approved slice (D97, D112).
+
 | Option | Separate origin | Stable testing origin | Previews | Notes |
 | --- | --- | --- | --- | --- |
 | A. New repository on `stockol.github.io` | **No** | — | — | Fails the requirement |
@@ -738,6 +742,16 @@ Each aggregate is written in one transaction.
 
 **No sync engine is built before S9** (directive §22).
 
+**Settled in S0** (D121, from `feasibility/CONTINUITY.md` §4). Every record carries:
+- `id`, `aggregateId`;
+- `createdAt`, `updatedAt`;
+- `deletedAt` with `deletedBy` (the dot of the deleting change);
+- `epoch` (a UUID);
+- `vv`, the aggregate's version vector;
+- `dot`, the change that produced it.
+
+Each installation has a random device id, never reused after a restore, and a monotonic counter. Every write goes through `src/data/records.ts`, which stamps these fields in the same transaction. The sync-time fields (`baseVv`, `hlc`, `conflict`) are added with the mechanism in S9.
+
 ### 8.3 Media store
 
 - `MediaStore { put(blob) → { hash, size, type }; get(hash); has(hash) }`.
@@ -855,6 +869,9 @@ Each aggregate is written in one transaction.
 **Tokens**
 - `design/gus-tokens.json` (v0.4) is compiled by `looseleaf-ui compile` through `npm run tokens`. CI fails if the committed output is stale.
 - **`action-hover`** gets a distinct value; the proposal is action.700 light and action.300 dark. Contrast is verified in both themes (V-7).
+  - **Implemented in S0** as literal values (`#264833` light, `#b9e0c5` dark): the action hue and chroma at the ramp's 700 and 300 lightness stops. LooseLeaf generates only 400–600 for brand hues.
+  - `npm run tokens:check` verifies all 22 contrast pairs, hover included, and fails if hover equals action.
+  - Generating 300 and 700 for brand hues is added to the upstream candidates below.
 - **Action hierarchy**: the action colour is used sparingly, with a clear primary action in each context. On complex screens there can be more than one filled action where each context needs one. "One filled action per screen" isn't an absolute rule (directive §31).
 
 **Fonts** (to verify: V-1)
@@ -871,6 +888,7 @@ Each aggregate is written in one transaction.
 3. A configurable theme storage key, and exporting `theme.js`.
 4. Segmented-control wrapping and hyphenation defaults.
 5. A two-region composition.
+6. Generating the 300 and 700 stops for brand hues (action, accent), so hover colours can be token references (S0 finding).
 
 ---
 
@@ -890,6 +908,8 @@ Each aggregate is written in one transaction.
 - Desk: a sidebar.
 - Settings: in the header on mobile, at the foot of the sidebar on the desk.
 - Search is global.
+
+**Scrolling** (implemented in S0): the shell is the height of the screen and only `<main>` scrolls. So the navigation never covers content or a focused control at any scroll position (WCAG 2.4.11), and compositions save and restore each region's position in `<main>`.
 
 **Resume**: the last meaningful location, including scope, filters and collection, is kept under `gus.resume`. Camera and dialogs are never restored. Developing work is preserved separately from navigation (GUS §76).
 
@@ -1059,10 +1079,12 @@ src/
 | --- | --- |
 | `domain` | Nothing internal |
 | `data` | `domain` |
-| `app` | `data`, `domain` |
+| `app` | `data`, `domain`, `platform` (locks and files: §8.3 and §8.6 put import, restore and collection inside Web Locks; S0 correction) |
 | `platform` | Nothing internal |
 | `ui` | `domain` (types and formatting), `platform`. Never `features`, `app` or `data` |
 | `features` | `app`, `data` (queries), `ui`, `domain`, `platform`. Never another feature |
+| `config` (added in S0) | Nothing. Build-time constants only (deployment kind, database names, storage prefix); every layer may import it |
+| `core` (S0, transitional) | `domain` only. Mep's pure modules not yet adopted; each moves to `domain` in the slice that uses it, and nothing new may import `core` |
 
 **Operations that matter live in `src/app`**: adoption, evidence integration, production recording, import and restore. That way their rules exist once (directive §20).
 

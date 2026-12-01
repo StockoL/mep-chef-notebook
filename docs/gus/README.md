@@ -25,7 +25,12 @@ The directive records the outcome of those reviews. These documents have been re
 | `docs/gus/GUS_ROADMAP.md` | Implementation sequence, acceptance, checkpoints, governance, traceability | Delivery contract |
 | `docs/gus/ARCHITECTURE_BASELINE.md` | Historical assessment of Mep at `03ff6a5` | Historical record; not changed to match the target |
 | `docs/gus/RECONCILIATION_MAP.md` | Amendments needed in `GUS.md`, `CLAUDE.md` and Mep's canonical docs | Applied at C0 (main and `gus`); kept as the record |
-| `docs/gus/HOSTING_OPTIONS.md` | Hosting comparison and recommendation (C0 step 8) | For approval; nothing set up (O-13, O-1) |
+| `docs/gus/HOSTING_OPTIONS.md` | Hosting comparison and recommendation (C0 step 8) | Cloudflare Pages approved for testing (O-13); production open (O-1) |
+| `docs/gus/GUS_BACKUP_FORMAT.md` | The backup format, version 1 (D118) | Format contract; the code follows it |
+| `docs/gus/DEVICE_CHECKS.md` | Device checklist and results (GUS_ROADMAP §6) | Run at each checkpoint |
+| `docs/gus/feasibility/` | S0 investigations: continuity, literature, backup streaming; desk measurements | Evidence, not decisions |
+| `docs/gus/reports/` | Slice completion reports (C1 onwards) | Record of each stop |
+| `docs/gus/CHANGELOG.md` | One entry per slice | History |
 | `src/data/mepImport/fixtures/README.md` | Historical Mep backup fixtures, v1–v14: provenance, coverage, verification | Test material (synthetic) |
 | `docs/gus/README.md` | Navigation, status and authority (this file) | |
 | Existing Mep documentation (`docs/*.md`) | Historical reference and the behaviour Gus keeps | Mep's working rules on `main` |

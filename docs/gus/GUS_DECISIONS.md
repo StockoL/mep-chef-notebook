@@ -90,7 +90,7 @@ These are agreed requirements, not reopened here.
 | P-18 Slice order | **Approved**, with roadmap and governance amendments (D108, D119) | — |
 | P-19 Migration | **Approved**, with the migration, integrity and recovery amendments (D117) | — |
 
-## 4. Gus decisions D97–D120
+## 4. Gus decisions D97–D121
 
 All are **approved** (directive §73), in the reconciled wording below. Earlier Mep decisions are kept and marked as amended or superseded. They are never rewritten as though Mep already does these things. D113–D120 are new: they record approved requirements that D97–D112 didn't cover (directive §73).
 
@@ -120,6 +120,7 @@ All are **approved** (directive §73), in the reconciled wording below. Earlier 
 | D118 | **Backup format and long-term portability.** A documented, versioned format with a manifest and hashes; complete and smaller kinds; application, schema and format versions kept separate; derived data regenerated; streaming and memory verified on devices; readable exports; fixtures and upgrade paths kept for every version | New | Directive §23, §49 |
 | D119 | **Development governance.** Autonomy for routine engineering within an authorised slice; Auto Mode doesn't widen scope. A mandatory stop and standard report after every slice. Immediate escalation for material changes. Critical and major defects block release, and no defect is reclassified to finish the roadmap. Lightweight requirements traceability (GUS_ROADMAP §11). Documentation serves implementation | New | Directive §62–71 |
 | D120 | **Professional trial and authoritative notebook.** After explicit approval, the trial notebook is created from the verified final Mep backup and becomes the single authoritative notebook for new work. Mep is kept as a fallback. The trial runs at the **intended production origin** with the `gus` database (settled before S10c), so production promotion keeps the same installation and notebook, with no data migration wherever possible and no re-import from Mep. Once the trial begins, experimental builds and destructive tests stay on `gus-test` and `gus-preview`. Application rollback, Gus data recovery and product rollback to Mep are kept distinct, and there's no Gus-to-Mep importer. The 4-week rollback window is provisional, reviewed at S10, and isn't a deletion deadline | New | Directive §50–51 |
+| D121 | **Change metadata (S0).** Every record carries `aggregateId`, `epoch`, a version vector `vv`, the writing change's `dot`, and tombstones with `deletedBy`. Each installation has its own device id and counter. Version vectors, not timestamps or Lamport clocks, because only they detect concurrent changes. Sync-time fields come with the mechanism (S9). | 1 (amended by D97) | Settles GUS_ARCHITECTURE §8.2 from the S0 continuity evidence (`feasibility/CONTINUITY.md` §4); independent of the mechanism (O-9) |
 
 ## 5. Open questions and when they're settled (directive §74)
 
@@ -145,13 +146,13 @@ None of these is treated as established until verified.
 
 | # | Assumption | Verification |
 | --- | --- | --- |
-| V-1 | Instrument Serif and DM Sans may be self-hosted and redistributed (expected: SIL Open Font Licence 1.1) | Read the licence files in the official releases before bundling (S0) |
+| V-1 | Instrument Serif and DM Sans may be self-hosted and redistributed (expected: SIL Open Font Licence 1.1) | **Verified in S0**: both are OFL-1.1. The licence texts, with each project's copyright line, ship as `public/fonts/OFL-*.txt` and are precached |
 | V-2 | IndexedDB on an installed iOS PWA holds photo-scale and document-scale Blobs with `persist()` granted, without eviction in normal use | Device tests (S0, S8) |
 | V-3 | Installed PWAs can't deliver timer alerts once suspended or closed without push; what in-app alerts can do while open | Device tests (S6) |
 | V-4 | Wake Lock works in installed PWAs on iOS and Android | Device tests (S6) |
 | V-5 | Mep backups are small enough to map in memory (one real backup on 30 Nov 2026 was about 2.3 MB with 3 photos) | Measured at each rehearsal |
-| V-6 | The chosen host serves HTTPS, the service worker, a stable origin and preview origins as needed | Pilot, after hosting approval (C0/S0) |
-| V-7 | A distinct action-hover keeps WCAG AA contrast in both themes | Configurator report, then rendered checks |
+| V-6 | The chosen host serves HTTPS, the service worker, a stable origin and preview origins as needed | Pilot, after hosting approval (C0/S0). Workflow ready in S0. **Not yet piloted**: waits for the Cloudflare account and token |
+| V-7 | A distinct action-hover keeps WCAG AA contrast in both themes | **Verified in S0** with LooseLeaf's own contrast check (`npm run tokens:check`, 22 pairs) and axe on every screen in light and dark. A clean axe run isn't a conformance claim |
 | V-8 | The in-house search index is fast enough at representative library sizes | Benchmark (S4) |
 | V-9 | Streaming backup and restore keep memory bounded across the whole browser download and restore path on real devices | Device measurement (S0) |
 | V-10 | Metadata outside the encryption (names, ids, hashes, sizes) can be kept opaque by the chosen continuity mechanism | S0 continuity investigation |
