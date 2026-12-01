@@ -139,4 +139,17 @@ Only "On this device" counts as device evidence. An unperformed check stays empt
 
 **Not automated at all**: install, the on-screen keyboard (step 3), the storage grant (7), interruption (10), VoiceOver (12), clearing website data (14).
 
+**Testing origin verified** (`npm run verify:deployment`, 1 Dec 2026, 17:54 UTC; also in the deploy workflow's run summary): **https://gus-test.pages.dev**, 25 of 25 checks passed.
+- HTTPS, not Mep's origin, test build;
+- `gus-test` is the only database;
+- the service worker's scope is the origin root, and the only cache is `gus-precache-…`;
+- only `gus.` keys stored;
+- opens and navigates offline, with both fonts from the cache;
+- CSP with `connect-src 'self'`, nosniff, no-referrer, noindex; `sw.js` revalidated;
+- only app assets deployed (21 precached files, no backups or data; fixtures, design and docs not served);
+- Mep's site still answers as Mep;
+- no console errors or CSP violations.
+
+This is browser automation against the real host, not device evidence.
+
 **Device results**: *none yet.*
