@@ -1,0 +1,43 @@
+# Gus CI (GUS_ROADMAP §4): every push to the gus branches and every pull request into gus.
+# Never deploys; deployment is gus-deploy.yml. Mep's own workflow lives only on main.
+name: Gus checks
+
+on:
+  push:
+    branches: [gus, 'gus/**']
+  pull_request:
+    branches: [gus]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gus-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Type check, then the committed tokens must match design/gus-tokens.json, with contrast passing.
+      - run: npm run typecheck
+      - run: npm run tokens:check
+      # Unit, data and architecture guard tests (Vitest).
+      - run: npm test
+      # Journeys with axe at 320, 390 and 1400 px, offline, under the CSP (builds a test-kind bundle).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

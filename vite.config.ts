@@ -7,6 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { findNetworkReferences } from './scripts/networkCss.ts';
+import { contentSecurityPolicy, headersFile } from './scripts/headers.ts';
 import { namespaceThemeScript } from './scripts/themeScript.ts';
 
 /**
@@ -41,10 +42,14 @@ function deploymentKind(command: 'build' | 'serve'): DeploymentKind {
  * every key Gus stores starts `gus.` (§2). The build fails if the script
  * changes and the keys can't be found.
  */
-function gusThemeScript(): Plugin {
+const THEME_SCRIPT = (() => {
   const require = createRequire(import.meta.url);
   const packageDir = dirname(require.resolve('looseleaf-ui/package.json'));
-  const script = namespaceThemeScript(readFileSync(join(packageDir, 'dist', 'theme.js'), 'utf8'));
+  return namespaceThemeScript(readFileSync(join(packageDir, 'dist', 'theme.js'), 'utf8'));
+})();
+
+function gusThemeScript(): Plugin {
+  const script = THEME_SCRIPT;
   return {
     name: 'gus:theme-script',
     transformIndexHtml() {
@@ -68,6 +73,17 @@ function noNetworkCss(): Plugin {
   };
 }
 
+/** Writes Cloudflare Pages' `_headers` (CSP, noindex for non-production, service-worker revalidation). */
+function hostingHeaders(kind: string): Plugin {
+  return {
+    name: 'gus:hosting-headers',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile(kind, [THEME_SCRIPT]) });
+    },
+  };
+}
+
 /** HTTPS for phone testing when mkcert's files are in .cert/ (as in Mep). */
 const certDir = new URL('./.cert/', import.meta.url);
 const https = existsSync(new URL('cert.pem', certDir))
@@ -84,6 +100,7 @@ export default defineConfig(({ command }) => {
       preact(),
       gusThemeScript(),
       noNetworkCss(),
+      hostingHeaders(kind),
       VitePWA({
         // A new version installs in the background and waits; the app decides when it takes over.
         registerType: 'prompt',
@@ -120,7 +137,8 @@ export default defineConfig(({ command }) => {
     },
     // Its own ports, so the dev server is never Mep's origin (localhost:5173).
     server: { host: true, port: 5174, strictPort: true, https },
-    preview: { host: true, port: 4174, strictPort: true, https },
+    // Preview serves the same Content-Security-Policy as the host, so browser tests run under it.
+    preview: { host: true, port: 4174, strictPort: true, https, headers: { 'Content-Security-Policy': contentSecurityPolicy([THEME_SCRIPT]) } },
     test: {
       include: ['src/**/*.test.{ts,tsx}', 'tests/guards/**/*.test.ts'],
       environment: 'node',

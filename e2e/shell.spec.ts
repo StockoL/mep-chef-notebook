@@ -69,6 +69,22 @@ test.describe('the shell', () => {
   });
 });
 
+test.describe('security policy', () => {
+  test('every screen runs under the strict Content-Security-Policy with no errors', async ({ page }) => {
+    const problems: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    const response = await page.goto('/');
+    expect(response?.headers()['content-security-policy']).toContain("connect-src 'self'");
+    for (const screen of SCREENS) await openApp(page, screen.path);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Capture' }).click();
+    await page.keyboard.press('Escape');
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('isolation from Mep', () => {
   test('this test build uses gus-test, says so, and stores only gus. keys and gus databases', async ({ page }) => {
     await openApp(page, '/settings');
