@@ -119,6 +119,12 @@ describe('no network references in CSS (§10)', () => {
     for (const file of css) expect(findNetworkReferences(file.source), file.path).toEqual([]);
   });
 
+  it('a build contains only app assets: no backups, data files, fixtures or sources', () => {
+    const built = filesUnder('dist', /./).map((f) => f.path.replace(/^dist\//, ''));
+    const allowed = /\.(js|css|html|svg|png|ico|woff2|txt|webmanifest)$|^_headers$/;
+    expect(built.filter((path) => !allowed.test(path))).toEqual([]);
+  });
+
   it('the built CSS, when there is a build, refers to nothing on the network', () => {
     for (const file of filesUnder('dist/assets', /\.css$/)) expect(findNetworkReferences(file.source), file.path).toEqual([]);
   });
