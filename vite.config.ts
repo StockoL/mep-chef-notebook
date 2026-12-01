@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -90,6 +91,23 @@ const https = existsSync(new URL('cert.pem', certDir))
   ? { cert: readFileSync(new URL('cert.pem', certDir)), key: readFileSync(new URL('key.pem', certDir)) }
   : undefined;
 
+/**
+ * Which build this is: the commit and when it was built. The app version stays
+ * the same across builds, so device checks need this to know what's running.
+ * CI gives GITHUB_SHA; locally git is asked, with "+changes" if the tree is dirty.
+ */
+function buildId(): string {
+  const at = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  if (process.env.GITHUB_SHA) return `${process.env.GITHUB_SHA.slice(0, 7)} ${at} UTC`;
+  try {
+    const sha = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim() !== '';
+    return `${sha}${dirty ? '+changes' : ''} ${at} UTC`;
+  } catch {
+    return `unknown ${at} UTC`;
+  }
+}
+
 const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 export default defineConfig(({ command }) => {
@@ -134,6 +152,7 @@ export default defineConfig(({ command }) => {
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
       __GUS_DEPLOYMENT__: JSON.stringify(kind),
+      __GUS_BUILD__: JSON.stringify(buildId()),
     },
     // Its own ports, so the dev server is never Mep's origin (localhost:5173).
     server: { host: true, port: 5174, strictPort: true, https },

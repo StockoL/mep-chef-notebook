@@ -12,6 +12,9 @@ import { registerSW } from 'virtual:pwa-register';
 
 const JUST_OPENED_MS = 4000;
 
+/** For the testing tools' diagnostics: what this page knows about updates. */
+export const serviceWorkerStatus = { registered: false, updateWaiting: false, lastUpdateCheck: null as string | null };
+
 export function setUpServiceWorker(): void {
   if (!('serviceWorker' in navigator)) return;
   const openedAt = performance.now();
@@ -21,19 +24,23 @@ export function setUpServiceWorker(): void {
     immediate: true,
     onNeedRefresh() {
       if (performance.now() - openedAt < JUST_OPENED_MS) void applyUpdate(true);
-      else updateWaiting = true;
+      else updateWaiting = serviceWorkerStatus.updateWaiting = true;
     },
     onRegisteredSW(_url, registration) {
+      serviceWorkerStatus.registered = Boolean(registration);
       // iPhones rarely look for updates on their own: look whenever the app comes back.
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') void registration?.update();
+        if (document.visibilityState === 'visible') {
+          serviceWorkerStatus.lastUpdateCheck = new Date().toISOString();
+          void registration?.update();
+        }
       });
     },
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && updateWaiting) {
-      updateWaiting = false;
+      updateWaiting = serviceWorkerStatus.updateWaiting = false;
       void applyUpdate(true);
     }
   });

@@ -157,6 +157,8 @@ export function SettingsScreen() {
         <dl class="details-list">
           <dt>Version</dt>
           <dd>{__APP_VERSION__}</dd>
+          <dt>Built from</dt>
+          <dd data-testid="build-id">{__GUS_BUILD__}</dd>
           <dt>Build</dt>
           <dd data-testid="deployment">{DEPLOYMENT}</dd>
           <dt>Notebook database</dt>
