@@ -16,6 +16,7 @@
  * Prints a summary for DEVICE_CHECKS.md / the C1 record. Exit code 1 if anything fails.
  */
 import { chromium } from '@playwright/test';
+import { looksLikeNotebookData } from './deploymentData.ts';
 
 const origin = (process.argv[2] ?? 'https://gus-test.pages.dev').replace(/\/$/, '');
 const MEP = 'https://stockol.github.io/mep-chef-notebook/';
@@ -52,9 +53,8 @@ check('7. only app assets are precached', odd.length === 0 && precached.length >
 let suspicious = [];
 for (const path of precached.filter((p) => /\.(js|css|html|txt)$/.test(p))) {
   const text = await (await fetch(`${origin}/${path}`)).text();
-  // Data, not code: the importer names the format (`mep-export`) in its checks, but a backup's
-  // contents carry it as a JSON field, beside a Mep schema version, or as a zip.
-  if (/"format"\s*:\s*"mep-export"|"schemaVersion"\s*:\s*([1-9]|1[0-4])\b|PK\u0003\u0004/.test(text)) suspicious.push(path);
+  // Data, not code (see deploymentData.ts).
+  if (looksLikeNotebookData(text)) suspicious.push(path);
 }
 check('7. no backup or notebook data inside the assets', suspicious.length === 0, suspicious.join(', '));
 for (const path of ['/src/data/mepImport/fixtures/mep-v14-synthetic.zip', '/tests/mep-fixtures/generate.ps1', '/design/gus-tokens.json', '/docs/gus/GUS.md']) {
