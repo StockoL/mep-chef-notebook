@@ -20,7 +20,7 @@ describe('formulation in force (D100)', () => {
     expect(resolveInForce('prep-romesco', [null], data)).toMatchObject({ status: 'resolved', formulationId: 'f-romesco-own' });
   });
 
-  it('several candidates stay unresolved, offering the suggestion; an experimental one is never a candidate for rule 2', () => {
+  it('several formulations stay unresolved, listing all of them and offering the suggestion', () => {
     expect(resolveInForce('prep-hollandaise', [fx.KITCHEN], data)).toEqual({
       status: 'unresolved',
       candidates: ['f-hollandaise-classic', 'f-hollandaise-brown', 'f-hollandaise-lemon'],
