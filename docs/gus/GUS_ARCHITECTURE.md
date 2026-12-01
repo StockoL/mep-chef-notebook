@@ -752,6 +752,25 @@ Each aggregate is written in one transaction.
 
 Each installation has a random device id, never reused after a restore, and a monotonic counter. Every write goes through `src/data/records.ts`, which stamps these fields in the same transaction. The sync-time fields (`baseVv`, `hlc`, `conflict`) are added with the mechanism in S9.
 
+**D121 in detail** (reviewed at C1):
+
+| Need | How the metadata meets it |
+| --- | --- |
+| Identify concurrent offline changes | `compareVersions(a.vv, b.vv)` (`src/domain/versions`): `concurrent` when each vector has a change the other hasn't seen. Timestamps are never used to decide (directive §22) |
+| Record identity | `id` (UUID), never reused. `aggregateId` names the sync unit |
+| Device identity | A random `deviceId` per installation, stored in `meta`, never in a backup |
+| Change identity | `dot = { deviceId, counter }`. The counter is per device and only grows, so a dot names one change uniquely |
+| Restore without duplicating a device | A backup carries records but no device identity. The restored installation creates its own `deviceId`, so its new dots can't collide with dots already in the records. **Rule for S1's notebook replacement**: committing a restore also starts a new `epoch` and a new `deviceId` for the replacing installation (§8.6) |
+| Deletion | A tombstone is a change: `deletedAt`, `deletedBy` (its dot), `vv` advanced. The record and the blobs it refers to stay; reviving is a further change. A deletion concurrent with an edit compares as `concurrent`, never a silent win. Compaction waits for acknowledgement (S9) |
+| Future reconciliation | Both sides of a conflict keep their full records and vectors. After the chef (or a rule such as "strictest restriction wins") resolves it, `mergeVersions` gives a vector that supersedes both |
+
+**Technical versions are not culinary revisions.**
+- `vv` and `dot` describe *changes to stored records*, for every record kind. They're bookkeeping, are never shown to the chef as history, and say nothing about culinary meaning.
+- A **FormulationRevision** (§4.3) is culinary history: an immutable, adopted specification with its own id, number, `parentRevisionId` and `changeKind`.
+  - Adopting writes a **new revision record** (whose metadata has a single dot, because it's never updated) and changes the formulation's `adoptedRevisionId`. That's an ordinary change to the formulation aggregate's `vv`.
+  - Editing a draft changes the draft record's `vv` and creates no revision.
+  - So two concurrent adoptions show up as concurrent changes to the formulation's pointer, while both revisions survive intact (CONTINUITY.md §4).
+
 ### 8.3 Media store
 
 - `MediaStore { put(blob) → { hash, size, type }; get(hash); has(hash) }`.
