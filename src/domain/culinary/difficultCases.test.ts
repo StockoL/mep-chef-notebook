@@ -23,6 +23,7 @@ describe('formulation in force (D100)', () => {
   it('several formulations stay unresolved, listing all of them and offering the suggestion', () => {
     expect(resolveInForce('prep-hollandaise', [fx.KITCHEN], data)).toEqual({
       status: 'unresolved',
+      reason: 'several',
       candidates: ['f-hollandaise-classic', 'f-hollandaise-brown', 'f-hollandaise-lemon'],
       suggestionId: 'f-hollandaise-classic',
       contextId: fx.KITCHEN,

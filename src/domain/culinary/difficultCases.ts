@@ -97,7 +97,8 @@ function formulation(id: Id, preparationId: Id, extra: Partial<Formulation>): Fo
     kitchenId: null,
     sourceRefs: [],
     derivedFrom: null,
-    development: null,
+    // Recorded as established: not-recorded development is eligible only under the Mep rule (D100, D-3).
+    development: 'established',
     labelIds: [],
     note: '',
     batchLimit: null,

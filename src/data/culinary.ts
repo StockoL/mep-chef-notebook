@@ -6,6 +6,7 @@
  */
 
 import { culinaryData, type CulinaryData } from '../domain/formulations/walk';
+import { isOperational } from '../domain/formulations/inForce';
 import { createRecord, tombstone, updateRecord } from './records';
 import type { FormulationChoice, GusDatabase } from './schema';
 
@@ -44,6 +45,8 @@ export async function chooseFormulation(db: GusDatabase, kitchenId: string, prep
   await db.transaction('rw', [db.meta, db.formulations, db.formulationChoices], async () => {
     const formulation = await db.formulations.get(formulationId);
     if (!formulation || formulation.deletedAt || formulation.preparationId !== preparationId) throw new ChoiceError('That formulation isn’t one of this preparation’s.');
+    // Choosing for operational use needs an adopted revision; reading or developing doesn't (D100, D-2).
+    if (!isOperational(formulation)) throw new ChoiceError(formulation.archivedAt ? 'That formulation is archived.' : 'That formulation has no adopted revision yet, so it can’t be used in a kitchen.');
     const existing = (await db.formulationChoices.where('[contextId+preparationId]').equals([kitchenId, preparationId]).toArray()).find((c) => !c.deletedAt);
     const chosenAt = new Date().toISOString();
     if (existing) await updateRecord<FormulationChoice>(db, 'formulationChoices', existing.id, { formulationId, chosenAt });

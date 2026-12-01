@@ -12,6 +12,7 @@
 import { useState } from 'preact/hooks';
 import { notebook } from '../../app/notebook';
 import { chooseFormulation } from '../../data/culinary';
+import { isOperational } from '../../domain/formulations/inForce';
 import { preparationView } from '../../data/library';
 import type { WalkedLine } from '../../domain/formulations/walk';
 import { displayQuantity } from '../../domain/quantity/format';
@@ -125,6 +126,7 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
                       f.development ? (f.development === 'experimental' ? 'Experimental' : 'Established') : null,
                       f.legacy?.sourceCategory ? `Recorded in Mep as ${MEP_CATEGORY_TEXT[f.legacy.sourceCategory]}` : null,
                       f.derivedFrom ? 'A copy of another formulation' : null,
+                      f.adoptedRevisionId ? null : 'No adopted revision',
                       inForceId === f.id && kitchenName ? `In force in ${kitchenName}` : null,
                     ]
                       .filter(Boolean)
@@ -137,16 +139,25 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
         </ul>
         {view.inForce.status === 'unresolved' && (
           <Notice tone="warning">
-            {kitchenName ? `No formulation is in force in ${kitchenName} yet: there’s more than one that could be.` : 'Choose a kitchen to see which formulation is in force.'}
+            {!kitchenName
+              ? 'Choose a kitchen to see which formulation is in force.'
+              : view.inForce.reason === 'several'
+                ? `No formulation is in force in ${kitchenName} yet: there’s more than one that could be.`
+                : view.inForce.candidates.length > 0
+                  ? `No formulation is in force in ${kitchenName}: none can be used here automatically. Choose one to use it here.`
+                  : `No formulation is in force in ${kitchenName}: none has an adopted revision yet.`}
             {view.inForce.suggestionId && ` Mep used ${view.formulations.find((s) => s.formulation.id === (view.inForce as { suggestionId: string }).suggestionId)?.kitchenName ?? 'one of them'}; that’s only a suggestion.`}
           </Notice>
         )}
-        {kitchenId && reading && inForceId !== reading.formulation.id && (
+        {kitchenId && reading && inForceId !== reading.formulation.id && isOperational(reading.formulation) && (
           <p>
             <button type="button" class="button" onClick={() => void choose()}>
               Use this one in {kitchenName}
             </button>
           </p>
+        )}
+        {kitchenId && reading && !isOperational(reading.formulation) && !reading.formulation.archivedAt && (
+          <p class="text-muted">This formulation can be read, but it can’t be used in {kitchenName} until a revision of it is adopted.</p>
         )}
         {status && <Notice tone="success">{status}</Notice>}
       </section>
@@ -156,11 +167,14 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
           <h3 id="recipe" class="section-label">
             Recipe{yieldText ? ` · makes ${yieldText}` : ''}
           </h3>
-          {!view.isAdoptedRevision && (
-            <Notice tone="info">
-              You’re reading revision {view.revision.number}, an earlier one. <a href={here({ r: null })}>Read the current one</a>.
-            </Notice>
-          )}
+          {!view.isAdoptedRevision &&
+            (reading.formulation.adoptedRevisionId ? (
+              <Notice tone="info">
+                You’re reading revision {view.revision.number}, an earlier one. <a href={here({ r: null })}>Read the current one</a>.
+              </Notice>
+            ) : (
+              <Notice tone="info">No revision of this formulation is adopted. You’re reading revision {view.revision.number}, as saved.</Notice>
+            ))}
           {view.revision.yield?.provenance === 'mep-variation-level' && <p class="text-muted">Yield from Mep, which recorded it for the recipe rather than each version.</p>}
           <div class="cluster scale-control" role="group" aria-label="Working quantities">
             {FACTORS.map(([value, label]) => (
@@ -199,6 +213,15 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
         </section>
       )}
 
+      {reading && !view.revision && (
+        <section class="flow" aria-labelledby="recipe">
+          <h3 id="recipe" class="section-label">
+            Recipe
+          </h3>
+          <p>Nothing has been recorded for this formulation yet.</p>
+        </section>
+      )}
+
       {reading && reading.revisions.length > 0 && (
         <section class="flow" aria-labelledby="history">
           <h3 id="history" class="section-label">
@@ -210,8 +233,8 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
                 <a href={here({ r: r.id === reading.formulation.adoptedRevisionId ? null : r.id })} aria-current={view.revision?.id === r.id ? 'true' : undefined}>
                   Revision {r.number}
                 </a>{' '}
-                · {CHANGE_KIND_TEXT[r.changeKind]} · {formatDate(r.adoptedAt)}
-                {r.id === reading.formulation.adoptedRevisionId ? ' · current' : ''}
+                · {CHANGE_KIND_TEXT[r.changeKind]} · {r.changeKind === 'import' ? `saved in Mep ${formatDate(r.adoptedAt)}` : formatDate(r.adoptedAt)}
+                {r.id === reading.formulation.adoptedRevisionId ? (r.changeKind === 'import' ? ' · current, carried over from Mep' : ' · current') : ''}
                 {r.changeNote ? ` · ${r.changeNote}` : ''}
               </li>
             ))}

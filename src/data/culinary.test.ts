@@ -7,6 +7,7 @@ import { backupToBlob } from './backup/writeBackup';
 import { chooseFormulation, ChoiceError, clearFormulationChoice, loadCulinaryData } from './culinary';
 import { rebuildIndexes, updateIndexesForFormulation } from './indexes';
 import { checkIntegrity } from './integrity';
+import { preparationView } from './library';
 import { updateRecord } from './records';
 import { DERIVED_TABLES, RECORD_TABLES, type Formulation, type FormulationRevision, type GusDatabase } from './schema';
 import { emptyDatabase, expectIntegrity, freshDatabase, seedDifficultCases } from './testing';
@@ -50,6 +51,43 @@ describe('the culinary core in the database', () => {
   it('refuses to choose a formulation of another preparation', async () => {
     const db = await seeded();
     await expect(chooseFormulation(db, KITCHEN, 'prep-hollandaise', 'f-stock')).rejects.toThrow(ChoiceError);
+  });
+
+  it('chooses an adopted experimental formulation deliberately, but refuses unadopted or archived ones (D100, D-2)', async () => {
+    const db = await seeded();
+    await chooseFormulation(db, KITCHEN, 'prep-hollandaise', 'f-hollandaise-brown');
+    expect(resolveInForce('prep-hollandaise', [KITCHEN], await loadCulinaryData(db))).toMatchObject({ status: 'resolved', formulationId: 'f-hollandaise-brown', via: 'choice' });
+    await updateRecord<Formulation>(db, 'formulations', 'f-hollandaise-lemon', { adoptedRevisionId: null });
+    await expect(chooseFormulation(db, KITCHEN, 'prep-hollandaise', 'f-hollandaise-lemon')).rejects.toThrow(/no adopted revision/);
+    await updateRecord<Formulation>(db, 'formulations', 'f-hollandaise-classic', { archivedAt: '2026-12-01T00:00:00.000Z' });
+    await expect(chooseFormulation(db, KITCHEN, 'prep-hollandaise', 'f-hollandaise-classic')).rejects.toThrow(/archived/);
+    // The earlier, valid choice stands.
+    expect(resolveInForce('prep-hollandaise', [KITCHEN], await loadCulinaryData(db))).toMatchObject({ formulationId: 'f-hollandaise-brown' });
+  });
+});
+
+describe('reading a formulation with no adopted revision (D100, D-2)', () => {
+  it('reads its latest revision, marked as not adopted, and it is not in force', async () => {
+    const db = await seeded();
+    await updateRecord<Formulation>(db, 'formulations', 'f-pickle', { adoptedRevisionId: null });
+    const view = (await preparationView(db, 'prep-pickle', KITCHEN))!;
+    expect(view.inForce).toMatchObject({ status: 'unresolved', candidates: [] });
+    expect(view.reading?.formulation.id).toBe('f-pickle');
+    expect(view.revision?.id).toBe('f-pickle-r1');
+    expect(view.isAdoptedRevision).toBe(false);
+    expect(view.walk?.status).toBe('resolved');
+    await expectIntegrity(db);
+  });
+
+  it('a formulation with no revision at all is still listed and readable, with nothing to walk', async () => {
+    const db = await seeded();
+    await updateRecord<Formulation>(db, 'formulations', 'f-pickle', { adoptedRevisionId: null });
+    await db.formulationRevisions.where('formulationId').equals('f-pickle').delete();
+    const view = (await preparationView(db, 'prep-pickle', KITCHEN))!;
+    expect(view.formulations.map((s) => s.formulation.id)).toEqual(['f-pickle']);
+    expect(view.revision).toBeNull();
+    expect(view.walk).toBeNull();
+    await expectIntegrity(db);
   });
 });
 

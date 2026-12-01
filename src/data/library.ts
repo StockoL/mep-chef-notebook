@@ -100,7 +100,8 @@ export async function preparationView(db: GusDatabase, preparationId: string, ki
   const inForce = resolveInForce(preparationId, [kitchenId], data);
   const wanted = options.formulationId ?? (inForce.status === 'resolved' ? inForce.formulationId : null);
   const reading = summaries.find((s) => s.formulation.id === wanted) ?? summaries[0] ?? null;
-  const revisionId = options.revisionId ?? reading?.formulation.adoptedRevisionId ?? null;
+  // Without an adopted revision (nothing chosen as current in Mep), the latest is read, marked as not adopted.
+  const revisionId = options.revisionId ?? reading?.formulation.adoptedRevisionId ?? reading?.revisions[0]?.id ?? null;
   const revision = revisionId ? ((data.revisions.get(revisionId) as FormulationRevision | undefined) ?? null) : null;
   const walk = reading && revision ? walkFormulation(reading.formulation.id, [kitchenId], data, { factor: options.factor ?? 1, revisionId: revision.id }) : null;
   const allergens = reading && revision ? formulationAllergens(reading.formulation.id, kitchenId, data, revision.id) : null;
