@@ -2,13 +2,14 @@
 #   push to gus        → the stable testing origin: a `test` build (database gus-test), branch gus
 #   push to gus/**     → a throwaway preview: a `preview` build (database gus-preview), its own origin
 # Production is never built or deployed here: that needs explicit approval (S10c, O-1).
-# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and a Pages
-# project named gus-test whose production branch is `gus`. Until they exist, this skips.
+# Uses the repository secrets CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID.
+# The token is only ever passed to Cloudflare's API and wrangler; it's never printed.
 name: Gus deploy (testing host)
 
 on:
   push:
     branches: [gus, 'gus/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,6 +25,11 @@ jobs:
     env:
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
       KIND: ${{ github.ref_name == 'gus' && 'test' || 'preview' }}
+      PROJECT: gus-test
+    # The deployment's address is published on GitHub (Deployments), so it can be read without credentials.
+    environment:
+      name: ${{ github.ref_name == 'gus' && 'gus-test' || 'gus-preview' }}
+      url: ${{ steps.address.outputs.url }}
     steps:
       - name: Cloudflare not set up yet
         if: env.HAS_CLOUDFLARE != 'true'
@@ -41,6 +47,44 @@ jobs:
       # Never ship a build whose checks fail.
       - run: npm test
         if: env.HAS_CLOUDFLARE == 'true'
+
+      # Bootstrap (narrow): make sure the Pages project exists and its production branch is `gus`,
+      # so pushes to gus land on the stable testing origin. Creates or corrects nothing else.
+      - name: Ensure the Pages project exists with production branch gus
+        id: address
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/pages/projects"
+          call() { curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer ${CF_TOKEN}" -H 'Content-Type: application/json' "$@"; }
+          code=$(call "${api}/${PROJECT}")
+          if [ "$code" = "404" ]; then
+            echo "Project ${PROJECT} doesn't exist yet: creating it with production branch gus."
+            code=$(call -X POST "${api}" --data "{\"name\":\"${PROJECT}\",\"production_branch\":\"gus\"}")
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::Cloudflare answered ${code}: $(jq -c '.errors' project.json)"
+            exit 1
+          fi
+          branch=$(jq -r '.result.production_branch' project.json)
+          if [ "$branch" != "gus" ]; then
+            echo "Production branch is '${branch}': setting it to gus."
+            code=$(call -X PATCH "${api}/${PROJECT}" --data '{"production_branch":"gus"}')
+            [ "$code" = "200" ] || { echo "::error::Couldn't set the production branch (${code}): $(jq -c '.errors' project.json)"; exit 1; }
+          fi
+          subdomain=$(jq -r '.result.subdomain' project.json)
+          echo "Project ${PROJECT}: production branch $(jq -r '.result.production_branch' project.json), address https://${subdomain}"
+          if [ "${GITHUB_REF_NAME}" = "gus" ]; then
+            echo "url=https://${subdomain}" >> "$GITHUB_OUTPUT"
+          else
+            alias=$(echo "${GITHUB_REF_NAME}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g')
+            echo "url=https://${alias}.${subdomain}" >> "$GITHUB_OUTPUT"
+          fi
+          rm -f project.json
+
       - name: Build (${{ env.KIND }})
         if: env.HAS_CLOUDFLARE == 'true'
         run: npm run build
@@ -52,4 +96,28 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=gus-test --branch=${{ github.ref_name }}
+          command: pages deploy dist --project-name=${{ env.PROJECT }} --branch=${{ github.ref_name }}
+
+      # The full deployment verification (scripts/verify-deployment.mjs) on the stable testing origin.
+      - name: Install Chromium for the verification
+        if: env.HAS_CLOUDFLARE == 'true' && github.ref_name == 'gus'
+        run: npx playwright install --with-deps chromium
+      - name: Verify the testing origin
+        if: env.HAS_CLOUDFLARE == 'true' && github.ref_name == 'gus'
+        env:
+          CI: 'true'
+          ORIGIN: ${{ steps.address.outputs.url }}
+        run: |
+          # Wait until the new build is being served (its manifest names the test build).
+          for i in $(seq 1 30); do
+            if curl -fsS "${ORIGIN}/manifest.webmanifest" | grep -q '"Gus (test)"'; then break; fi
+            sleep 5
+          done
+          node scripts/verify-deployment.mjs "${ORIGIN}" | tee verification.txt
+          {
+            echo '### Testing origin verification'
+            echo
+            echo '```'
+            cat verification.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
