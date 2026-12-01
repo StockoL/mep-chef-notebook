@@ -1,9 +1,8 @@
 /**
- * Regression fixtures for the D100 resolution hierarchy, as decided on
- * 1 Dec 2026 (S1 D-1 to D-3). Eligibility for automatic resolution: not
- * archived, not experimental, an adopted revision, and established (or the
- * Mep compatibility rule). Tier 4's "personal" is still the interim reading of
- * `restriction` until the D-4 applicability amendment is approved.
+ * Regression fixtures for the D100 resolution hierarchy as amended by D122
+ * (eligibility: not archived, not experimental, adopted, and established or the
+ * Mep compatibility rule) and D123 (tier 4 reads personal practice, never the
+ * disclosure restriction).
  */
 import { describe, expect, it } from 'vitest';
 import type { Formulation, FormulationChoice, FormulationChoiceSuggestion, FormulationLegacy } from '../culinary/types';
@@ -13,13 +12,15 @@ const KITCHEN = 'kitchen-a';
 const OTHER = 'kitchen-b';
 
 function f(id: string, extra: Partial<Formulation> = {}): Formulation {
-  return { id, preparationId: 'prep', name: '', restriction: 'personal', kitchenId: null, sourceRefs: [], derivedFrom: null, development: 'established', labelIds: [], note: '', batchLimit: null, adoptedRevisionId: `${id}-r1`, archivedAt: null, legacy: null, ...extra };
+  return { id, preparationId: 'prep', name: '', restriction: 'personal', kitchenId: null, personalPractice: null, sourceRefs: [], derivedFrom: null, development: 'established', labelIds: [], note: '', batchLimit: null, adoptedRevisionId: `${id}-r1`, archivedAt: null, legacy: null, ...extra };
 }
 const fromMep = (sourceCategory: FormulationLegacy['sourceCategory'], readiness: FormulationLegacy['readiness'] = null): Partial<Formulation> => ({ development: null, legacy: { sourceCategory, readiness, attributionText: null } });
 const choose = (formulationId: string, contextId = KITCHEN, preparationId = 'prep'): FormulationChoice => ({ id: `c-${formulationId}`, contextKind: 'kitchen', contextId, preparationId, formulationId, chosenAt: '2026-12-01' });
 const suggest = (formulationId: string, contextId = KITCHEN): FormulationChoiceSuggestion => ({ id: `s-${formulationId}`, contextId, preparationId: 'prep', formulationId, origin: 'mep-import' });
 const data = (formulations: Formulation[], choices: FormulationChoice[] = [], suggestions: FormulationChoiceSuggestion[] = []): InForceData => ({ formulations, choices, suggestions });
 const inKitchen = (d: InForceData) => resolveInForce('prep', [KITCHEN], d);
+/** Established as the chef's personal practice (D123). */
+const mine: Partial<Formulation> = { personalPractice: true };
 
 describe('eligibility (D-1, D-2, D-3)', () => {
   it('needs: not archived, not experimental, an adopted revision, established or the Mep rule', () => {
@@ -55,7 +56,7 @@ describe('eligibility (D-1, D-2, D-3)', () => {
 
 describe('the hierarchy', () => {
   it('1. a valid explicit choice decides, even over a sole kitchen formulation', () => {
-    expect(inKitchen(data([f('house', { kitchenId: KITCHEN, restriction: 'workplace' }), f('own')], [choose('own')]))).toMatchObject({ status: 'resolved', formulationId: 'own', via: 'choice' });
+    expect(inKitchen(data([f('house', { kitchenId: KITCHEN, restriction: 'workplace' }), f('own', mine)], [choose('own')]))).toMatchObject({ status: 'resolved', formulationId: 'own', via: 'choice' });
   });
 
   it('1. an adopted experimental formulation can be chosen deliberately', () => {
@@ -74,12 +75,12 @@ describe('the hierarchy', () => {
   });
 
   it('2. the sole eligible kitchen formulation resolves; a personal one does not compete', () => {
-    expect(inKitchen(data([f('house', { kitchenId: KITCHEN, restriction: 'workplace' }), f('own')]))).toMatchObject({ status: 'resolved', formulationId: 'house', via: 'single-candidate' });
+    expect(inKitchen(data([f('house', { kitchenId: KITCHEN, restriction: 'workplace' }), f('own', mine)]))).toMatchObject({ status: 'resolved', formulationId: 'house', via: 'single-candidate' });
   });
 
   it('2. a sole experimental kitchen formulation is not automatic: the personal tier applies instead', () => {
     expect(inKitchen(data([f('trial', { kitchenId: KITCHEN, development: 'experimental' })]))).toMatchObject({ status: 'unresolved', reason: 'none-eligible', candidates: ['trial'] });
-    expect(inKitchen(data([f('trial', { kitchenId: KITCHEN, development: 'experimental' }), f('own')]))).toMatchObject({ status: 'resolved', formulationId: 'own' });
+    expect(inKitchen(data([f('trial', { kitchenId: KITCHEN, development: 'experimental' }), f('own', mine)]))).toMatchObject({ status: 'resolved', formulationId: 'own' });
   });
 
   it('2. ineligible kitchen formulations don’t make the eligible one ambiguous', () => {
@@ -93,20 +94,20 @@ describe('the hierarchy', () => {
   });
 
   it('3. several eligible kitchen formulations alongside a personal one need an explicit choice', () => {
-    const d = data([f('a', { kitchenId: KITCHEN, restriction: 'workplace' }), f('b', { kitchenId: KITCHEN, restriction: 'personal' }), f('own')], [], [suggest('b')]);
+    const d = data([f('a', { kitchenId: KITCHEN, restriction: 'workplace' }), f('b', { kitchenId: KITCHEN, restriction: 'personal' }), f('own', mine)], [], [suggest('b')]);
     expect(inKitchen(d)).toMatchObject({ status: 'unresolved', reason: 'several', suggestionId: 'b' });
   });
 
   it('4. with no eligible kitchen formulation, the sole eligible personal one resolves; workplace from elsewhere is never assumed', () => {
-    expect(inKitchen(data([f('bistro', { kitchenId: OTHER, restriction: 'workplace' }), f('own')]))).toMatchObject({ status: 'resolved', formulationId: 'own' });
+    expect(inKitchen(data([f('bistro', { kitchenId: OTHER, restriction: 'workplace' }), f('own', mine)]))).toMatchObject({ status: 'resolved', formulationId: 'own' });
   });
 
   it('4. an experimental personal formulation never becomes the default by existing', () => {
-    expect(inKitchen(data([f('trial', { development: 'experimental' })]))).toMatchObject({ status: 'unresolved', reason: 'none-eligible' });
+    expect(inKitchen(data([f('trial', { development: 'experimental', ...mine })]))).toMatchObject({ status: 'unresolved', reason: 'none-eligible' });
   });
 
   it('5. several eligible personal formulations need a choice; Mep’s pick stays a suggestion', () => {
-    const result = inKitchen(data([f('one'), f('two')], [], [suggest('two')]));
+    const result = inKitchen(data([f('one', mine), f('two', mine)], [], [suggest('two')]));
     expect(result).toMatchObject({ status: 'unresolved', reason: 'several', suggestionId: 'two', candidates: ['one', 'two'] });
   });
 
@@ -117,7 +118,7 @@ describe('the hierarchy', () => {
   });
 
   it('a suggestion of a formulation that can’t be chosen isn’t offered', () => {
-    expect(inKitchen(data([f('a'), f('b'), f('unadopted', { adoptedRevisionId: null })], [], [suggest('unadopted')]))).toMatchObject({ status: 'unresolved', suggestionId: null });
+    expect(inKitchen(data([f('a', mine), f('b', mine), f('unadopted', { adoptedRevisionId: null, ...mine })], [], [suggest('unadopted')]))).toMatchObject({ status: 'unresolved', suggestionId: null });
   });
 });
 
@@ -136,6 +137,49 @@ describe('imported Mep formulations', () => {
   });
 });
 
-describe('applicability and restriction (D-4, awaiting the amendment)', () => {
-  it.todo('a formulation of the chef’s personal practice keeps a workplace restriction inherited from its sources, and still resolves in tier 4');
+describe('personal practice, independent of restriction and kitchen (D123)', () => {
+  it('a personal-practice formulation keeps a workplace restriction inherited from its sources, and resolves in tier 4', () => {
+    const own = f('own-from-house', { restriction: 'workplace', personalPractice: true, derivedFrom: { formulationId: 'house', revisionId: null, relation: 'adaptation', note: '' } });
+    const d = data([f('house', { kitchenId: OTHER, restriction: 'workplace' }), own]);
+    expect(inKitchen(d)).toMatchObject({ status: 'resolved', formulationId: 'own-from-house', via: 'single-candidate' });
+    expect(d.formulations.find((x) => x.id === 'own-from-house')!.restriction).toBe('workplace');
+  });
+
+  it('personal practice with a kitchen association: tier 2 in its kitchen, tier 4 elsewhere', () => {
+    const both = f('both', { kitchenId: OTHER, restriction: 'workplace', personalPractice: true });
+    expect(resolveInForce('prep', [OTHER], data([both]))).toMatchObject({ status: 'resolved', formulationId: 'both' });
+    expect(inKitchen(data([both]))).toMatchObject({ status: 'resolved', formulationId: 'both' });
+  });
+
+  it('personal practice without a kitchen association resolves in tier 4', () => {
+    expect(inKitchen(data([f('own', mine)]))).toMatchObject({ status: 'resolved', formulationId: 'own' });
+  });
+
+  it('not recorded and “no” never qualify, whatever the restriction says', () => {
+    for (const personalPractice of [null, false]) {
+      for (const restriction of ['personal', 'unknown', 'workplace'] as const) {
+        expect(inKitchen(data([f('x', { personalPractice, restriction })]))).toMatchObject({ status: 'unresolved', reason: 'none-eligible', candidates: ['x'] });
+      }
+    }
+  });
+
+  it('a “Not workplace material” restriction alone is no longer read as personal practice', () => {
+    expect(inKitchen(data([f('unrestricted', { restriction: 'personal', personalPractice: null })]))).toMatchObject({ status: 'unresolved' });
+  });
+
+  it('several eligible kitchen formulations alongside an eligible personal one: explicit choice', () => {
+    const d = data([f('a', { kitchenId: KITCHEN }), f('b', { kitchenId: KITCHEN }), f('own', mine)]);
+    expect(inKitchen(d)).toMatchObject({ status: 'unresolved', reason: 'several', candidates: ['a', 'b', 'own'] });
+  });
+
+  it('a personal formulation that is experimental, archived or unadopted is not automatic', () => {
+    expect(inKitchen(data([f('trial', { ...mine, development: 'experimental' })]))).toMatchObject({ status: 'unresolved' });
+    expect(inKitchen(data([f('old', { ...mine, archivedAt: '2026-11-30' })]))).toEqual({ status: 'none' });
+    expect(inKitchen(data([f('draft-only', { ...mine, adoptedRevisionId: null })]))).toMatchObject({ status: 'unresolved', candidates: [] });
+  });
+
+  it('only eligible personal formulations count: an ineligible one doesn’t make the eligible one ambiguous', () => {
+    const d = data([f('own', mine), f('trial', { ...mine, development: 'experimental' }), f('ref', { personalPractice: false })]);
+    expect(inKitchen(d)).toMatchObject({ status: 'resolved', formulationId: 'own' });
+  });
 });

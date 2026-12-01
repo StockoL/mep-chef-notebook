@@ -1,6 +1,6 @@
 /**
- * The formulation in force (GUS_ARCHITECTURE §4.4, D100 as clarified on
- * 1 Dec 2026). Pure.
+ * The formulation in force (GUS_ARCHITECTURE §4.4; D100 as amended by D122
+ * and D123). Pure.
  *
  * For each context in order (today: the current kitchen):
  *   1. a valid explicit operational choice for that context: the formulation
@@ -8,7 +8,9 @@
  *      deliberately chosen experimental formulation counts;
  *   2. otherwise the sole *eligible* formulation associated with that kitchen;
  *   3. several eligible kitchen formulations: unresolved, the chef chooses;
- *   4. no eligible kitchen formulation: the sole eligible personal formulation;
+ *   4. no eligible kitchen formulation: the sole eligible formulation of the
+ *      chef's personal practice (`personalPractice === true`; not recorded and
+ *      "no" never qualify, and disclosure restriction plays no part);
  *   5. several eligible personal formulations: unresolved, the chef chooses;
  *   6. none eligible: unresolved.
  * Several candidates are never decided by ownership, recency, order or priority.
@@ -18,10 +20,6 @@
  * experimental, with an adopted revision, and either recorded as established
  * or covered by the Mep compatibility rule (see `mepCompatible`). Not recorded
  * development is *not* established in general.
- *
- * Tier 4's "personal" still reads the `restriction` field: the separate
- * applicability dimension awaits approval (S1 D-4 amendment). Until then this
- * is the one known interim reading.
  */
 
 import type { Formulation, FormulationChoice, FormulationChoiceSuggestion, Id } from '../culinary/types';
@@ -81,7 +79,7 @@ export function resolveInForce(preparationId: Id, contexts: readonly (Id | null)
       if (choice && operational.some((f) => f.id === choice.formulationId)) return { status: 'resolved', formulationId: choice.formulationId, via: 'choice', contextId };
     }
     const here = contextId === null ? [] : eligible.filter((f) => f.kitchenId === contextId);
-    const candidates = here.length > 0 ? here : eligible.filter((f) => f.restriction === 'personal');
+    const candidates = here.length > 0 ? here : eligible.filter((f) => f.personalPractice === true);
     if (candidates.length === 1) return { status: 'resolved', formulationId: candidates[0]!.id, via: 'single-candidate', contextId };
     if (candidates.length > 1 && contextId === ordered[0]) reason = 'several';
   }

@@ -240,7 +240,7 @@ export function mapMepV14(backup: MepBackup): MappingResult {
     const detail = str(v.sourceDetail);
     if (detail) {
       const sourceId = importedId('source', String(v.id));
-      // Identity and ownership of a Mep source text are uncertain: never looser than unknown (§6).
+      // Identity and workplace status of a Mep source text are uncertain: never looser than unknown (§6).
       sources.push({ id: sourceId, kind: 'unknown', title: detail, restriction: strictest(restriction, 'unknown'), note: 'Recorded in Mep as the recipe’s source.', ...timestamps(v) });
       sourceRefs.push({ sourceId, locator: null });
     }
@@ -256,6 +256,9 @@ export function mapMepV14(backup: MepBackup): MappingResult {
       name: '',
       restriction,
       kitchenId: realKitchen(v.kitchenId),
+      // D123: "Mine" in Mep establishes the chef's personal practice; nothing else does.
+      // Not read from the workplace mark (disclosure), nor from a fork (derivation).
+      personalPractice: v.source === 'mine' ? true : null,
       sourceRefs,
       derivedFrom: forked ? { formulationId: forked, revisionId: null, relation: 'copy' as const, note: '' } : null,
       development: null,
@@ -433,7 +436,7 @@ export function mapMepV14(backup: MepBackup): MappingResult {
     } else if (OMITTED_SETTINGS.includes(key)) {
       count('settings', 'omitted');
     } else if (key === 'workplace.review' || key === 'workplace.unconfirmed') {
-      for (const id of Array.isArray(s.value) ? (s.value as string[]) : []) review.restrictionFlags.push({ formulationId: id, flag: key === 'workplace.review' ? 'Check whose recipe this is (copied from a workplace recipe)' : 'Whose this is wasn’t confirmed in Mep' });
+      for (const id of Array.isArray(s.value) ? (s.value as string[]) : []) review.restrictionFlags.push({ formulationId: id, flag: key === 'workplace.review' ? 'Check whether this is workplace material (copied from a workplace recipe)' : 'Workplace status wasn’t confirmed in Mep' });
       legacy.push(legacyRow('settings', key, 'superseded-setting', true, s, null, 'workplace'));
       count('settings', 'temporary-legacy');
     } else if (key === 'tidy.kept') {

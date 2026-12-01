@@ -19,7 +19,7 @@ import { displayQuantity } from '../../domain/quantity/format';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice } from '../../ui/primitives/Page';
 import { AllergenSummary } from './AllergenSummary';
-import { CHANGE_KIND_TEXT, formatDate, MEP_CATEGORY_TEXT, RESTRICTION_TEXT, SCALE_NOTE_TEXT, UNSCALED_TEXT } from './words';
+import { CHANGE_KIND_TEXT, formatDate, MEP_CATEGORY_TEXT, PERSONAL_PRACTICE_TEXT, RESTRICTION_TEXT, SCALE_NOTE_TEXT, UNSCALED_TEXT } from './words';
 
 const FACTORS: [number, string][] = [
   [0.5, '×½'],
@@ -116,11 +116,12 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
             return (
               <li key={f.id}>
                 <a class="formulation-card" href={here({ f: f.id, r: null })} aria-current={isReading ? 'true' : undefined}>
-                  <span class="formulation-card__name">{f.name || s.kitchenName || (f.restriction === 'personal' ? 'Your own' : 'Formulation')}</span>
+                  <span class="formulation-card__name">{f.name || s.kitchenName || (f.personalPractice === true ? 'Your practice' : 'Formulation')}</span>
                   <span class="formulation-card__facts">
                     {[
                       s.kitchenName ? `Kitchen: ${s.kitchenName}` : 'No kitchen',
                       RESTRICTION_TEXT[f.restriction],
+                      f.personalPractice === true ? PERSONAL_PRACTICE_TEXT.yes : f.personalPractice === false ? PERSONAL_PRACTICE_TEXT.no : null,
                       ...s.sources.map((src) => `Source: ${src.title}`),
                       ...s.labels,
                       f.development ? (f.development === 'experimental' ? 'Experimental' : 'Established') : null,
@@ -146,7 +147,10 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
                 : view.inForce.candidates.length > 0
                   ? `No formulation is in force in ${kitchenName}: none can be used here automatically. Choose one to use it here.`
                   : `No formulation is in force in ${kitchenName}: none has an adopted revision yet.`}
-            {view.inForce.suggestionId && ` Mep used ${view.formulations.find((s) => s.formulation.id === (view.inForce as { suggestionId: string }).suggestionId)?.kitchenName ?? 'one of them'}; that’s only a suggestion.`}
+            {view.inForce.suggestionId &&
+              (view.inForce.suggestionId === reading?.formulation.id
+                ? ' Mep used this one here; that’s only a suggestion.'
+                : ` Mep used ${view.formulations.find((s) => s.formulation.id === (view.inForce as { suggestionId: string }).suggestionId)?.kitchenName ?? 'another one'}’s; that’s only a suggestion.`)}
           </Notice>
         )}
         {kitchenId && reading && inForceId !== reading.formulation.id && isOperational(reading.formulation) && (

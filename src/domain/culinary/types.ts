@@ -66,10 +66,18 @@ export interface Formulation {
   id: Id;
   preparationId: Id;
   name: string;
-  /** Ownership and disclosure (§7.4). Never inferred from kitchen, source or labels. */
+  /** Disclosure restriction (§7.4, D112). Never inferred from kitchen, source, labels or personal practice. */
   restriction: Restriction;
-  /** Kitchen association and historical context; not ownership, not a disclosure rule. */
+  /** Kitchen association and historical context. Not a disclosure rule; independent of personal practice. */
   kitchenId: Id | null;
+  /**
+   * Part of the chef's personal culinary practice (D123): true = established as theirs,
+   * false = deliberately established as not, null = not recorded (never a "no").
+   * Used only by D100's personal tier. Not ownership, not a disclosure permission, not
+   * a rights statement; never derived from restriction or derivation. Editable metadata:
+   * changing it makes no revision.
+   */
+  personalPractice: boolean | null;
   sourceRefs: SourceRef[];
   derivedFrom: Derivation | null;
   /** Recorded by the chef; null is legitimate (not recorded). */

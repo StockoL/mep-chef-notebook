@@ -8,7 +8,7 @@
 import { culinaryData, type CulinaryData } from '../domain/formulations/walk';
 import { isOperational } from '../domain/formulations/inForce';
 import { createRecord, tombstone, updateRecord } from './records';
-import type { FormulationChoice, GusDatabase } from './schema';
+import type { Formulation, FormulationChoice, GusDatabase } from './schema';
 
 const live = <T extends { deletedAt: string | null }>(rows: T[]) => rows.filter((r) => !r.deletedAt);
 
@@ -60,3 +60,18 @@ export async function clearFormulationChoice(db: GusDatabase, kitchenId: string,
   if (existing) await tombstone(db, 'formulationChoices', existing.id);
 }
 
+
+/**
+ * Records whether a formulation is part of the chef's personal practice (D123):
+ * yes, no, or not recorded. Editable metadata: an ordinary record change (its
+ * version vector moves, for synchronisation), never a new revision and never a
+ * re-adoption. It changes no restriction and grants no disclosure. The editing
+ * control arrives with S2's editors.
+ */
+export async function setPersonalPractice(db: GusDatabase, formulationId: string, value: boolean | null): Promise<void> {
+  await db.transaction('rw', [db.meta, db.formulations], async () => {
+    const formulation = await db.formulations.get(formulationId);
+    if (!formulation || formulation.deletedAt) throw new ChoiceError('That formulation no longer exists.');
+    if (formulation.personalPractice !== value) await updateRecord<Formulation>(db, 'formulations', formulationId, { personalPractice: value });
+  });
+}

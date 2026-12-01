@@ -107,6 +107,7 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
     if (!preparationIds.has(f.preparationId)) report('formulations', f.id, `preparation ${f.preparationId} is missing`);
     if (!RESTRICTIONS.has(f.restriction)) report('formulations', f.id, `unknown restriction "${f.restriction}"`);
     if (f.kitchenId && !kitchenIds.has(f.kitchenId)) report('formulations', f.id, `kitchen ${f.kitchenId} is missing`);
+    if (f.personalPractice !== true && f.personalPractice !== false && f.personalPractice !== null) report('formulations', f.id, 'personal practice must be yes, no or not recorded');
     if (f.adoptedRevisionId) {
       const adopted = revisionById.get(f.adoptedRevisionId);
       if (!adopted) report('formulations', f.id, `adopted revision ${f.adoptedRevisionId} is missing`);

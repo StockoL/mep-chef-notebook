@@ -16,6 +16,7 @@ import { rebuildIndexes } from '../indexes';
 import { checkIntegrity } from '../integrity';
 import { sha256Hex } from '../mediaStore';
 import { RECORD_TABLES, SCHEMA_VERSION, type GusDatabase } from '../schema';
+import { upgradeRows } from '../rowFixes';
 import {
   BACKUP_FORMAT,
   BACKUP_FORMAT_VERSION,
@@ -157,11 +158,14 @@ export async function restoreBackup(target: GusDatabase, source: BackupSource, o
   const missing = finalManifest.media.filter((m) => !mediaSeen.has(m.hash));
   if (missing.length) throw new BackupError('media-missing', `${missing.length} photo or recording file(s) are missing from the backup.`);
 
+  // A backup from an earlier schema gets the same row fixes as a database upgrade.
+  const tables = Object.fromEntries(Object.entries(finalData.tables).map(([name, rows]) => [name, upgradeRows(name, rows ?? [], finalManifest.schemaVersion)]));
+
   // Records, then identity, in one transaction.
   const notebook = { ...finalData.notebook, epoch: options.newEpoch ? crypto.randomUUID() : finalData.notebook.epoch };
   await target.transaction('rw', [target.meta, ...RECORD_TABLES.map((name) => target.table(name))], async () => {
     for (const name of RECORD_TABLES) {
-      const rows = finalData.tables[name];
+      const rows = tables[name];
       if (rows?.length) await target.table(name).bulkAdd(rows);
     }
     await target.meta.put({ key: 'notebook', value: notebook });

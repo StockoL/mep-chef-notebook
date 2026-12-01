@@ -4,15 +4,19 @@ import type { UnscaledReason } from '../../domain/formulations/walk';
 import type { ScaleNote } from '../../domain/quantity/format';
 import type { Restriction } from '../../domain/restriction/restriction';
 
+/** Disclosure restriction only (D112): never ownership, never rights. */
 export const RESTRICTION_TEXT: Record<Restriction, string> = {
   workplace: 'Workplace material',
-  personal: 'Your own',
-  unknown: 'Whose it is isn’t known yet',
+  personal: 'Not workplace material',
+  unknown: 'Workplace status not known yet',
 };
+
+/** Personal practice (D123). Not recorded says nothing: it isn't a "no". */
+export const PERSONAL_PRACTICE_TEXT = { yes: 'Your personal practice', no: 'Not your personal practice' } as const;
 
 export const MEP_CATEGORY_TEXT: Record<string, string> = {
   house: 'a house recipe',
-  mine: 'your own',
+  mine: '“Mine”',
   book: 'from a book',
   idea: 'an idea',
 };

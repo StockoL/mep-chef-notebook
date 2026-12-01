@@ -95,6 +95,7 @@ function formulation(id: Id, preparationId: Id, extra: Partial<Formulation>): Fo
     name: '',
     restriction: 'personal',
     kitchenId: null,
+    personalPractice: null,
     sourceRefs: [],
     derivedFrom: null,
     // Recorded as established: not-recorded development is eligible only under the Mep rule (D100, D-3).
@@ -129,21 +130,21 @@ function revision(id: Id, formulationId: Id, lines: IngredientLine[], yieldText:
 
 export const formulations: Formulation[] = [
   formulation('f-stock', 'prep-stock', { kitchenId: KITCHEN, restriction: 'workplace' }),
-  formulation('f-peppers', 'prep-peppers', {}),
+  formulation('f-peppers', 'prep-peppers', { personalPractice: true }),
   // Alternative formulations of Romesco: one per kitchen, and the chef's own.
   formulation('f-romesco-kitchen', 'prep-romesco', { kitchenId: KITCHEN, restriction: 'workplace', adoptedRevisionId: 'f-romesco-kitchen-r2' }),
   formulation('f-romesco-bistro', 'prep-romesco', { kitchenId: BISTRO, restriction: 'workplace' }),
-  formulation('f-romesco-own', 'prep-romesco', { restriction: 'personal' }),
+  formulation('f-romesco-own', 'prep-romesco', { restriction: 'personal', personalPractice: true }),
   formulation('f-dressing', 'prep-dressing', { kitchenId: KITCHEN, restriction: 'workplace' }),
   // An incomplete workplace recipe: no yield, quantities missing.
   formulation('f-pickle', 'prep-pickle', { kitchenId: KITCHEN, restriction: 'workplace' }),
-  // Two personal formulations, neither associated with a kitchen: unresolved.
-  formulation('f-hollandaise-classic', 'prep-hollandaise', {}),
-  formulation('f-hollandaise-brown', 'prep-hollandaise', { development: 'experimental' }),
-  formulation('f-hollandaise-lemon', 'prep-hollandaise', {}),
+  // Personal practice, no kitchen: two eligible (unresolved) and an experiment (never automatic).
+  formulation('f-hollandaise-classic', 'prep-hollandaise', { personalPractice: true }),
+  formulation('f-hollandaise-brown', 'prep-hollandaise', { development: 'experimental', personalPractice: true }),
+  formulation('f-hollandaise-lemon', 'prep-hollandaise', { personalPractice: true }),
   // A cycle, as imported data could contain.
-  formulation('f-brown', 'prep-brown', {}),
-  formulation('f-demi', 'prep-demi', {}),
+  formulation('f-brown', 'prep-brown', { personalPractice: true }),
+  formulation('f-demi', 'prep-demi', { personalPractice: true }),
 ];
 
 export const revisions: FormulationRevision[] = [

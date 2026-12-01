@@ -17,13 +17,14 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type * as C from '../domain/culinary/types';
 import type { Restriction } from '../domain/restriction/restriction';
+import { fixFormulationV3 } from './rowFixes';
 
 /**
  * The current schema version. Separate from the app version and the backup-format version (§8.5).
  *   1  S0: meta, settings, media, blobs, runs
  *   2  S1: the culinary core, legacy records, the import map, derived indexes
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** A change by one device: its id and its counter at that change (CONTINUITY.md §4). */
 export interface Dot {
@@ -270,5 +271,9 @@ export class GusDatabase extends Dexie {
       ingredientUses: 'id, ingredientId, ownerId',
       preparationUses: 'id, preparationId, ownerId',
     });
+    // S1 (D123): formulations gain personalPractice, not indexed. Same fix as restoring an older backup.
+    this.version(3)
+      .stores({})
+      .upgrade((tx) => tx.table('formulations').toCollection().modify((row: Record<string, unknown>) => void fixFormulationV3(row)));
   }
 }

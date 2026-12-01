@@ -9,7 +9,7 @@ import { rebuildIndexes, updateIndexesForFormulation } from './indexes';
 import { checkIntegrity } from './integrity';
 import { preparationView } from './library';
 import { updateRecord } from './records';
-import { DERIVED_TABLES, RECORD_TABLES, type Formulation, type FormulationRevision, type GusDatabase } from './schema';
+import { DERIVED_TABLES, RECORD_TABLES, SCHEMA_VERSION, type Formulation, type FormulationRevision, type GusDatabase } from './schema';
 import { emptyDatabase, expectIntegrity, freshDatabase, seedDifficultCases } from './testing';
 
 const opened: GusDatabase[] = [];
@@ -146,8 +146,8 @@ describe('the integrity checker knows the culinary rules', () => {
   });
 });
 
-describe('schema upgrade (v1 → v2)', () => {
-  it('an S0 notebook opens under schema 2 with everything kept, and the new tables empty', async () => {
+describe('schema upgrade (v1 → current)', () => {
+  it('an S0 notebook opens under the current schema with everything kept, and the new tables empty', async () => {
     const { default: Dexie } = await import('dexie');
     const name = `gus-unit-upgrade-${crypto.randomUUID()}`;
     const v1 = new Dexie(name);
@@ -162,7 +162,7 @@ describe('schema upgrade (v1 → v2)', () => {
     const v2 = new GusDatabase(name);
     opened.push(v2);
     await v2.open();
-    expect(v2.verno).toBe(2);
+    expect(v2.verno).toBe(SCHEMA_VERSION);
     expect((await v2.settings.get('units'))?.value).toBe('metric');
     expect(await v2.preparations.count()).toBe(0);
     await expectIntegrity(v2);
