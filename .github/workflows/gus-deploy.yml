@@ -34,7 +34,8 @@ jobs:
       - name: Cloudflare not set up yet
         if: env.HAS_CLOUDFLARE != 'true'
         run: |
-          echo "::notice::Skipped: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy to the testing host."
+          # Says only whether each secret is visible to this job (true/false), never its value.
+          echo "::notice::Skipped: CLOUDFLARE_API_TOKEN visible=${{ secrets.CLOUDFLARE_API_TOKEN != '' }}, CLOUDFLARE_ACCOUNT_ID visible=${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}. Both must be repository secrets (Settings → Secrets and variables → Actions → Repository secrets)."
       - uses: actions/checkout@v7
         if: env.HAS_CLOUDFLARE == 'true'
       - uses: actions/setup-node@v7
