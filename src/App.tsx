@@ -10,6 +10,7 @@ import { DEPLOYMENT, DEPLOYMENT_NOTICE } from './config/deployment';
 import { CaptureDialog } from './features/capture/CaptureDialog';
 import { JournalScreen, KitchenScreen, LibraryScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
 import { CompositionsScreen } from './features/dev/CompositionsScreen';
+import { ToolsScreen } from './features/dev/ToolsScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { readStored, writeStored } from './platform/storage';
 import { AppShell, type Destination } from './ui/shell/AppShell';
@@ -62,6 +63,7 @@ function Shell() {
         <Route path="/settings" component={SettingsScreen} />
         {/* The layout check never exists in production builds. */}
         <Route path="/dev/compositions" component={DEPLOYMENT === 'production' ? NotFoundScreen : CompositionsScreen} />
+        <Route path="/dev/tools" component={DEPLOYMENT === 'production' ? NotFoundScreen : ToolsScreen} />
         <Route default component={NotFoundScreen} />
       </Router>
       <CaptureDialog open={capturing} onClose={() => setCapturing(false)} />

@@ -20,6 +20,10 @@ import { Notice, PageHeading } from '../../ui/primitives/Page';
 
 type Status = { tone: 'success' | 'danger' | 'info'; text: string } | null;
 
+function seconds(started: number): string {
+  return `${((performance.now() - started) / 1000).toFixed(1)} s`;
+}
+
 function megabytes(bytes: number | null): string {
   return bytes === null ? 'not known' : `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
@@ -38,6 +42,7 @@ export function SettingsScreen() {
   const backUp = async () => {
     setBusy(true);
     setBackupStatus({ tone: 'info', text: 'Backing up…' });
+    const started = performance.now();
     try {
       const outcome = await backUpNotebook(notebook, __APP_VERSION__);
       if (outcome.kind === 'cancelled') setBackupStatus(null);
@@ -46,7 +51,7 @@ export function SettingsScreen() {
         const total = Object.values(c).reduce((a, b) => a + b, 0);
         setBackupStatus({
           tone: 'success',
-          text: `Backup ${outcome.streamed ? 'saved' : 'downloaded'}: ${total} records and ${media.length} media files. Check it below to be sure it can be restored.`,
+          text: `Backup ${outcome.streamed ? 'saved' : 'downloaded'} in ${seconds(started)}: ${total} records and ${media.length} media files. Check it below to be sure it can be restored.`,
         });
       }
     } catch (error) {
@@ -60,13 +65,14 @@ export function SettingsScreen() {
     if (!file) return;
     setBusy(true);
     setCheckStatus({ tone: 'info', text: `Checking ${file.name}…` });
+    const started = performance.now();
     try {
       const outcome: VerifyOutcome = await verifyBackupFile(file);
       setCheckStatus(
         outcome.ok
           ? {
               tone: 'success',
-              text: `${file.name} is complete and can be restored: ${Object.values(outcome.result.counts).reduce((a, b) => a + b, 0)} records and ${outcome.result.mediaRestored} media files, every file checked.`,
+              text: `${file.name} is complete and can be restored (checked in ${seconds(started)}): ${Object.values(outcome.result.counts).reduce((a, b) => a + b, 0)} records and ${outcome.result.mediaRestored} media files, every file checked.`,
             }
           : { tone: 'danger', text: `${file.name} can’t be trusted: ${outcome.message}` },
       );
@@ -160,9 +166,14 @@ export function SettingsScreen() {
           <dd>{hasWebLocks() ? 'Available' : 'Not available in this browser'}</dd>
         </dl>
         {DEPLOYMENT !== 'production' && (
-          <p>
-            <a href="/dev/compositions">Check the screen layouts</a>
-          </p>
+          <ul class="flow" role="list">
+            <li>
+              <a href="/dev/compositions">Check the screen layouts</a>
+            </li>
+            <li>
+              <a href="/dev/tools">Testing tools</a>
+            </li>
+          </ul>
         )}
       </section>
     </Focused>

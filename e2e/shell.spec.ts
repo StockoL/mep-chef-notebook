@@ -8,6 +8,7 @@ const SCREENS = [
   { path: '/kitchen', heading: 'Kitchen' },
   { path: '/settings', heading: 'Settings' },
   { path: '/dev/compositions', heading: 'Screen layouts' },
+  { path: '/dev/tools', heading: 'Testing tools' },
 ];
 
 test.describe('the shell', () => {

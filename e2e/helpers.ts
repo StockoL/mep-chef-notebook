@@ -3,6 +3,8 @@ import { expect, type Page } from '@playwright/test';
 
 /** Runs axe (WCAG 2.x A and AA rules). A clean run is not a conformance claim (directive §25). */
 export async function expectNoAxeViolations(page: Page, label: string): Promise<void> {
+  // Judge the settled screen: entrance animations (a notice fading in) would otherwise be caught half-way.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} × ${v.help}`);
   expect(summary, `axe at ${label}`).toEqual([]);

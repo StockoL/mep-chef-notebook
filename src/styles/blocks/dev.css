@@ -23,3 +23,13 @@
   background-color: var(--color-surface-sunken);
   font-weight: var(--weight-semibold);
 }
+
+.tools-log {
+  max-block-size: 20rem;
+  overflow: auto;
+  padding: var(--space-2xs);
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  white-space: pre-wrap;
+}
