@@ -21,7 +21,7 @@ test.describe('testing tools (device checks)', () => {
     await expect(page.getByRole('status').filter({ hasText: /Backup downloaded in \d+\.\d s: \d+ records and 25 media files/ })).toBeVisible();
     const saved = testInfo.outputPath('synthetic.zip');
     await download.saveAs(saved);
-    await page.locator('input[type="file"]').setInputFiles(saved);
+    await page.locator('section[aria-labelledby="backups"] input[type="file"]').setInputFiles(saved);
     await expect(page.getByRole('status').filter({ hasText: /complete and can be restored \(checked in \d+\.\d s\)/ })).toBeVisible({ timeout: 30_000 });
 
     // Remove it all again.

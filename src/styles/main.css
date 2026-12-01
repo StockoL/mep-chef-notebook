@@ -22,3 +22,4 @@
 @import './blocks/regions.css' layer(blocks);
 @import './blocks/page.css' layer(blocks);
 @import './blocks/dev.css' layer(blocks);
+@import './blocks/library.css' layer(blocks);

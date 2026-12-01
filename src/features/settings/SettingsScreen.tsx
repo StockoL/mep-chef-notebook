@@ -15,6 +15,7 @@ import { readNotebookIdentity } from '../../data/records';
 import { hasWebLocks } from '../../platform/locks';
 import { requestPersistence, storageState } from '../../platform/storagePersistence';
 import { Focused } from '../../ui/compositions/Compositions';
+import { MepImportSection } from './MepImportSection';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
 
@@ -127,6 +128,8 @@ export function SettingsScreen() {
           {checkStatus && <Notice tone={checkStatus.tone}>{checkStatus.text}</Notice>}
         </div>
       </section>
+
+      <MepImportSection />
 
       <section class="flow settings-section" aria-labelledby="storage">
         <h2 id="storage" class="section-label">Storage on this device</h2>

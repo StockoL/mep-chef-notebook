@@ -30,16 +30,6 @@ export function TodayScreen() {
   );
 }
 
-export function LibraryScreen() {
-  return (
-    <Placeholder
-      title="Library"
-      holds="The library will hold preparations, their formulations and revisions, ingredients, dishes, techniques and sources."
-      arrives="Reading preparations and ingredients comes first, with importing a Mep backup."
-    />
-  );
-}
-
 export function JournalScreen() {
   return (
     <Placeholder

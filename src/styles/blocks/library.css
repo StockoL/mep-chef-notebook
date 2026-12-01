@@ -1,0 +1,191 @@
+/* BLOCK: LIBRARY (src/features/library): lists, records, recipes. Semantic tokens only. */
+
+.library-list__kitchen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.library-list__lists > .button[aria-pressed='true'],
+.scale-control > .button[aria-current='true'] {
+  background-color: var(--color-text);
+  color: var(--color-text-inverse);
+  border-color: var(--color-text);
+}
+
+.record-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.record-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding: var(--space-3xs) var(--space-2xs);
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.record-row[aria-current='page'] {
+  background-color: var(--color-surface-sunken);
+}
+
+.record-row__name {
+  font-weight: var(--weight-medium);
+}
+
+.record-row__detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+@media (hover: hover) {
+  .record-row:hover {
+    background-color: var(--color-surface-sunken);
+  }
+}
+
+.record__kind {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.record__name {
+  margin-block-start: var(--space-3xs);
+  font-size: var(--heading-1);
+}
+
+.formulation-list {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.formulation-card {
+  display: grid;
+  gap: var(--space-3xs);
+  min-block-size: var(--tap);
+  padding: var(--space-2xs) var(--space-s);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.formulation-card[aria-current='true'] {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-sunken);
+}
+
+.formulation-card__name {
+  font-weight: var(--weight-semibold);
+}
+
+.formulation-card__facts {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.recipe-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-line {
+  display: grid;
+  grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr);
+  gap: var(--space-2xs);
+  padding-block: var(--space-3xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.recipe-line__quantity {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  text-align: end;
+}
+
+.recipe-line__state {
+  color: var(--color-text-muted);
+}
+
+.recipe-line__note {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.recipe-line__note--limit {
+  color: var(--color-status-warning-text);
+}
+
+.recipe-line__nested > summary {
+  min-block-size: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-link);
+}
+
+.recipe-line__nested .recipe-lines {
+  margin-inline-start: var(--space-s);
+  border-inline-start: 2px solid var(--color-border);
+  padding-inline-start: var(--space-2xs);
+}
+
+.method-steps {
+  padding-inline-start: var(--space-m);
+}
+
+.method-steps > li + li {
+  margin-block-start: var(--space-2xs);
+}
+
+.history-list,
+.link-list,
+.allergen-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.history-list > li,
+.link-list > li {
+  min-block-size: var(--tap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3xs);
+}
+
+.report-section > summary {
+  min-block-size: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+}
+
+.legacy-item {
+  padding-block: var(--space-2xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+/* At 320 px or large text, quantities sit above their ingredient. */
+@media (max-width: 22em) {
+  .recipe-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recipe-line__quantity {
+    text-align: start;
+  }
+}

@@ -420,7 +420,9 @@ export function mapMepV14(backup: MepBackup): MappingResult {
   for (const s of rows('settings')) {
     const key = String(s.key);
     if (key === 'place') {
-      place = realKitchen(s.value);
+      // Mep stored { kitchenId } (and, earlier, the bare id).
+      const value = s.value as { kitchenId?: unknown } | string | null;
+      place = realKitchen(typeof value === 'object' && value !== null ? value.kitchenId : value);
       count('settings', 'fully-mapped');
     } else if (OMITTED_SETTINGS.includes(key)) {
       count('settings', 'omitted');

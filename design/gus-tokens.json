@@ -290,8 +290,8 @@
     "default-border-hover": "{color.border-strong}"
   },
   "link": {
-    "$purpose": "Decoration of unstyled anchors: underlined always, or only on hover.",
-    "decoration": "none",
+    "$purpose": "Decoration of unstyled anchors. Underlined (S1): a link inside a sentence must not differ by colour alone (WCAG 1.4.1). Navigation, lists and cards style their own links.",
+    "decoration": "underline",
     "decoration-hover": "underline"
   },
   "measure": {

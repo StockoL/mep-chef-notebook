@@ -21,7 +21,7 @@ test.describe('backing up and checking the backup', () => {
     const saved = testInfo.outputPath('backup.zip');
     await download.saveAs(saved);
 
-    await page.locator('input[type="file"]').setInputFiles(saved);
+    await page.locator('section[aria-labelledby="backups"] input[type="file"]').setInputFiles(saved);
     await expect(page.getByRole('status').filter({ hasText: 'is complete and can be restored' })).toBeVisible();
 
     // Change the records without updating the manifest, as damage or tampering would, and check again.
@@ -29,7 +29,7 @@ test.describe('backing up and checking the backup', () => {
     files['data.json'] = strToU8(strFromU8(files['data.json']!).replace('"tables"', '"tables" '));
     const damagedPath = testInfo.outputPath('damaged.zip');
     writeFileSync(damagedPath, zipSync({ 'manifest.json': files['manifest.json']!, 'data.json': files['data.json']! }));
-    await page.locator('input[type="file"]').setInputFiles(damagedPath);
+    await page.locator('section[aria-labelledby="backups"] input[type="file"]').setInputFiles(damagedPath);
     await expect(page.getByRole('alert').filter({ hasText: 'can’t be trusted' })).toBeVisible();
   });
 });

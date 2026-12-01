@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { App } from './App';
-import { startNotebook } from './app/notebook';
+import { recoverImportRuns } from './app/migration/importMepBackup';
+import { notebook, startNotebook } from './app/notebook';
 import { setUpServiceWorker } from './platform/serviceWorker';
 // Vite bundles the stylesheet and adds a <link> to the page.
 import './styles/main.css';
@@ -9,6 +10,8 @@ async function start() {
   const root = document.getElementById('app')!;
   try {
     await startNotebook();
+    // An import interrupted last time is finished or undone before anything else (GUS_MIGRATION §8.4).
+    await recoverImportRuns(notebook);
   } catch (error) {
     // Never a blank screen: say what happened and what to do.
     root.innerHTML = '';

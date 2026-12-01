@@ -8,7 +8,9 @@ import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { DEPLOYMENT, DEPLOYMENT_NOTICE } from './config/deployment';
 import { CaptureDialog } from './features/capture/CaptureDialog';
-import { JournalScreen, KitchenScreen, LibraryScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
+import { JournalScreen, KitchenScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
+import { LibraryScreen } from './features/library/LibraryScreen';
+import { FromMepScreen } from './features/settings/FromMepScreen';
 import { CompositionsScreen } from './features/dev/CompositionsScreen';
 import { ToolsScreen } from './features/dev/ToolsScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
@@ -24,6 +26,7 @@ const DESTINATIONS: Destination[] = [
 
 /** Paths worth reopening at start-up. Dialogs and the camera are never restored. */
 const RESUMABLE = new Set(['/', '/library', '/journal', '/kitchen', '/settings']);
+const resumable = (path: string) => RESUMABLE.has(path) || /^\/library\/(preparation|dish|ingredient)\/[^/]+$/.test(path);
 const RESUME_KEY = 'resume';
 
 function Shell() {
@@ -36,7 +39,7 @@ function Shell() {
     if (!first.current) return;
     first.current = false;
     const last = readStored<string | null>(RESUME_KEY, null);
-    if (location.path === '/' && last && last !== '/' && RESUMABLE.has(last)) location.route(last, true);
+    if (location.path === '/' && last && last !== '/' && resumable(last)) location.route(last, true);
   }, []);
 
   // Mark in-app navigation before the new screen renders, so its heading can take focus
@@ -49,7 +52,7 @@ function Shell() {
 
   // Remember where the chef is; a new screen starts at its top.
   useEffect(() => {
-    if (RESUMABLE.has(location.path)) writeStored(RESUME_KEY, location.path);
+    if (resumable(location.path)) writeStored(RESUME_KEY, location.path);
     document.getElementById('main')?.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.path]);
 
@@ -58,9 +61,11 @@ function Shell() {
       <Router>
         <Route path="/" component={TodayScreen} />
         <Route path="/library" component={LibraryScreen} />
+        <Route path="/library/:kind/:id" component={LibraryScreen} />
         <Route path="/journal" component={JournalScreen} />
         <Route path="/kitchen" component={KitchenScreen} />
         <Route path="/settings" component={SettingsScreen} />
+        <Route path="/settings/from-mep" component={FromMepScreen} />
         {/* The layout check never exists in production builds. */}
         <Route path="/dev/compositions" component={DEPLOYMENT === 'production' ? NotFoundScreen : CompositionsScreen} />
         <Route path="/dev/tools" component={DEPLOYMENT === 'production' ? NotFoundScreen : ToolsScreen} />
