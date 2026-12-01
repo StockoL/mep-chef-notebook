@@ -233,3 +233,58 @@ On the iPhone (installed PWA, testing origin), with a **Mep backup made from syn
 | L-7 | Airplane mode: the Library still opens and reads | Offline |
 | L-8 | **VoiceOver** (carried forward from C1): navigation, a Library list, a preparation's ingredient list read in order | Accessibility |
 | L-9 | Settings → Import from Mep → `mep-v14-states-synthetic.zip` (replace when asked). **Pickled shallots** says "Nothing has been recorded" and offers no "Use this one"; **Brown butter** says no revision is adopted, shows revision 2, and Revision 1 opens; **Smoked tomato** (an idea) isn't in force, says Mep used it as a suggestion, and "Use this one in Example Kitchen" makes it in force | Unadopted, empty and idea states (D122) |
+
+### S1 results (iPhone 14 Pro, iOS 27.0.1, installed PWA, testing origin; reported by Louis, 1 Dec 2026)
+
+| # | Check | Result |
+| --- | --- | --- |
+| L-1 | Import | **Pass** |
+| L-2 | Import report | **Pass** |
+| L-3 | Library browsing | **Pass** |
+| L-4 | Recipe reading and scaling | **Pass** |
+| L-5 | Formulation selection | **Pass** |
+| L-6 | Responsive layout | **Pass** |
+| L-7 | Offline Library | **Pass** |
+| L-8 | VoiceOver | **Pass**, for the contexts tested: navigation, a Library list and a preparation's ingredient list. *Not* a claim of accessibility for the whole application |
+| L-9a | Empty recipe (Pickled shallots) | **Pass** |
+| L-9b | Unadopted recipe (Brown butter) | **Pass** |
+| L-9c | Idea (Smoked tomato) | **Pass** |
+
+**Functional S1 device checks: complete.**
+
+**Also reported at this stop**:
+- **C1 safe-area correction: partial success.** Landscape is correct. In **portrait, the testing banner is still partly concealed** above the header. This differs from the C1 retest reported as "all good" (§4); both reports are kept as given. Investigation: §6.
+- **Interface observation**: "The UI is still in transformation but looks somewhat underdeveloped." A focused visual review against the approved Gus design specifications will follow separately. No redesign is made before it.
+
+**Final presentation acceptance: outstanding.**
+
+## 6. Portrait safe-area investigation (S1, open)
+
+**Reported**: in portrait on the installed app, the testing banner is partly concealed above the header. Landscape is correct.
+
+**Why simulation and device can differ (fact, not cause)**: `e2e/safe-area.spec.ts` sets LooseLeaf's `--safe-*` properties directly in Chromium. It never exercises:
+- the value iOS actually supplies through `env(safe-area-inset-*)`;
+- the installed app's display mode;
+- the status-bar style (`apple-mobile-web-app-status-bar-style: default`);
+- whether the phone is running the current build and stylesheet.
+
+**No cause is assumed.** Evidence is collected first.
+
+**Temporary diagnostic** (testing builds only): Settings → Testing tools → **Screen diagnostics**. "Read the screen" reports:
+- the running build (commit and build time; also on Settings → About this build → Built from);
+- stylesheets, service-worker control, registration, update and cache state;
+- display mode, `navigator.standalone`, orientation, and the viewport, theme-colour and status-bar meta tags;
+- window, document, visual viewport and screen sizes, plus scroll position;
+- the measured `env(safe-area-inset-*)`, LooseLeaf's `--safe-top` and `--safe-bottom`, and `100dvh`, `100svh`, `100lvh` and `100vh`;
+- the bounding rectangle and computed padding of `html`, `body`, the shell, the testing notice (and its text), the header, main and the bottom bar.
+
+"Copy the diagnostics" copies it as text.
+
+**Steps on the iPhone**:
+1. Open the installed Gus test app. Settings → About this build: note "Built from". It should match the latest deployed commit; if it doesn't, close Gus completely, reopen it and look again.
+2. Settings → Testing tools → Screen diagnostics → **Read the screen** in **portrait**, then **Copy the diagnostics**, and send the text.
+3. Rotate to landscape, **Read the screen** again, copy, and send.
+4. A screenshot of the portrait banner, if convenient.
+
+**Then**: the cause is identified from the readings. The correction stays central to the shell, uses no device-specific padding or notch dimensions, and keeps landscape as it is. The diagnostic panel is removed once the defect is closed.
+
