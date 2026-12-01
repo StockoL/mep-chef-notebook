@@ -126,7 +126,7 @@ Organised in four strands (directive §54):
 - **Measured foundations** (bundle size, start-up time, backup memory) are recorded.
 - No unresolved foundational defect carries forward (directive §54).
 
-**Checkpoint C1**: foundations and feasibility.
+**Checkpoint C1**: foundations and feasibility. **Closed 1 Dec 2026** (`reports/C1.md`); VoiceOver carried forward.
 
 ### S1: Culinary core and Library reading
 

@@ -210,3 +210,10 @@ Results as reported. No timings, storage figures or impressions were supplied, a
 4. Portrait and landscape: the bottom bar's buttons sit above the home indicator.
 5. Settings → Check the screen layouts → tap "Unsaved note" in landscape. The keyboard still behaves as before (regression check of step 3).
 
+### C1 retest: safe-area correction (iPhone 14 Pro, iOS 27.0.1, installed PWA; reported by Louis, 1 Dec 2026)
+
+| # | Check (§4 retest) | On this device | Notes |
+| --- | --- | --- | --- |
+| 1–5 | Portrait notice fully visible; both landscape orientations clear of the cut-out; Capture dialog clear; bar above the home indicator; keyboard unchanged | **Pass** | Reported as "all good" for the retest. Item 2 in the C1 table moves from qualified pass to pass |
+
+**Still open, carried forward**: VoiceOver (not tested, not passed). It goes on the S1 device checklist.
