@@ -760,7 +760,9 @@ Each installation has a random device id, never reused after a restore, and a mo
 | Record identity | `id` (UUID), never reused. `aggregateId` names the sync unit |
 | Device identity | A random `deviceId` per installation, stored in `meta`, never in a backup |
 | Change identity | `dot = { deviceId, counter }`. The counter is per device and only grows, so a dot names one change uniquely |
-| Restore without duplicating a device | A backup carries records but no device identity. The restored installation creates its own `deviceId`, so its new dots can't collide with dots already in the records. **Rule for S1's notebook replacement**: committing a restore also starts a new `epoch` and a new `deviceId` for the replacing installation (§8.6) |
+| Restore without duplicating a device | A backup carries records but no device identity. The restored installation creates its own `deviceId`, so its new dots can't collide with dots already in the records |
+| Adding a device (C1 clarification) | Ordinary onboarding keeps the notebook's causal history: the same records, vectors and epoch. Only the new device's identity is new |
+| Replacement and recovery (C1 clarification) | Intentionally replacing a notebook, or recovering one, **may** require an epoch transition (§8.6). The exact protocol (when a new epoch is required, how other devices learn of it, what happens to their unsynced changes) is settled in S9. Until then, an S1 restore that replaces the working notebook always gives the replacing installation a new `deviceId`, and records whether it started a new epoch |
 | Deletion | A tombstone is a change: `deletedAt`, `deletedBy` (its dot), `vv` advanced. The record and the blobs it refers to stay; reviving is a further change. A deletion concurrent with an edit compares as `concurrent`, never a silent win. Compaction waits for acknowledgement (S9) |
 | Future reconciliation | Both sides of a conflict keep their full records and vectors. After the chef (or a rule such as "strictest restriction wins") resolves it, `mergeVersions` gives a vector that supersedes both |
 
