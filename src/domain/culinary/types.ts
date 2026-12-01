@@ -197,7 +197,8 @@ export interface Ingredient {
 export interface Product {
   id: Id;
   ingredientId: Id;
-  kitchenId: Id;
+  /** Null for Mep's "No kitchen". */
+  kitchenId: Id | null;
   supplierId: Id | null;
   brand: string;
   pack: { amount: number; unit: string } | null;
@@ -212,7 +213,7 @@ export interface Product {
 
 export interface Supplier {
   id: Id;
-  kitchenId: Id;
+  kitchenId: Id | null;
   name: string;
   contact: string;
   cutOff: string | null;
