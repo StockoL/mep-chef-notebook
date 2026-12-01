@@ -1,0 +1,11 @@
+{
+  // Type-checks the unit tests under src/, which run in Node with fake-indexeddb
+  // and may read fixtures from disk (node:fs). App code stays checked by tsconfig.json.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "vite-plugin-pwa/client"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

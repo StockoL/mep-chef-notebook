@@ -1,0 +1,107 @@
+/**
+ * Import reports (GUS_MIGRATION §10): a technical reconciliation, and a review
+ * for the chef ordered by urgency. The sections are never shown as equally
+ * urgent. Reports may contain restricted information: they stay local (§12).
+ * Pure.
+ */
+
+import type { MepBackup } from './legacy/readMepExport';
+import type { MappingResult } from './map';
+import type { RestrictionCheck } from './restrictions';
+import type { CandidateCheck } from './stage';
+
+export interface ImportReport {
+  runId: string;
+  logicalHash: string;
+  schemaVersion: number;
+  exportedAt: string | null;
+  importedAt: string;
+  /** Per Mep table, by category (§7). */
+  accounting: MappingResult['accounting'];
+  /** Gus records created, by table. */
+  created: Record<string, number>;
+  media: { records: number; distinctBlobs: number; problems: CandidateCheck['media'] };
+  restrictions: RestrictionCheck;
+  integrity: CandidateCheck['integrity'];
+  transformations: string[];
+  /** Tables kept as temporary legacy until their slice: named in every report (§11). */
+  temporaryLegacy: { table: string; rows: number }[];
+  review: {
+    blocking: string[];
+    operational: string[];
+    historical: string[];
+    corrections: string[];
+    informational: string[];
+  };
+  /** The kitchen Mep was set to, offered as this device's current kitchen. */
+  place: string | null;
+}
+
+export function buildReport(runId: string, backup: MepBackup, mapping: MappingResult, restrictions: RestrictionCheck, check: CandidateCheck): ImportReport {
+  const created: Record<string, number> = Object.fromEntries(Object.entries(mapping.records).map(([t, rows]) => [t, rows.length]));
+  created.mediaRecords = mapping.media.length;
+  created.legacyRecords = mapping.legacy.length;
+  const temporary = new Map<string, number>();
+  for (const l of mapping.legacy) if (l.temporary) temporary.set(l.sourceTable, (temporary.get(l.sourceTable) ?? 0) + 1);
+  const r = mapping.review;
+  const blocking = [
+    ...restrictions.looser.map((l) => `Would loosen a restriction: ${l.what} (Mep: ${l.mep}, Gus: ${l.gus}).`),
+    ...check.integrity.map((p) => `Integrity: ${p.table} ${p.id}: ${p.problem}.`),
+    ...check.counts.map((c) => `Count differs for ${c.table}: expected ${c.expected}, found ${c.found}.`),
+    ...check.media.map((m) => `Media ${m.id}: ${m.problem}.`),
+  ];
+  return {
+    runId,
+    logicalHash: backup.logicalHash,
+    schemaVersion: backup.schemaVersion,
+    exportedAt: backup.exportedAt,
+    importedAt: new Date().toISOString(),
+    accounting: mapping.accounting,
+    created,
+    media: { records: mapping.media.length, distinctBlobs: new Set(mapping.media.map((m) => m.hash)).size, problems: check.media },
+    restrictions,
+    integrity: check.integrity,
+    transformations: backup.transformations,
+    temporaryLegacy: [...temporary].map(([table, rows]) => ({ table, rows })).sort((a, b) => a.table.localeCompare(b.table)),
+    review: {
+      blocking,
+      operational: [
+        ...r.choicesToReview.map((c) => `Choose which formulation is in force: preparation ${c.preparationId} in kitchen ${c.kitchenId} (Mep used ${c.suggestionId}; offered as a suggestion).`),
+        ...r.restrictionFlags.map((f) => `${f.flag}: formulation ${f.formulationId}.`),
+      ],
+      historical: r.historicalUncertainty,
+      corrections: [...r.suggestedCorrections.map((c) => `“${c.name}”: ${c.why}`), ...r.possibleDuplicateSources.map((d) => `Possible duplicate sources: “${d.title}” (${d.sourceIds.length}). Kept apart.`)],
+      informational: [
+        ...r.informational,
+        ...restrictions.tightened.map((t) => `Tightened: ${t.what} (Mep: ${t.mep}, Gus: ${t.gus}).`),
+        ...(r.readinessDifferences.length ? [`${r.readinessDifferences.length} recipes were “ready” in Mep; Gus works out suitability with its own rules when Today arrives.`] : []),
+        ...[...temporary].map(([table, rows]) => `Kept for later (${rows}): ${table}. Gus keeps these as they were until the part of Gus that uses them is built.`),
+      ],
+    },
+    place: mapping.place,
+  };
+}
+
+/** The report as Markdown, for saving or reading. */
+export function reportMarkdown(report: ImportReport): string {
+  const section = (title: string, items: string[]) => (items.length ? `## ${title}\n\n${items.map((i) => `- ${i}`).join('\n')}\n` : '');
+  return [
+    `# Mep import ${report.runId}`,
+    '',
+    `Backup schema ${report.schemaVersion}, exported ${report.exportedAt ?? 'at an unknown time'}; imported ${report.importedAt}. Logical identity ${report.logicalHash.slice(0, 16)}….`,
+    '',
+    section('Blocking problems', report.review.blocking),
+    section('Decisions to review', report.review.operational),
+    section('Historical uncertainty', report.review.historical),
+    section('Suggested corrections (optional)', report.review.corrections),
+    section('For information', report.review.informational),
+    '## Accounting',
+    '',
+    '| Mep table | Fully mapped | With uncertainty | Legacy | Temporary legacy | Omitted |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...Object.entries(report.accounting)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([t, c]) => `| ${t} | ${c['fully-mapped'] ?? 0} | ${c['mapped-with-uncertainty'] ?? 0} | ${c.legacy ?? 0} | ${c['temporary-legacy'] ?? 0} | ${c.omitted ?? 0} |`),
+    '',
+  ].join('\n');
+}

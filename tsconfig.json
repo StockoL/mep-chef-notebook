@@ -29,5 +29,7 @@
     // Types for import.meta.env and asset imports.
     "types": ["vite/client", "vite-plugin-pwa/client"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Tests run in Node (fixtures from disk): they are checked by tsconfig.tests.json.
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

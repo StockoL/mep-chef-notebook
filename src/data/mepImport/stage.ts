@@ -49,7 +49,7 @@ export async function writeCandidate(staging: GusDatabase, backup: MepBackup, ma
     const source = backup.media.find((b) => b.id === m.id);
     return { id: m.id, blobHash: m.hash, type: m.type, size: m.size, restriction: m.restriction, inherentlyWorkplace: m.inherentlyWorkplace, original: false, createdAt: source?.createdAt || undefined, updatedAt: source?.updatedAt || undefined };
   });
-  if (mediaRows.length) await staging.mediaRecords.bulkAdd(await stampNew(staging, mediaRows as never));
+  if (mediaRows.length) await staging.table('mediaRecords').bulkAdd(await stampNew(staging, mediaRows as never));
   await rebuildIndexes(staging);
 }
 
