@@ -2,7 +2,15 @@
    Mobile: header with Settings, content, bottom navigation with Capture in the middle.
    Desk (56.25em, 900 px at the default size): sidebar navigation, Settings at its foot.
    The shell is the height of the screen and only <main> scrolls, so the navigation never
-   covers content or a focused control (WCAG 2.4.11), at any scroll position. */
+   covers content or a focused control (WCAG 2.4.11), at any scroll position.
+
+   Safe areas (status bar, Dynamic Island, camera cut-out, home indicator) are handled here
+   and nowhere else, with LooseLeaf's --safe-top/right/bottom/left (env(safe-area-inset-*),
+   0 where there's none; index.html sets viewport-fit=cover):
+   - backgrounds run to the screen edges; content and controls stay inside the safe area;
+   - the topmost row (the notice when there is one, else the header) takes the top inset, once;
+   - sides and bottom use max(spacing, inset), so devices without cut-outs get the usual
+     spacing and devices with them never get both. */
 
 .shell {
   block-size: 100dvh;
@@ -18,7 +26,7 @@
 .shell__notice {
   grid-area: notice;
   margin: 0;
-  padding: var(--space-3xs) var(--space-s);
+  padding: calc(var(--space-3xs) + var(--safe-top)) max(var(--space-s), var(--safe-right)) var(--space-3xs) max(var(--space-s), var(--safe-left));
   background-color: var(--color-status-warning-surface);
   color: var(--color-status-warning-text);
   border-block-end: 1px solid var(--color-status-warning-border);
@@ -32,10 +40,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s);
-  padding-inline: var(--space-s);
-  padding-block-start: env(safe-area-inset-top);
+  padding: var(--safe-top) max(var(--space-s), var(--safe-right)) 0 max(var(--space-s), var(--safe-left));
   background-color: var(--color-surface-raised);
   border-block-end: 1px solid var(--color-border);
+}
+
+/* The notice above has already cleared the top inset. */
+.shell__notice ~ .shell__header {
+  padding-block-start: 0;
 }
 
 .shell__brand,
@@ -65,7 +77,7 @@
 
 .shell__main {
   grid-area: main;
-  padding: var(--space-m) var(--space-s) var(--space-xl);
+  padding: var(--space-m) max(var(--space-s), var(--safe-right)) var(--space-xl) max(var(--space-s), var(--safe-left));
   min-inline-size: 0;
   min-block-size: 0;
   overflow-y: auto;
@@ -82,7 +94,8 @@
   z-index: var(--layer-nav);
   background-color: var(--color-surface-raised);
   border-block-start: 1px solid var(--color-border);
-  padding-block-end: env(safe-area-inset-bottom);
+  /* The bar's background runs to the edges; its buttons stay clear of the cut-out and home indicator. */
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 .shell-nav__brand,
@@ -160,7 +173,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
-    padding: var(--space-m) var(--space-s);
+    padding: max(var(--space-m), var(--safe-top)) var(--space-s) max(var(--space-m), var(--safe-bottom)) max(var(--space-s), var(--safe-left));
     border-block-start: none;
     border-inline-end: 1px solid var(--color-border);
   }
@@ -202,6 +215,16 @@
   }
 
   .shell__main {
-    padding: var(--space-l) var(--space-l) var(--space-2xl);
+    padding: max(var(--space-l), var(--safe-top)) max(var(--space-l), var(--safe-right)) max(var(--space-2xl), var(--safe-bottom)) var(--space-l);
+  }
+
+  /* With a notice above it, the notice has cleared the top inset. */
+  .shell__notice ~ .shell__main {
+    padding-block-start: var(--space-l);
+  }
+
+  /* The notice sits beside the sidebar, not at the screen's left edge. */
+  .shell__notice {
+    padding-inline-start: var(--space-s);
   }
 }

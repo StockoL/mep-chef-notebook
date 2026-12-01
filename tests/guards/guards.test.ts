@@ -103,6 +103,19 @@ describe('isolation from Mep (§2)', () => {
   });
 });
 
+describe('safe areas are handled centrally (C1 correction)', () => {
+  it('the viewport lets content reach the screen edges, so the insets apply', () => {
+    expect(readFileSync(join(root, 'index.html'), 'utf8')).toMatch(/<meta name="viewport"[^>]*viewport-fit=cover/);
+  });
+
+  it('no stylesheet reads env(safe-area-inset-*) directly: only LooseLeaf’s --safe-* properties, used by the shell', () => {
+    const direct = filesUnder('src/styles', /\.css$/).filter((f) => /env\(\s*safe-area-inset/.test(f.source.replace(/\/\*[\s\S]*?\*\//g, '')));
+    expect(direct.map((f) => f.path)).toEqual([]);
+    const users = filesUnder('src/styles', /\.css$/).filter((f) => /var\(--safe-(top|right|bottom|left)\)/.test(f.source)).map((f) => f.path);
+    expect(users.sort()).toEqual(['src/styles/blocks/page.css', 'src/styles/blocks/shell.css']);
+  });
+});
+
 describe('no network references in CSS (§10)', () => {
   it('fails when it should, and ignores comments', () => {
     expect(findNetworkReferences("@import url('https://fonts.googleapis.com/css2?family=DM+Sans');")).not.toEqual([]);

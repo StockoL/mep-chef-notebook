@@ -59,5 +59,6 @@
 }
 
 .capture-dialog {
-  inline-size: min(90vw, var(--measure));
+  /* Clear of a landscape camera cut-out on either side. */
+  inline-size: min(90vw, var(--measure), calc(100vw - 2 * max(var(--space-s), var(--safe-left), var(--safe-right))));
 }
