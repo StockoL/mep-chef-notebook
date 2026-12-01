@@ -6,8 +6,8 @@
  * are better than lost culinary knowledge. Pure.
  */
 
-import { namesMatch, normalizeName } from '../ingredients/names';
-import { MINOR_VERBS, VERBS } from '../parser/words';
+import { namesMatch, normalizeName } from '../../domain/ingredients/names';
+import { MINOR_VERBS, VERBS } from '../../domain/parsing/words';
 
 /**
  * Words that say a name is a preparation, not an ingredient: "Pickled

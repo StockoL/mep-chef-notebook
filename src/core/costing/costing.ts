@@ -11,7 +11,7 @@
  *   GP% = (price ÷ 1.2 − cost) ÷ (price ÷ 1.2).
  */
 
-import { convertAmount, type Weights } from '../scaling/scaling';
+import { convertAmount, type Weights } from '../../domain/scaling/scaling';
 
 export const VAT_RATE = 0.2;
 

@@ -11,8 +11,8 @@
  * Pure.
  */
 
-import { normaliseStepText } from '../parser/tokens';
-import { MINOR_VERBS, SERVICE_CUES, VERBS } from '../parser/words';
+import { normaliseStepText } from '../../domain/parsing/tokens';
+import { MINOR_VERBS, SERVICE_CUES, VERBS } from '../../domain/parsing/words';
 
 /** Plating and service: done at the pass, not in prep. */
 const PLATING_CUES = /\b(to finish|to serve|to garnish|drizzle[sd]?|over|freshly (ground|grated|cracked)|to taste|on the side|at the pass)\b/;

@@ -6,7 +6,7 @@
  * check their HACCP or SFBB pack.
  */
 
-import { normaliseStepText, readMinutes } from '../parser/tokens';
+import { normaliseStepText, readMinutes } from '../../domain/parsing/tokens';
 
 /**
  * A shelf life as the chef writes it: "3 days", "48 hrs", "5d", "1 week".

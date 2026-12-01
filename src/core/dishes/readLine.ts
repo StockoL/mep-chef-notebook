@@ -5,7 +5,7 @@
  * Pure.
  */
 
-import { parseItem, type ShorthandLine } from '../ingredients/shorthand';
+import { parseItem, type ShorthandLine } from '../../domain/ingredients/shorthand';
 
 export function readDishLine(text: string): ShorthandLine {
   const comma = text.indexOf(',');

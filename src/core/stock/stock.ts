@@ -7,7 +7,7 @@
  * - A par suggestion is only a suggestion, with its reason.
  */
 
-import { convertAmount } from '../scaling/scaling';
+import { convertAmount } from '../../domain/scaling/scaling';
 
 export interface Counted {
   par: { amount: number; unit: string } | null;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readMethod } from '../parser/parseStep';
-import { whatsMissing } from '../parser/readiness';
+import { readMethod } from '../../domain/parsing/parseStep';
+import { whatsMissing } from '../../domain/parsing/readiness';
 import { BUILT_IN_TECHNIQUES, BUILT_IN_TEMPLATES } from './builtIn';
 
 /**

@@ -9,7 +9,7 @@
  * "quenelle" finds "quenelles", "blanch" finds "blanched" and "blanching".
  */
 
-import { normalizeName } from '../ingredients/names';
+import { normalizeName } from '../../domain/ingredients/names';
 
 export interface Named {
   id: string;
