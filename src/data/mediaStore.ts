@@ -1,0 +1,101 @@
+/**
+ * The media store (GUS_ARCHITECTURE §8.3, D114). Bytes are stored once, keyed
+ * by their SHA-256; a MediaRecord refers to them, so several records can share
+ * one blob without losing their own identity, restriction or history.
+ *
+ * Garbage collection removes a blob only when nothing refers to it. Every
+ * table that can refer to a blob registers here (BLOB_REFERENCES); a guard
+ * test fails if a table with a blob-hash field isn't registered. Collection
+ * must also not run during an import, restore or sync: the app layer holds
+ * a Web Lock around it (src/app/media/collectGarbage.ts).
+ */
+
+import type { Restriction } from '../domain/restriction/restriction';
+import { createRecord } from './records';
+import { TERMINAL_RUN_STATES, type GusDatabase, type MediaRecord } from './schema';
+
+export class MediaError extends Error {}
+
+/** SHA-256 of the bytes, as lowercase hex. */
+export async function sha256Hex(bytes: ArrayBuffer | Uint8Array): Promise<string> {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const digest = await crypto.subtle.digest('SHA-256', data as Uint8Array<ArrayBuffer>);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Stores the bytes once. Returns their hash, size and type. */
+export async function putBlob(db: GusDatabase, blob: Blob): Promise<{ hash: string; size: number; type: string }> {
+  // Hash before the transaction: awaiting anything but IndexedDB inside one would end it.
+  const hash = await sha256Hex(await blob.arrayBuffer());
+  await db.transaction('rw', db.blobs, async () => {
+    if (!(await db.blobs.get(hash))) await db.blobs.add({ hash, blob, size: blob.size, type: blob.type, createdAt: new Date().toISOString() });
+  });
+  return { hash, size: blob.size, type: blob.type };
+}
+
+export async function getBlob(db: GusDatabase, hash: string): Promise<Blob | undefined> {
+  return (await db.blobs.get(hash))?.blob;
+}
+
+export async function hasBlob(db: GusDatabase, hash: string): Promise<boolean> {
+  return (await db.blobs.get(hash)) !== undefined;
+}
+
+/**
+ * Adds a photo, recording or file: the bytes (once) and a record of its own.
+ * New media is `unknown` unless the caller knows better; label and sheet
+ * photos are always workplace.
+ */
+export async function addMedia(
+  db: GusDatabase,
+  blob: Blob,
+  options: { restriction?: Restriction; inherentlyWorkplace?: boolean } = {},
+): Promise<string> {
+  const stored = await putBlob(db, blob);
+  const inherentlyWorkplace = options.inherentlyWorkplace ?? false;
+  return createRecord<MediaRecord>(db, 'mediaRecords', {
+    blobHash: stored.hash,
+    type: stored.type,
+    size: stored.size,
+    restriction: inherentlyWorkplace ? 'workplace' : (options.restriction ?? 'unknown'),
+    inherentlyWorkplace,
+    original: true,
+  });
+}
+
+/**
+ * Everything that can refer to a blob. Tombstoned records still count: a
+ * deletion isn't final until every device has seen it. Later slices add
+ * derivatives, revisions, drafts, captures, journal entries, legacy records,
+ * documents and unacknowledged sync state here.
+ */
+export const BLOB_REFERENCES: { table: string; field: string; hashes: (db: GusDatabase) => Promise<string[]> }[] = [
+  { table: 'mediaRecords', field: 'blobHash', hashes: async (db) => (await db.mediaRecords.toArray()).map((m) => m.blobHash) },
+  {
+    table: 'runs',
+    field: 'blobHashes',
+    hashes: async (db) => (await db.runs.toArray()).filter((r) => !TERMINAL_RUN_STATES.includes(r.state)).flatMap((r) => r.blobHashes),
+  },
+];
+
+/** Blobs nothing refers to. */
+export async function unreferencedBlobs(db: GusDatabase): Promise<string[]> {
+  const referenced = new Set((await Promise.all(BLOB_REFERENCES.map((source) => source.hashes(db)))).flat());
+  return (await db.blobs.toCollection().primaryKeys()).filter((hash) => !referenced.has(hash));
+}
+
+/**
+ * Removes blobs nothing refers to, in one transaction over every table that
+ * can refer to one, so nothing can start referring to a blob while it's
+ * being removed. Refuses while an import or restore run is unfinished.
+ */
+export async function collectUnreferencedBlobs(db: GusDatabase): Promise<string[]> {
+  const tables = [db.blobs, db.runs, ...BLOB_REFERENCES.map((source) => db.table(source.table))];
+  return db.transaction('rw', [...new Set(tables)], async () => {
+    const unfinished = (await db.runs.toArray()).filter((r) => !TERMINAL_RUN_STATES.includes(r.state));
+    if (unfinished.length) throw new MediaError('An import or restore is unfinished; media is kept until it ends.');
+    const removable = await unreferencedBlobs(db);
+    await db.blobs.bulkDelete(removable);
+    return removable;
+  });
+}
