@@ -12,7 +12,7 @@
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 import { sha256Hex } from '../mediaStore';
 import { ensureNotebook } from '../records';
-import { SCHEMA_VERSION, type GusDatabase } from '../schema';
+import { RECORD_TABLES, SCHEMA_VERSION, type GusDatabase, type MediaRecord } from '../schema';
 import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, DATA_FILE, MANIFEST_FILE, mediaPath, type BackupData, type BackupManifest } from './format';
 
 export type ChunkSink = (chunk: Uint8Array) => void | Promise<void>;
@@ -21,14 +21,15 @@ export async function writeBackup(db: GusDatabase, sink: ChunkSink, options: { a
   const { notebook } = await ensureNotebook(db);
 
   // One consistent snapshot of the canonical records.
-  const data: BackupData = await db.transaction('r', db.settings, db.mediaRecords, async () => ({
-    notebook,
-    tables: { settings: await db.settings.toArray(), mediaRecords: await db.mediaRecords.toArray() },
-  }));
+  const data: BackupData = await db.transaction('r', RECORD_TABLES.map((name) => db.table(name)), async () => {
+    const tables: BackupData['tables'] = {};
+    for (const name of RECORD_TABLES) tables[name] = await db.table(name).toArray();
+    return { notebook, tables };
+  });
   const dataBytes = strToU8(JSON.stringify(data));
 
   // Every blob a record refers to (tombstoned records too: their history travels with them).
-  const hashes = [...new Set(data.tables.mediaRecords.map((m) => m.blobHash))].sort();
+  const hashes = [...new Set(((data.tables.mediaRecords ?? []) as MediaRecord[]).map((m) => m.blobHash))].sort();
   const blobs = await db.blobs.bulkGet(hashes);
   const media = blobs.map((row, i) => {
     if (!row) throw new Error(`Blob ${hashes[i]} is missing: run the integrity check before backing up`);
@@ -44,7 +45,7 @@ export async function writeBackup(db: GusDatabase, sink: ChunkSink, options: { a
     createdAt: new Date().toISOString(),
     notebookId: notebook.notebookId,
     epoch: notebook.epoch,
-    counts: Object.fromEntries(Object.entries(data.tables).map(([name, rows]) => [name, rows.length])),
+    counts: Object.fromEntries(Object.entries(data.tables).map(([name, rows]) => [name, (rows ?? []).length])),
     data: { file: DATA_FILE, sha256: await sha256Hex(dataBytes), size: dataBytes.length },
     media,
     omitted: [],

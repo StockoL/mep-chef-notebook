@@ -33,3 +33,35 @@ export function syntheticImage(seed: number, size = 64): Blob {
   for (let i = 2; i < size; i++) bytes[i] = (seed * 31 + i * 7) % 256;
   return new Blob([bytes], { type: 'image/jpeg' });
 }
+
+/**
+ * Loads the S1 difficult-case fixtures (src/domain/culinary/difficultCases.ts)
+ * as real records: kitchens, ingredients, products, preparations,
+ * formulations, revisions, a suggestion, two dishes and their lines.
+ */
+export async function seedDifficultCases(db: import('./schema').GusDatabase): Promise<void> {
+  const fx = await import('../domain/culinary/difficultCases');
+  const { stampNew } = await import('./records');
+  const { rebuildIndexes } = await import('./indexes');
+  const kitchens = [
+    { id: fx.KITCHEN, name: 'Example Kitchen', archived: false },
+    { id: fx.BISTRO, name: 'Example Bistro', archived: false },
+    { id: fx.ELSEWHERE, name: 'Example Café', archived: false },
+  ];
+  const tables: [string, { id: string; aggregateId?: string }[]][] = [
+    ['kitchens', kitchens],
+    ['ingredients', fx.ingredients],
+    ['products', fx.products],
+    ['preparations', fx.preparations],
+    ['formulations', fx.formulations],
+    ['formulationRevisions', fx.revisions.map((r) => ({ ...r, aggregateId: r.formulationId }))],
+    ['formulationChoiceSuggestions', fx.suggestions],
+    ['dishes', [fx.dish, fx.unresolvedDish]],
+    ['dishLines', [...fx.dishLines, ...fx.unresolvedDishLines].map((l) => ({ ...l, aggregateId: l.dishId }))],
+  ];
+  for (const [name, rows] of tables) {
+    const stamped = await stampNew(db, rows as never);
+    await db.table(name).bulkAdd(stamped);
+  }
+  await rebuildIndexes(db);
+}

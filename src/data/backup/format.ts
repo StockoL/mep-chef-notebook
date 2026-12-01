@@ -9,7 +9,7 @@
  * Three versions are kept apart: the app's, the database schema's and this format's.
  */
 
-import type { MediaRecord, NotebookMeta, Setting } from '../schema';
+import type { NotebookMeta, RecordTableName } from '../schema';
 
 export const BACKUP_FORMAT = 'gus-backup';
 export const BACKUP_FORMAT_VERSION = 1;
@@ -37,13 +37,10 @@ export interface BackupManifest {
   omitted: { hash: string; reason: string }[];
 }
 
-/** The canonical records. Tables are listed by name so readers can report unexpected ones. */
+/** The canonical records: every record table by name (schema.ts → RECORD_TABLES). Derived tables are left out. */
 export interface BackupData {
   notebook: NotebookMeta;
-  tables: {
-    settings: Setting[];
-    mediaRecords: MediaRecord[];
-  };
+  tables: Partial<Record<RecordTableName, unknown[]>>;
 }
 
 export type BackupProblem =

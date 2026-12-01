@@ -2,7 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it } from 'vitest';
 import { addMedia } from '../mediaStore';
 import { ensureNotebook, setSetting, tombstone } from '../records';
-import type { GusDatabase } from '../schema';
+import { SCHEMA_VERSION, type GusDatabase } from '../schema';
 import { emptyDatabase, expectIntegrity, freshDatabase, syntheticImage } from '../testing';
 import { BACKUP_FORMAT_VERSION, BackupError, type BackupManifest } from './format';
 import { restoreBackup } from './restoreBackup';
@@ -57,9 +57,9 @@ describe('backup format v1: round trip (§8.5)', () => {
     const result = await restoreBackup(target, bytes);
 
     expect(await snapshot(target)).toEqual(await snapshot(source));
-    expect(result.counts).toEqual({ settings: 3, mediaRecords: 4 });
+    expect(result.counts).toMatchObject({ settings: 3, mediaRecords: 4 });
     expect(result.mediaRestored).toBe(3);
-    expect(manifest).toMatchObject({ format: 'gus-backup', backupFormatVersion: BACKUP_FORMAT_VERSION, kind: 'complete', schemaVersion: 1, omitted: [] });
+    expect(manifest).toMatchObject({ format: 'gus-backup', backupFormatVersion: BACKUP_FORMAT_VERSION, kind: 'complete', schemaVersion: SCHEMA_VERSION, omitted: [] });
     await expectIntegrity(target);
   });
 

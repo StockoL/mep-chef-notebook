@@ -47,6 +47,8 @@ export async function checkIntegrity(db: GusDatabase, options: { deep?: boolean 
     for (const hash of run.blobHashes) if (!blobs.has(hash)) report('runs', run.id, `unfinished run refers to missing blob ${hash}`);
   }
 
+  problems.push(...(await culinaryProblems(db)));
+
   if (options.deep) {
     for (const [hash, row] of blobs) {
       if (row.blob.size !== row.size) report('blobs', hash, 'stored size differs from the bytes');
@@ -66,5 +68,108 @@ function recordProblems(record: RecordBase): string[] {
   else if (record.vv?.[record.dot.deviceId] !== record.dot.counter) problems.push('version vector doesn’t include its own change');
   if (record.deletedAt && !record.deletedBy) problems.push('tombstone without the change that deleted it');
   if (!record.deletedAt && record.deletedBy) problems.push('deletedBy on a record that isn’t deleted');
+  return problems;
+}
+
+/**
+ * The culinary rules (GUS_ARCHITECTURE §4.6, §6.1): references resolve, ids
+ * are unique within a revision, a line's product belongs to its ingredient,
+ * the adopted revision belongs to its formulation, dish lines keep Mep's rules,
+ * restrictions are valid, products' ingredients exist.
+ */
+async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
+  const problems: IntegrityProblem[] = [];
+  const report = (table: string, id: string, problem: string) => problems.push({ table, id, problem });
+  const live = <T extends { deletedAt: string | null }>(rows: T[]) => rows.filter((r) => !r.deletedAt);
+  const [preparations, formulations, revisions, ingredients, products, dishes, dishLines, choices, suggestions, kitchens, sources] = await Promise.all([
+    db.preparations.toArray(),
+    db.formulations.toArray(),
+    db.formulationRevisions.toArray(),
+    db.ingredients.toArray(),
+    db.products.toArray(),
+    db.dishes.toArray(),
+    db.dishLines.toArray(),
+    db.formulationChoices.toArray(),
+    db.formulationChoiceSuggestions.toArray(),
+    db.kitchens.toArray(),
+    db.sources.toArray(),
+  ]);
+  const ids = (rows: { id: string }[]) => new Set(rows.map((r) => r.id));
+  const preparationIds = ids(preparations);
+  const formulationById = new Map(formulations.map((f) => [f.id, f]));
+  const revisionById = new Map(revisions.map((r) => [r.id, r]));
+  const ingredientIds = ids(ingredients);
+  const productById = new Map(products.map((p) => [p.id, p]));
+  const kitchenIds = ids(kitchens);
+  const sourceIds = ids(sources);
+
+  for (const f of live(formulations)) {
+    if (!preparationIds.has(f.preparationId)) report('formulations', f.id, `preparation ${f.preparationId} is missing`);
+    if (!RESTRICTIONS.has(f.restriction)) report('formulations', f.id, `unknown restriction "${f.restriction}"`);
+    if (f.kitchenId && !kitchenIds.has(f.kitchenId)) report('formulations', f.id, `kitchen ${f.kitchenId} is missing`);
+    if (f.adoptedRevisionId) {
+      const adopted = revisionById.get(f.adoptedRevisionId);
+      if (!adopted) report('formulations', f.id, `adopted revision ${f.adoptedRevisionId} is missing`);
+      else if (adopted.formulationId !== f.id) report('formulations', f.id, 'adopted revision belongs to another formulation');
+    }
+    if (f.derivedFrom && !formulationById.has(f.derivedFrom.formulationId)) report('formulations', f.id, 'derived from a formulation that is missing');
+    for (const ref of f.sourceRefs) if (!sourceIds.has(ref.sourceId)) report('formulations', f.id, `source ${ref.sourceId} is missing`);
+  }
+
+  for (const r of live(revisions)) {
+    if (!formulationById.has(r.formulationId)) report('formulationRevisions', r.id, `formulation ${r.formulationId} is missing`);
+    if (r.parentRevisionId && !revisionById.has(r.parentRevisionId)) report('formulationRevisions', r.id, 'parent revision is missing');
+    const seen = new Set<string>();
+    const unique = (id: string, what: string) => {
+      if (seen.has(id)) report('formulationRevisions', r.id, `${what} id ${id} is used twice`);
+      seen.add(id);
+    };
+    for (const g of r.content.groups) {
+      unique(g.id, 'group');
+      for (const l of g.lines) {
+        unique(l.id, 'line');
+        const t = l.target;
+        if (t.kind === 'ingredient') {
+          if (!ingredientIds.has(t.ingredientId)) report('formulationRevisions', r.id, `line ${l.id}: ingredient ${t.ingredientId} is missing`);
+          if (t.productId) {
+            const p = productById.get(t.productId);
+            if (!p) report('formulationRevisions', r.id, `line ${l.id}: product is missing`);
+            else if (p.ingredientId !== t.ingredientId) report('formulationRevisions', r.id, `line ${l.id}: product belongs to another ingredient`);
+          }
+        } else if (t.kind === 'preparation') {
+          if (!preparationIds.has(t.preparationId)) report('formulationRevisions', r.id, `line ${l.id}: preparation ${t.preparationId} is missing`);
+          if (t.formulationId && formulationById.get(t.formulationId)?.preparationId !== t.preparationId) report('formulationRevisions', r.id, `line ${l.id}: pinned formulation doesn't belong to its preparation`);
+        }
+      }
+    }
+    for (const s of r.content.steps) unique(s.id, 'step');
+    const y = r.yield?.quantity.value;
+    if (y && y.kind === 'exact' && !(y.amount > 0)) report('formulationRevisions', r.id, 'yield must be more than zero');
+  }
+
+  for (const p of live(products)) if (!ingredientIds.has(p.ingredientId)) report('products', p.id, `ingredient ${p.ingredientId} is missing`);
+
+  const dishIds = ids(live(dishes));
+  for (const d of live(dishes)) if (!RESTRICTIONS.has(d.restriction)) report('dishes', d.id, `unknown restriction "${d.restriction}"`);
+  for (const line of live(dishLines)) {
+    if (!dishIds.has(line.dishId)) report('dishLines', line.id, `dish ${line.dishId} is missing`);
+    const t = line.target;
+    if (t.kind === 'ingredient') {
+      if (!ingredientIds.has(t.ingredientId)) report('dishLines', line.id, 'ingredient is missing');
+      if (t.productId && productById.get(t.productId)?.ingredientId !== t.ingredientId) report('dishLines', line.id, 'its product belongs to a different ingredient');
+    } else {
+      if (!preparationIds.has(t.preparationId)) report('dishLines', line.id, 'preparation is missing');
+      if (line.inPrep !== null) report('dishLines', line.id, 'a preparation line has an in-prep choice');
+    }
+  }
+
+  for (const c of live(choices)) {
+    const f = formulationById.get(c.formulationId);
+    if (!f || f.preparationId !== c.preparationId) report('formulationChoices', c.id, 'chosen formulation is missing or belongs to another preparation');
+  }
+  for (const s of live(suggestions)) {
+    const f = formulationById.get(s.formulationId);
+    if (!f || f.preparationId !== s.preparationId) report('formulationChoiceSuggestions', s.id, 'suggested formulation is missing or belongs to another preparation');
+  }
   return problems;
 }

@@ -47,7 +47,7 @@ function now(): string {
   return new Date().toISOString();
 }
 
-type Fields<T extends RecordBase> = Omit<T, keyof RecordBase> & { id?: string; aggregateId?: string };
+export type Fields<T extends RecordBase> = Omit<T, keyof RecordBase> & { id?: string; aggregateId?: string };
 
 function table<T extends RecordBase>(db: GusDatabase, name: RecordTableName): Table<T, string> {
   return db.table(name) as unknown as Table<T, string>;
@@ -73,6 +73,40 @@ export async function createRecord<T extends RecordBase>(db: GusDatabase, name: 
     } as unknown as T;
     await table<T>(db, name).add(record);
     return id;
+  });
+}
+
+/**
+ * Stamps many new records at once (import): each gets its own dot from this
+ * device, so every change stays uniquely named (D121). Returns the full
+ * records; the caller writes them in its own transaction. Timestamps can be
+ * given (to keep the original's), otherwise now.
+ */
+export async function stampNew<T extends RecordBase>(
+  db: GusDatabase,
+  items: (Fields<T> & { id: string; createdAt?: string; updatedAt?: string })[],
+): Promise<T[]> {
+  return db.transaction('rw', db.meta, async () => {
+    const { notebook, device } = await ensureNotebook(db);
+    let counter = device.counter;
+    const at = now();
+    const out = items.map((item) => {
+      counter += 1;
+      const dot = { deviceId: device.deviceId, counter };
+      return {
+        ...item,
+        aggregateId: item.aggregateId ?? item.id,
+        createdAt: item.createdAt ?? at,
+        updatedAt: item.updatedAt ?? item.createdAt ?? at,
+        deletedAt: null,
+        deletedBy: null,
+        epoch: notebook.epoch,
+        vv: { [device.deviceId]: counter },
+        dot,
+      } as unknown as T;
+    });
+    await db.meta.put({ key: 'device', value: { ...device, counter } });
+    return out;
   });
 }
 

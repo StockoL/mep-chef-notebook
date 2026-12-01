@@ -12,9 +12,10 @@
  */
 
 import { strFromU8, Unzip, UnzipInflate } from 'fflate';
+import { rebuildIndexes } from '../indexes';
 import { checkIntegrity } from '../integrity';
 import { sha256Hex } from '../mediaStore';
-import { SCHEMA_VERSION, type GusDatabase } from '../schema';
+import { RECORD_TABLES, SCHEMA_VERSION, type GusDatabase } from '../schema';
 import {
   BACKUP_FORMAT,
   BACKUP_FORMAT_VERSION,
@@ -74,7 +75,9 @@ function checkManifest(value: unknown): BackupManifest {
 }
 
 export async function restoreBackup(target: GusDatabase, source: BackupSource, options: { newEpoch?: boolean } = {}): Promise<RestoreResult> {
-  if ((await target.settings.count()) + (await target.mediaRecords.count()) + (await target.blobs.count()) > 0) {
+  let existing = await target.blobs.count();
+  for (const name of RECORD_TABLES) existing += await target.table(name).count();
+  if (existing > 0) {
     throw new BackupError('target-not-empty', 'A backup is only restored into an empty notebook.');
   }
 
@@ -109,6 +112,8 @@ export async function restoreBackup(target: GusDatabase, source: BackupSource, o
         throw new BackupError('data-hash-mismatch', 'The backup’s records don’t match its manifest: it may be damaged.');
       data = parseJson(bytes) as BackupData;
       if (!data?.notebook?.notebookId || !data.tables) throw new BackupError('malformed-data', 'The backup’s records are incomplete.');
+      const unknown = Object.keys(data.tables).filter((t) => !(RECORD_TABLES as readonly string[]).includes(t));
+      if (unknown.length) throw new BackupError('malformed-data', `The backup holds tables this Gus doesn’t know (${unknown.join(', ')}).`);
       for (const [table, count] of Object.entries(manifest.counts)) {
         const rows = (data.tables as Record<string, unknown[]>)[table];
         if (!Array.isArray(rows) || rows.length !== count) throw new BackupError('count-mismatch', `The backup’s ${table} don’t match its manifest.`);
@@ -154,19 +159,24 @@ export async function restoreBackup(target: GusDatabase, source: BackupSource, o
 
   // Records, then identity, in one transaction.
   const notebook = { ...finalData.notebook, epoch: options.newEpoch ? crypto.randomUUID() : finalData.notebook.epoch };
-  await target.transaction('rw', target.meta, target.settings, target.mediaRecords, async () => {
-    await target.settings.bulkAdd(finalData.tables.settings);
-    await target.mediaRecords.bulkAdd(finalData.tables.mediaRecords);
+  await target.transaction('rw', [target.meta, ...RECORD_TABLES.map((name) => target.table(name))], async () => {
+    for (const name of RECORD_TABLES) {
+      const rows = finalData.tables[name];
+      if (rows?.length) await target.table(name).bulkAdd(rows);
+    }
     await target.meta.put({ key: 'notebook', value: notebook });
     // This installation's device identity is its own, never the backup's (CONTINUITY.md §4).
   });
+
+  // Derived indexes are never in a backup: rebuilt from the records (§8.5).
+  await rebuildIndexes(target);
 
   const problems = await checkIntegrity(target);
   if (problems.length) throw new BackupError('integrity', `The restored notebook failed its integrity check: ${problems[0]!.table} ${problems[0]!.problem}.`);
 
   return {
     manifest: finalManifest,
-    counts: Object.fromEntries(Object.entries(finalData.tables).map(([table, rows]) => [table, rows.length])),
+    counts: Object.fromEntries(Object.entries(finalData.tables).map(([table, rows]) => [table, (rows ?? []).length])),
     mediaRestored: mediaSeen.size,
   };
 }
