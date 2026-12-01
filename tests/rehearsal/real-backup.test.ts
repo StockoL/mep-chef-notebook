@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formulationAllergens } from '../../src/domain/allergens/recipeAllergens';
-import { resolveInForce } from '../../src/domain/formulations/inForce';
+import { isAutoEligible, isOperational, mepCompatible, resolveInForce } from '../../src/domain/formulations/inForce';
 import { culinaryData, limitations, walkFormulation } from '../../src/domain/formulations/walk';
 import { readMepExport } from '../../src/data/mepImport/legacy/readMepExport';
 import { mapMepV14 } from '../../src/data/mepImport/map';
@@ -40,7 +40,8 @@ describe.skipIf(!backupPath)('real-backup rehearsal (local only)', () => {
       const tally: Record<string, number> = {};
       for (const p of r.preparations) {
         const status = resolveInForce(p.id, [kitchen.id], data);
-        tally[status.status] = (tally[status.status] ?? 0) + 1;
+        const key = status.status === 'unresolved' ? `unresolved (${status.reason}${status.suggestionId ? ', with suggestion' : ''})` : status.status === 'resolved' ? `resolved (${status.via})` : status.status;
+        tally[key] = (tally[key] ?? 0) + 1;
         if (status.status === 'resolved') {
           if (limitations(walkFormulation(status.formulationId, [kitchen.id], data).lines).length) limited++;
           if (formulationAllergens(status.formulationId, kitchen.id, data).complete) complete++;
@@ -62,6 +63,17 @@ describe.skipIf(!backupPath)('real-backup rehearsal (local only)', () => {
       review: Object.fromEntries(Object.entries(mapping.review).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0])),
       transformations: backup.transformations.map((t) => t.replace(/“[^”]*”/g, '“…”')),
       resolution,
+      eligibility: {
+        formulations: r.formulations.length,
+        adopted: r.formulations.filter((f) => f.adoptedRevisionId !== null).length,
+        operational: r.formulations.filter(isOperational).length,
+        autoEligible: r.formulations.filter(isAutoEligible).length,
+        viaMepCompatibilityRule: r.formulations.filter((f) => isAutoEligible(f) && mepCompatible(f)).length,
+        developmentRecorded: r.formulations.filter((f) => f.development !== null).length,
+        ideas: r.formulations.filter((f) => f.legacy?.sourceCategory === 'idea').length,
+        restriction: Object.fromEntries(['workplace', 'personal', 'unknown'].map((k) => [k, r.formulations.filter((f) => f.restriction === k).length])),
+      },
+      suggestions: r.formulationChoiceSuggestions.length,
       resolvedWithLimitations: limited,
       resolvedWithCompleteAllergens: complete,
       seconds: Math.round((performance.now() - started) / 100) / 10,

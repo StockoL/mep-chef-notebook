@@ -14,7 +14,7 @@
 import { measurementOf } from '../../domain/quantity/read';
 import { formatQuantity } from '../../domain/units/units';
 import { fromMepMark, strictest, type Restriction } from '../../domain/restriction/restriction';
-import { resolveInForce } from '../../domain/formulations/inForce';
+import { isOperational, resolveInForce } from '../../domain/formulations/inForce';
 import type * as C from '../../domain/culinary/types';
 import type { Quantity } from '../../domain/quantity/types';
 import { importedId } from './uuidv5';
@@ -370,15 +370,17 @@ export function mapMepV14(backup: MepBackup): MappingResult {
       revisions.push(revision);
       mapEntry('versions', versionId, 'formulationRevisions', versionId);
     });
-    // A variation with no versions maps to a formulation whose content is empty: incomplete is legitimate.
+    // Adoption is never invented (D100, D-2 and D-3). Mep's current saved version becomes the
+    // adopted revision for continuity: its changeKind 'import' and adoptedBy null tell it apart
+    // from an adoption made in Gus. A recipe with no versions gets no revision at all, and one
+    // whose current version wasn't recorded gets none adopted: both stay readable and
+    // available for development, but can't be in force until a revision is adopted.
     if (ordered.length === 0) {
-      const id = importedId('empty-revision', formulation.id);
-      revisions.push({ id, aggregateId: formulation.id, formulationId: formulation.id, number: 1, parentRevisionId: null, changeKind: 'import', changeNote: 'Nothing was recorded in Mep.', adoptedAt: str(variation.createdAt), adoptedBy: null, yield: null, uncertainties: [{ kind: 'unknown-yield', note: '' }], content: C_empty(importedId('group', id)) });
-      formulation.adoptedRevisionId = id;
+      review.informational.push(`A recipe had nothing recorded in Mep: it can be read and developed, and isn’t used in a kitchen until a revision is adopted (${formulation.id}).`);
     } else {
       const current = str(variation.currentVersionId);
-      formulation.adoptedRevisionId = ordered.some((o) => String(o.id) === current) ? current : String(ordered[ordered.length - 1]!.id);
-      if (!ordered.some((o) => String(o.id) === current)) review.historicalUncertainty.push(`A recipe’s current version wasn’t recorded in Mep; its latest version by ancestry is used (${formulation.id}).`);
+      if (ordered.some((o) => String(o.id) === current)) formulation.adoptedRevisionId = current;
+      else review.historicalUncertainty.push(`A recipe’s current version wasn’t recorded in Mep, so none is adopted: its versions can be read, and it isn’t used in a kitchen until one is adopted (${formulation.id}).`);
     }
   }
   if (rows('versions').length) review.historicalUncertainty.push('Mep recorded yield for each recipe, not each version: only the adopted revision carries it, marked as such.');
@@ -411,6 +413,8 @@ export function mapMepV14(backup: MepBackup): MappingResult {
       if (resolveInForce(preparation.id, [kitchen.id], inForceData).status !== 'unresolved') continue;
       // What Mep's getVariationInUse would have picked: house recipe in this kitchen, else the chef's own, else the oldest.
       const mepPick = own.find((v) => v.source === 'house' && v.kitchenId === kitchen.id) ?? own.find((v) => v.source === 'mine') ?? own[0]!;
+      // Only offered if it can be chosen: Mep's pick with no adopted revision can't be used yet.
+      if (!isOperational(formulations.find((f) => f.id === String(mepPick.id))!)) continue;
       const id = importedId('suggestion', `${preparation.id}|${kitchen.id}`);
       suggestions.push({ id, contextId: kitchen.id, preparationId: preparation.id, formulationId: String(mepPick.id), origin: 'mep-import' });
       review.choicesToReview.push({ preparationId: preparation.id, kitchenId: kitchen.id, suggestionId: String(mepPick.id) });
@@ -477,6 +481,3 @@ export function mapMepV14(backup: MepBackup): MappingResult {
   }
 }
 
-function C_empty(groupId: string): C.FormulationContent {
-  return { groups: [{ id: groupId, name: null, lines: [] }], steps: [], doneWhen: [], storageAndUse: [] };
-}
