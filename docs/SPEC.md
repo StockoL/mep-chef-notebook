@@ -262,10 +262,25 @@ DECISIONS 86–91; walkthroughs and trade-offs in `docs/LIBRARY_RETRIEVAL.md`. N
 - **Study**: a menu study view, source pages, resuming where you were. A quiet sign of what's new is fine; no unread counts, mastery, percentages or streaks.
 - **Investigations**: a lightweight record of a sustained question (question, status, optional conclusion, links). Journal entries stay independent; nothing duplicated or applied automatically; workplace restrictions never weakened by grouping.
 
+### Literature (approved direction, not built)
+
+DECISIONS 92–95; assessment and open technical questions in `docs/LITERATURE_IMPORT.md`. No implementation is authorised.
+
+- Importing culinary literature is a major capability. References only is the foundation, not the limit.
+- Three boundaries: the distributed app, the chef's private library, Gus's curated collections. Gus gives general tools for whatever the chef is permitted to use; the chef judges permission; no DRM circumvention; private material never leaves the private library by default.
+- Four layers kept distinguishable: source and document; retrievable content; integrated knowledge; personal interpretation. A document is searchable before anything is integrated.
+- Progressive integration by default, assisted integration of a chosen scope, manual integration always. One architecture.
+- Discovery is generous and adoption conservative. Document matches are labelled as such in search and on pages; no mass record creation, no compulsory review.
+- Duplicates detected; variations and disagreements kept and attributed, never merged into a false consensus.
+- Layered understanding: working knowledge first, depth on demand, every piece showing whose it is. House instructions and food-safety rules are never replaced by imports or generated text.
+- The chef keeps full control, including working with no AI. Notebooks keep their original images and uncertain readings; nothing is invented; extractions stay drafts until reviewed.
+- Complete backups stay complete; a separately named smaller backup may leave out reacquirable documents and indexes, never irreplaceable material.
+
 ## Future directions (deferred)
 
-- Importing external material (books, notebooks, PDFs) into this architecture, within copyright and workplace limits: a book can be referenced without its text being stored; protected ebooks aren't circumvented.
-- Optional sync and AI-assisted acquisition, each subject to the DECISION 1 review (DECISIONS 65). AI may reduce organising work; it never becomes a prerequisite, never overwrites knowledge silently, never establishes unverified claims or safety information, and doesn't replace the rules-based step reader.
+- Importing literature: now an approved direction (above, DECISIONS 92–95), not built.
+- Optional sync, subject to the DECISION 1 review (DECISIONS 65).
+- AI: deferred by choice (DECISION 96). Gus is built and used without it and reconsidered when real use shows a case worth it; DECISION 1 stands. Future principles: Gus stays valuable without AI; AI assists the chef's judgement and never silently changes operational formulations, sets food-safety requirements or settles culinary disagreements; its output is always distinguishable and grounded in identifiable evidence; no dependence on one provider; local processing preferred; core capabilities never need a subscription. Nothing is built in anticipation (no adapters, prompt infrastructure or embedding stores). It doesn't replace the rules-based step reader.
 - Curated knowledge collections: portable, versioned, sourced and licensed, to make a new library useful sooner; no marketplace.
 
 ## Step language and parser
@@ -474,8 +489,7 @@ Free and open source, optional donation link, no subscription for chefs. A kitch
 
 ## Open questions
 
-- Sync and AI-assisted import: the DECISION 1 review (DECISIONS 65).
-- Workplace captures: the two questions waiting in `docs/WORKPLACE_CAPTURES.md`.
+- Sync: the DECISION 1 review (DECISIONS 65). AI is deferred (96).
 - Knowledge architecture: final schema, screens and build order, after the remaining design topics (acquisition, library organisation, importing, AI, desktop, sync, collections).
 - How each employer feels about house recipes on a personal phone; worth asking the head chef before logging house dishes in detail.
 - One chef only for the scheduler at first, or a section of two or three?

@@ -163,7 +163,7 @@ Phase 13, then 14, then 15. Phase 12 waits: its file-sharing half can be picked 
 
 ## Knowledge architecture and acquisition: approved design, not scheduled
 
-DECISIONS 75, 77–85, SPEC → Culinary knowledge. Not to be built until its screens and order are agreed after the remaining design topics.
+DECISIONS 75, 77–95, SPEC → Culinary knowledge (including Topic 3 organisation and retrieval, and Topic 4 literature). Not to be built until its screens and order are agreed after the remaining design topics.
 
 ## Phase 12: Sharing and sync (sync on hold)
 
@@ -214,7 +214,7 @@ Goal: record what happened on shift and what it taught, kept apart from recipes 
 ## Later
 
 - Curated knowledge collections (techniques, base components) to make an empty library useful from day one. Original or licensed content only; no marketplace.
-- AI-assisted import with review and provenance, only after the DECISION 1 review.
+- AI: deferred by choice (DECISION 96), not in the build order. Literature importing with conventional processing (DECISIONS 92–95) isn't affected.
 
 
-Home batch-cooking (multi-meal planning, freezer labels), label printing, OCR/AI import of old notebook pages.
+Home batch-cooking (multi-meal planning, freezer labels), label printing.

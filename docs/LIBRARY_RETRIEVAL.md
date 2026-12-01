@@ -81,7 +81,7 @@ Louis wants to understand emulsions properly, having watched a beurre blanc spli
 2. The source page: author, title, edition, the format you hold (print, ebook), and a free-text "where I'm up to" (e.g. "ch. 11, sauces"). One optional field, not progress tracking. **New**
 3. **What cites it**, ordered by locator: p. 580 → concept Emulsification (reference note); p. 612 → beurre blanc step 4 (a line credited to it). Each entry opens the record at that point. **Approved** data; the locator-ordered view **Proposed**.
 4. **Your reading notes on the book itself**: journal entries linked to the source. **Built** (journal links) plus source as a link target, **Approved**.
-5. No text from the book is stored or shown beyond what the chef has written in their own words. Copyright limits from SPEC → Future directions apply. **Approved**
+5. Superseded by Topic 4 (DECISION 92): where the chef has imported the book, the source page also gives access to its document and content in their private library; without an import, it shows only the chef's own words and locators.
 
 **Desktop**: the citing records list in the list column, each opening beside it, so reading along with the book is practical.
 
