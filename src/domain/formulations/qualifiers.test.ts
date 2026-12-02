@@ -140,3 +140,35 @@ describe('an unclassified qualifier keeps calculations honest (D132)', () => {
     expect(pair.notEquivalent).toEqual(['qualifier']);
   });
 });
+
+describe('qualifier limitations propagate through nesting and dishes (S2.1 review)', () => {
+  // Romesco (in force in Example Kitchen) gets a qualifier on its garlic; the dressing uses romesco; the leeks dish uses romesco.
+  const qualifiedRomesco = (): FormulationRevision => {
+    const r = structuredClone(revisions.find((x) => x.id === 'f-romesco-kitchen-r2')!);
+    r.content.groups[0]!.lines.find((l) => l.id === 'l-r-garlic')!.qualifier = 'or wild garlic';
+    return r;
+  };
+  const data = () =>
+    culinaryData({ preparations, formulations, revisions: [...revisions.filter((r) => r.id !== 'f-romesco-kitchen-r2'), qualifiedRomesco()], ingredients, products });
+
+  it('a nested preparation’s qualifier makes the using formulation’s allergens incomplete, named with its path', () => {
+    const result = formulationAllergens('f-dressing', KITCHEN, data());
+    expect(result.complete).toBe(false);
+    expect(JSON.stringify(result)).toContain('or wild garlic');
+    expect(JSON.stringify(result)).toContain('Romesco');
+  });
+
+  it('and its costing lists it, inside the nested preparation', () => {
+    expect(formulationCost('f-dressing', KITCHEN, data()).missing.some((m) => m.includes('or wild garlic') && m.includes('romesco'))).toBe(true);
+  });
+
+  it('a dish using the preparation inherits both limitations', async () => {
+    const { dish, dishLines } = await import('../culinary/difficultCases');
+    const { dishAllergens } = await import('../allergens/recipeAllergens');
+    const { dishCost } = await import('../costing/recipeCost');
+    const allergens = dishAllergens(dish, dishLines, KITCHEN, data());
+    expect(allergens.complete).toBe(false);
+    expect(JSON.stringify(allergens)).toContain('or wild garlic');
+    expect(dishCost(dish, dishLines, KITCHEN, data()).missing.some((m) => m.includes('or wild garlic'))).toBe(true);
+  });
+});
