@@ -21,6 +21,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useWide } from '../hooks/useWide';
+import { markReturn } from '../scrollMemory';
 import { Icon } from '../primitives/Icon';
 
 /** The element the screen scrolls in: the shell's <main> (src/ui/shell/AppShell.tsx), or the page outside the shell. */
@@ -157,7 +158,16 @@ function Regions({ name, layout, regions, active: controlled, onActiveChange, mi
             tabIndex={wide ? 0 : undefined}
           >
             {backTo && region.id === active && (
-              <button type="button" class="button regions__back" data-variant="ghost" onClick={() => show(backTo.id)}>
+              <button
+                type="button"
+                class="button regions__back"
+                data-variant="ghost"
+                onClick={() => {
+                  // A return: if this changes the route, the shell restores the list's place (scrollMemory.ts).
+                  markReturn();
+                  show(backTo.id);
+                }}
+              >
                 <Icon name="back" />
                 <span>Back to {backTo.label.toLowerCase()}</span>
               </button>

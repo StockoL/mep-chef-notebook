@@ -12,8 +12,9 @@ export function PageHeading({ children, title }: { children: ComponentChildren; 
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · Gus`;
-    // After an in-app navigation, move focus to the new screen's heading.
-    if (document.documentElement.dataset.navigated === 'true') ref.current?.focus({ preventScroll: false });
+    // After an in-app navigation, move focus to the new screen's heading, without scrolling:
+    // where the screen is scrolled to is decided by src/ui/scrollMemory.ts (a return keeps its place).
+    if (document.documentElement.dataset.navigated === 'true') ref.current?.focus({ preventScroll: true });
   }, [title]);
   return (
     <h1 ref={ref} tabIndex={-1} class="page-heading">

@@ -5,7 +5,7 @@
  */
 
 import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { DEPLOYMENT, DEPLOYMENT_NOTICE } from './config/deployment';
 import { CaptureDialog } from './features/capture/CaptureDialog';
 import { JournalScreen, KitchenScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
@@ -15,6 +15,7 @@ import { CompositionsScreen } from './features/dev/CompositionsScreen';
 import { ToolsScreen } from './features/dev/ToolsScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { readStored, writeStored } from './platform/storage';
+import { rememberScroll, restoreScroll } from './ui/scrollMemory';
 import { AppShell, type Destination } from './ui/shell/AppShell';
 
 const DESTINATIONS: Destination[] = [
@@ -44,16 +45,26 @@ function Shell() {
 
   // Mark in-app navigation before the new screen renders, so its heading can take focus
   // (children's effects run before this component's).
+  // Leaving a screen: remember where it was scrolled to (the DOM still shows it during this render).
   const previousPath = useRef(location.path);
   if (previousPath.current !== location.path) {
+    const main = document.getElementById('main');
+    if (main) rememberScroll(previousPath.current, main.scrollTop);
     previousPath.current = location.path;
     document.documentElement.dataset.navigated = 'true';
   }
 
-  // Remember where the chef is; a new screen starts at its top.
+  // A new screen starts at its top; a return (history, or "Back to …") comes back where it was.
+  // A layout effect, so the position is right before the browser paints: no jump to the top first.
+  // Query changes on the same screen (×2, another formulation) keep the position.
+  useLayoutEffect(() => {
+    const main = document.getElementById('main');
+    if (main) restoreScroll(main, location.path);
+  }, [location.path]);
+
+  // Remember where the chef is, to resume there.
   useEffect(() => {
     if (resumable(location.path)) writeStored(RESUME_KEY, location.path);
-    document.getElementById('main')?.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.path]);
 
   return (
