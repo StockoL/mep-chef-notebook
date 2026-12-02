@@ -23,7 +23,7 @@ import { culinaryData, limitations, walkFormulation, type CulinaryData } from '.
 import { contentProblems, copyContent, sameContent } from '../../domain/formulations/editing';
 import type { FormulationContent, RevisionYield } from '../../domain/culinary/types';
 import { loadCulinaryData } from '../../data/culinary';
-import { draftOf, headRevision } from '../../data/drafts';
+import { draftOf, headRevision, keptAlternatives } from '../../data/drafts';
 import { updateIndexesForFormulation } from '../../data/indexes';
 import { contentReferenceProblems } from '../../data/integrity';
 import { createRecord, ensureNotebook, tombstone, updateRecord } from '../../data/records';
@@ -36,7 +36,8 @@ export type AdoptionRefusal =
   | { reason: 'cycle'; trail: string[] }
   | { reason: 'base-moved'; headRevisionId: string | null; baseRevisionId: string | null }
   | { reason: 'unchanged' }
-  | { reason: 'no-revision' };
+  | { reason: 'no-revision' }
+  | { reason: 'alternatives'; count: number };
 
 export class AdoptionError extends Error {
   constructor(readonly refusal: AdoptionRefusal) {
@@ -61,6 +62,8 @@ export function refusalText(refusal: AdoptionRefusal): string {
       return 'The draft is the same as the current revision, so there’s nothing to adopt.';
     case 'no-revision':
       return 'That revision doesn’t exist.';
+    case 'alternatives':
+      return `Another window’s version of this draft is still kept (${refusal.count}). Choose which to keep before adopting, so nothing is adopted by mistake.`;
   }
 }
 
@@ -156,6 +159,9 @@ export async function adoptDraft(db: GusDatabase, formulationId: string, choice:
     if (!formulation || formulation.deletedAt) throw new AdoptionError({ reason: 'no-formulation' });
     const draft = await draftOf(db, formulationId);
     if (!draft) throw new AdoptionError({ reason: 'no-draft' });
+    // D133: adopting waits while another window's version is kept: a real risk of adopting the wrong one.
+    const alternatives = keptAlternatives(draft).length;
+    if (alternatives) throw new AdoptionError({ reason: 'alternatives', count: alternatives });
 
     const head = await headRevision(db, formulation);
     if ((head?.id ?? null) !== draft.baseRevisionId) throw new AdoptionError({ reason: 'base-moved', headRevisionId: head?.id ?? null, baseRevisionId: draft.baseRevisionId });

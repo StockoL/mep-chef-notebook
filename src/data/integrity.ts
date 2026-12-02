@@ -147,6 +147,8 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
     if (!f) report('formulationDrafts', d.id, `formulation ${d.formulationId} is missing`);
     if (d.baseRevisionId && revisionById.get(d.baseRevisionId)?.formulationId !== d.formulationId) report('formulationDrafts', d.id, 'base revision is missing or belongs to another formulation');
     for (const problem of contentProblems(d.content)) report('formulationDrafts', d.id, problem);
+    for (const alt of d.alternatives ?? []) for (const problem of contentProblems(alt.content)) report('formulationDrafts', d.id, `alternative from ${alt.sessionId}: ${problem}`);
+    if (new Set((d.alternatives ?? []).map((a) => a.sessionId)).size !== (d.alternatives ?? []).length) report('formulationDrafts', d.id, 'two alternatives from the same window');
   }
 
   for (const p of live(products)) if (!ingredientIds.has(p.ingredientId)) report('products', p.id, `ingredient ${p.ingredientId} is missing`);

@@ -224,6 +224,28 @@ export interface FormulationDraft {
   content: FormulationContent;
   yield: RevisionYield | null;
   startedAt: string;
+  /**
+   * D133 (local conflict preservation): how many times the draft's content has been
+   * written, and by which editor window (a random id per window). A save checks it in
+   * the same transaction as the write. Absent on drafts from before S2.1 (read as 0).
+   */
+  contentVersion?: number;
+  contentSession?: string | null;
+  /**
+   * Other windows' versions of this draft, kept when their save found the content
+   * replaced by another window (D133). One per window; never overwritten by another
+   * window. `removedAt` marks a deliberate removal, undoable. Adoption waits while any
+   * remain. A local mechanism, to be reviewed against continuity in S9.
+   */
+  alternatives?: DraftAlternative[];
+}
+
+export interface DraftAlternative {
+  sessionId: string;
+  content: FormulationContent;
+  yield: RevisionYield | null;
+  savedAt: string;
+  removedAt?: string | null;
 }
 
 /** An explicit choice of the formulation in force (D100). */
