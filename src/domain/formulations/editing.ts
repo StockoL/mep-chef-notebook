@@ -133,13 +133,22 @@ export function isDifferentTarget(from: LineTarget, to: LineTarget): boolean {
   return a !== null && b !== null && a !== b;
 }
 
-/** Changes a line. A different known target makes it a new element (new id, same place). */
-export function updateLine(content: FormulationContent, lineId: Id, changes: Partial<LineFields>, newId: NewId = uuid): FormulationContent {
+/**
+ * Changes a line. A different known target makes it a new element (new id, same place).
+ * `against` is what identity is judged against: by default the line as it is, but an
+ * editor that commits while the chef types passes the line's target in the draft's
+ * base revision, so passing through unresolved text on the way from "butter" to
+ * "salt" still counts as a different line; or null for a line that isn't in the
+ * base (new in this draft), which keeps its id whatever it becomes.
+ */
+export function updateLine(content: FormulationContent, lineId: Id, changes: Partial<LineFields>, newId: NewId = uuid, against?: LineTarget | null): FormulationContent {
   const next = copyContent(content);
   const found = findLine(next, lineId);
   if (!found) return next;
   const line = found.group.lines[found.index]!;
-  const replaced = changes.target !== undefined && isDifferentTarget(line.target, changes.target);
+  // Replaced: the target changes now, to a known record other than the one it is judged against.
+  // `against: null`: the line is new in this draft, so there's no earlier identity to protect.
+  const replaced = against !== null && changes.target !== undefined && targetKey(changes.target) !== targetKey(line.target) && isDifferentTarget(against ?? line.target, changes.target);
   const updated: IngredientLine = { ...line, ...structuredClone(changes) };
   if (replaced) {
     updated.id = newId();
@@ -197,15 +206,17 @@ export function addStep(content: FormulationContent, step: MethodStep, index?: n
 /**
  * Changes a step's text (and the reader's parts for it). Replaced outright, it's
  * a new element: new id, and its cues and sources don't carry over.
- * A changed instruction is no longer confirmed.
+ * A changed instruction is no longer confirmed. `against` is the text identity is
+ * judged against (the base revision's, for an editor committing as the chef types),
+ * or null for a step new in this draft, which keeps its id.
  */
-export function editStep(content: FormulationContent, stepId: Id, text: string, parts: StepPart[], newId: NewId = uuid): FormulationContent {
+export function editStep(content: FormulationContent, stepId: Id, text: string, parts: StepPart[], newId: NewId = uuid, against?: string | null): FormulationContent {
   const next = copyContent(content);
   const index = next.steps.findIndex((s) => s.id === stepId);
   if (index < 0) return next;
   const step = next.steps[index]!;
   if (step.text === text) return next;
-  next.steps[index] = isReplacedOutright(step.text, text)
+  next.steps[index] = against !== null && isReplacedOutright(against ?? step.text, text)
     ? { ...newStep(text, parts, newId) }
     : { ...step, text, parts, confirmed: false };
   return next;

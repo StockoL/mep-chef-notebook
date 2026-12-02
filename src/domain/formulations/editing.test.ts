@@ -82,6 +82,32 @@ describe('editing content keeps identity as specified (§4.6)', () => {
     expect(c.groups[0]!.lines.findIndex((l) => l.id === 'new1')).toBe(4); // same place
   });
 
+  it('judges identity against the base while the chef types: butter → (unresolved) → salt is a new line', () => {
+    const base = romesco();
+    const oil = base.groups[0]!.lines.find((l) => l.id === 'l-r-oil')!;
+    const next = ids('new');
+    let c = updateLine(base, 'l-r-oil', { target: { kind: 'unresolved', text: 's' } }, next, oil.target);
+    expect(c.groups[0]!.lines[4]!.id).toBe('l-r-oil');
+    c = updateLine(c, 'l-r-oil', { target: { kind: 'ingredient', ingredientId: 'ing-salt', productId: null } }, next, oil.target);
+    expect(c.groups[0]!.lines[4]!.id).toBe('new1');
+    // Further commits of the same target keep the new id (it isn't in the base).
+    c = updateLine(c, 'new1', { target: { kind: 'unresolved', text: 'sal' } }, next, null);
+    c = updateLine(c, 'new1', { target: { kind: 'ingredient', ingredientId: 'ing-butter', productId: null }, state: 'flaky' }, next, null);
+    expect(c.groups[0]!.lines[4]!.id).toBe('new1');
+    // Typing back to the base's own ingredient isn't a replacement of the base line.
+    const back = updateLine(updateLine(base, 'l-r-oil', { target: { kind: 'unresolved', text: 'ol' } }, next, oil.target), 'l-r-oil', { target: oil.target }, next, oil.target);
+    expect(back.groups[0]!.lines[4]!.id).toBe('l-r-oil');
+  });
+
+  it('judges a replaced step against the base text, not the keystroke before', () => {
+    let c = addStep(blankContent(ids('g')), newStep('Roast the peppers until blackened', [], ids('s')));
+    const base = c.steps[0]!.text;
+    const next = ids('x');
+    for (const text of ['B', 'Bl', 'Blend', 'Blend everything smooth']) c = editStep(c, c.steps[0]!.id, text, [], next, c.steps[0]!.id === 's1' ? base : null);
+    expect(c.steps[0]!.id).toBe('x1');
+    expect(c.steps[0]!.text).toBe('Blend everything smooth');
+  });
+
   it('keeps a step’s id when reworded, and gives a new one only when replaced outright', () => {
     let c = addStep(blankContent(ids('g')), newStep('Roast the peppers until blackened', [], ids('s')));
     c = editStep(c, 's1', 'Roast the peppers until well blackened, then peel', [], ids('x'));
