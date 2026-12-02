@@ -143,3 +143,13 @@ It is derived from `mep-v14-synthetic.zip` by [`tests/mep-fixtures/make-states-f
 - **Smoked tomato**: recorded as an idea, with a current version.
 
 Unlike the others, it was **not written by Mep's own code**. It's used by the fixture pipeline test, `inForceImport.test.ts` and `e2e/library-states.spec.ts` (D122).
+
+## The showcase fixture (`mep-v14-showcase-synthetic.zip`)
+
+Substantial synthetic recipes for the S1.1 design review, derived from `mep-v14-synthetic.zip` by [`tests/mep-fixtures/make-showcase-fixture.ts`](../../../../tests/mep-fixtures/make-showcase-fixture.ts). The generator is deterministic. It's "Example Kitchen" only, with no real recipe, workplace or person. It covers:
+- long methods;
+- nested preparations (jus on stock, short rib on jus, glaze on dashi);
+- hollandaise in two formulations (house, and "Mine" with no kitchen);
+- a recipe without a yield, lines without quantities, and an ingredient with allergens not recorded.
+
+Like the states fixture, it was **not written by Mep's own code**. It runs through the fixture pipeline test.

@@ -17,7 +17,7 @@ import type { GusDatabase } from '../schema';
 import { emptyDatabase, freshDatabase } from '../testing';
 
 const dir = join(__dirname, 'fixtures');
-const fixtures = readdirSync(dir).filter((f) => /^mep-v\d\d(-states)?-synthetic\.zip$/.test(f)).sort();
+const fixtures = readdirSync(dir).filter((f) => /^mep-v\d\d(-states|-showcase)?-synthetic\.zip$/.test(f)).sort();
 
 const opened: GusDatabase[] = [];
 afterEach(async () => {
