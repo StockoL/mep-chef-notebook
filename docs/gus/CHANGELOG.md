@@ -130,3 +130,9 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Fix**: `ui/scrollMemory.ts`. A return restores the screen's position before paint; going forward still starts at the top; the focused heading no longer scrolls the page.
 - **Regression journey**: `e2e/continuity.spec.ts`.
 - **Testing tools journey**: its waits now name their steps, after one unattributed intermittent failure.
+
+### Safe-area investigation: device evidence and experiments (2 Dec 2026)
+
+- **Evidence recorded**: the iPhone's portrait and landscape readings (DEVICE_CHECKS.md §6). The banner is blurred, not clipped; no layout defect is shown.
+- **Diagnostics added**: computed compositing effects on the banner and its ancestors, the top-edge sampling point and its nearest fixed or sticky box, and the active experiments.
+- **Testing-only experiments** (`ui/shell/shellExperiments.ts`, opt-in in Testing tools): banner below the header, and a sticky top row. The default shell is unchanged; production never applies them.

@@ -289,6 +289,108 @@ On the iPhone (installed PWA, testing origin), with a **Mep backup made from syn
 **Then**: the cause is identified from the readings. The correction stays central to the shell, uses no device-specific padding or notch dimensions, and keeps landscape as it is. The diagnostic panel is removed once the defect is closed.
 
 
+### Device evidence (iPhone 14 Pro, iOS 27.0.1, installed standalone; supplied by Louis, 2 Dec 2026, 10:47–10:48 UTC)
+
+**Build**:
+- `0.1.0 · a47cd4f` (testing), the documentation-only commit after `43e708c`;
+- stylesheet `/assets/index-CZ16z7oH.css`;
+- the service worker controls the page; no update waiting.
+
+**Screenshot**: a portrait screenshot was supplied in the review conversation. It is **not in the repository**; add it under `docs/gus/device-evidence/` if it should be kept here.
+
+**Visual observation**: in portrait, the testing banner is **visibly blurred, but its whole text is present**. The `gus.` wordmark, the Settings control and the content below are sharp. This is blurring, not clipping. Landscape was earlier reported unaffected.
+
+**Configuration**:
+- display-mode standalone: true; `navigator.standalone`: true;
+- viewport: `width=device-width, initial-scale=1, viewport-fit=cover`;
+- `apple-mobile-web-app-status-bar-style`: `default`;
+- `apple-mobile-web-app-capable`: absent; `mobile-web-app-capable`: yes;
+- theme colours: `#fffdf8` light, `#201e1b` dark.
+
+**Portrait readings**:
+
+| Measure | Value |
+| --- | --- |
+| Screen | 393 × 852 CSS px |
+| Window, document and visual viewport | 393 × 793 |
+| Device pixel ratio | 3 |
+| Visual viewport offsetTop and pageTop; scale | 0; 1 |
+| Window and document scroll | 0 |
+| `env(safe-area-inset-*)` | top 0, right 0, bottom 34, left 0 |
+| Gus `--safe-top`, `--safe-bottom` | 0, 34 |
+| `100dvh`, `100svh` | 793 px |
+| `100lvh`, `100vh` | about 852 px |
+| `html`, `body`, shell | top 0, bottom 793 |
+| Notice | top 0, bottom 30.8, height 30.8; padding 4.25 px vertical, 17 px horizontal |
+| Notice text | top 4.9, bottom 24.9, height 20 |
+| Header | top 30.8, bottom 79.8, height 49 |
+| Main | top 79.8, bottom 684.2 |
+| Navigation | top 684.2, bottom 793, including 34 px bottom padding |
+
+**Landscape readings**:
+
+| Measure | Value |
+| --- | --- |
+| Window, document and visual viewport | 852 × 393 |
+| Visual viewport offsets; scale | 0; 1 |
+| Window and document scroll | 0 |
+| `env(safe-area-inset-*)` | top 0, right 59, bottom 20, left 59 |
+| Gus `--safe-top`, `--safe-bottom` | 0, 20 |
+| All four viewport height units | 393 px |
+| `html`, `body`, shell | top 0, bottom 393 |
+| Notice | top 0, bottom 32.6, height 32.6; padding about 4.59 px vertical, 59 px horizontal |
+| Notice text | top 5.8, bottom 25.8, height 20 |
+| Header | top 32.6, bottom 81.6, height 49 |
+| Main | top 81.6, bottom 297.8 |
+| Navigation | top 297.8, bottom 393, including 20 px bottom and 59 px horizontal padding |
+
+**What the readings establish**:
+- The portrait viewport is 59 px shorter than the screen, and the top inset is 0: iOS reserves the status-bar region outside the page.
+- The shell's geometry is internally consistent. There's no overlap between banner and header, and no non-zero inset that Gus fails to apply.
+- **No application layout defect is shown.**
+
+### Investigation, 2 Dec 2026
+
+**1. Computed styling (code inspection)**:
+- Gus's stylesheets put **no** `filter`, `backdrop-filter`, `opacity`, `mask`, `transform`, `will-change` or blend mode on the banner, the shell, `body` or `html`. The only transforms are on navigation buttons while pressed.
+- LooseLeaf sets only `text-size-adjust` at the root.
+- The diagnostics now report these computed values on the device, to confirm.
+
+**2. Status-bar configuration and the leading hypothesis** (third-party evidence, *not* Apple documentation, and *not yet confirmed on this device*):
+- **The reported blur**: developers report that since iOS 26, installed web apps show a system top-edge blur (WebKit's "scroll edge effect"). One write-up reads WebKit's source and reports the following, from WebKit `main`; shipping iOS may differ:
+  - the blur is replaced by a solid colour only when the element 4 px below the top centre is, or sits inside, a **fixed or sticky** box that spans nearly the full width and has an opaque background;
+  - `theme-color` and the status-bar tag play no part in that choice;
+  - with the `default` style and no qualifying element, the blur still reaches into the top of the page.
+- **Why it fits Gus**: Gus's banner and header are ordinary grid rows (only the main area scrolls), so **nothing at the top qualifies**. That fits a blurred banner (0–30.8 px) above a sharp header.
+- **Sources**:
+  - [rexdotsh/ios-pwa-top-blur](https://github.com/rexdotsh/ios-pwa-top-blur);
+  - [taOS #3427](https://github.com/jaylfc/taOS/pull/3427);
+  - [planestro #558](https://github.com/gravesisme/planestro/issues/558);
+  - [yuvomi #2399](https://github.com/ulsklyc/yuvomi/pull/2399);
+  - [opencode #56969](https://github.com/anomalyco/opencode/issues/56969).
+
+**3. Reinstalling**:
+- Gus already uses the recommended `default` status-bar style, and the experiments below **don't change it**. They are CSS-only and need only a reload, which Testing tools does.
+- The sources report that a status-bar **tag** change is captured when the icon is added, so testing one would need the app removed and re-added. On iOS that may also remove the installed app's local storage (the disposable test notebook). No tag experiment is proposed.
+
+### Experiments (testing builds only; Settings → Testing tools → Screen diagnostics)
+
+| # | Do this, in portrait | Then | It tells us |
+| --- | --- | --- | --- |
+| S-1 | Read the screen (no experiments), copy | Send the text | The computed effects on the device, the element at the top sampling point, and "Nearest fixed or sticky box: none" |
+| S-2 | Tick **Banner below the header**, Gus reloads; look at the top of the screen | Is the **header** now blurred and the banner sharp? Read and copy the screen | Blur that follows the screen position (platform) or the element (Gus) |
+| S-3 | Untick it; tick **Sticky top row**, Gus reloads; look at the banner | Is it **sharp**, with a solid band above it? Read and copy | Whether a qualifying sticky top element replaces iOS's blur |
+| S-4 | Repeat S-1 and S-3 in **dark mode**, and S-1 in **landscape** | Note any difference | Scheme and orientation |
+| S-5 | Open https://gus-test.pages.dev in an ordinary **Safari tab** | Is the banner blurred there? | Installed standalone against the browser |
+| S-6 | Untick all experiments afterwards | The default shell is restored | |
+
+**Disposition, once the evidence is in**:
+- **If S-2 shows the blur staying at the top**, it's platform rendering, not a Gus layout defect.
+- **If S-3 makes the banner sharp**, the proportionate fix is to make the shell's topmost row (the header in production; the banner in testing builds) `position: sticky` at the top. That has no visual change, and needs regression checks of portrait, landscape and bottom safe areas and the axe and reflow journeys.
+- **If nothing helps**, the testing-only banner could move below the header, since only testing builds show it.
+
+**Not to be done**: no device-specific padding, no assumption that the zero top inset is wrong, no change to landscape or bottom safe areas, and no design change to hide the symptom. The diagnostics and experiments stay until this is concluded.
+
 ## 7. S1.1 interaction performance (to retest on the iPhone)
 
 Settings → About this build: "Built from" must be the latest deployed commit (close and reopen Gus if not). In Testing tools, switch on **Original S1.1 transitions** only for step 3. Leave it off otherwise.
