@@ -1,0 +1,94 @@
+/* MOTION (D125, GUS_DESIGN §6): subordinate to interaction. Short transitions on
+   state changes, gentle entrances for what arrives, nothing that delays a change
+   or blocks a tap. Arriving records are animated from src/ui/motion/entrances.ts
+   (Web Animations, never view transitions). All of it is off with reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, .button, .shell-nav__link, .shell-nav__capture, .record-row, .formulation-card) {
+    transition:
+      transform var(--motion-quick) var(--motion-ease),
+      box-shadow var(--motion-quick) var(--motion-ease),
+      background-color var(--motion-quick) var(--motion-ease),
+      color var(--motion-quick) var(--motion-ease),
+      text-decoration-color var(--motion-quick) var(--motion-ease);
+  }
+
+  :is(.input, .select, .textarea) {
+    transition: border-color var(--motion-quick) var(--motion-ease), box-shadow var(--motion-quick) var(--motion-ease);
+  }
+
+  .formulation-card::before,
+  :is(.formulation-about, .recipe-line__nested) > summary::before {
+    transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+  }
+
+  /* Rows that appear while filtering arrive gently. */
+  .record-row {
+    transition: background-color var(--motion-quick) var(--motion-ease), opacity var(--motion-base) var(--motion-ease);
+  }
+
+  @starting-style {
+    .record-row {
+      opacity: 0;
+    }
+  }
+
+  /* Disclosures open smoothly where the browser can animate their content. */
+  @supports selector(::details-content) {
+    :is(.formulation-about, .recipe-line__nested)::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--motion-base) var(--motion-ease),
+        opacity var(--motion-base) var(--motion-ease),
+        content-visibility var(--motion-base) allow-discrete;
+    }
+
+    :is(.formulation-about, .recipe-line__nested)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  /* A confirmation settles in place. */
+  .alert[data-variant='success'] {
+    animation: gus-settle 320ms var(--motion-ease) both;
+  }
+
+  dialog[open] {
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  dialog[open]::backdrop {
+    transition: background-color var(--motion-base) var(--motion-ease);
+  }
+
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+@keyframes gus-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

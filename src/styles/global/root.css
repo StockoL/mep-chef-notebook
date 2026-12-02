@@ -4,7 +4,7 @@
 /* 17 px where the browser's default is 16 px (Android, desktop). */
 html {
   font-size: 106.25%;
-  /* Instrument Serif is used at 400 only; never fake bold or italic. */
+  /* No italic or bold is ever faked: Newsreader and DM Sans are variable, roman only for Newsreader. */
   font-synthesis: none;
 }
 

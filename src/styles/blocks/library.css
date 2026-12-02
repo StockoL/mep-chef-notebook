@@ -1,98 +1,376 @@
-/* BLOCK: LIBRARY (src/features/library): lists, records, recipes. Semantic tokens only. */
+/* CULINARY PATTERNS (D125; src/features/library): the Library, the recipe reader,
+   formulations and quantities. Semantic tokens and foundation.css only. */
+
+/* ---------- Library: title and kitchen on one line; list switch; search ---------- */
+
+.library-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3xs) var(--space-s);
+}
+
+.library-head > .page-heading {
+  margin: 0;
+}
+
+/* Phones (or a folded list) with a record open: the title steps back to a label; the kitchen stays in view. */
+.flow:has(> .regions[data-wide='false'] .regions__region:not([hidden]) .record) > .library-head > .page-heading {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.library-head + .regions {
+  margin-block-start: var(--space-2xs);
+}
 
 .library-list__kitchen {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2xs);
-}
-
-.library-list__lists > .button[aria-pressed='true'],
-.scale-control > .button[aria-current='true'] {
-  background-color: var(--color-text);
-  color: var(--color-text-inverse);
-  border-color: var(--color-text);
-}
-
-.record-list {
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+  max-inline-size: 100%;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--color-border);
 }
 
-.record-row {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-3xs) var(--space-2xs);
-  border-block-end: 1px solid var(--color-border);
-  color: var(--color-text);
-  text-decoration: none;
+.library-list__kitchen > label {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
 }
 
-.record-row[aria-current='page'] {
+/* The kitchen as a quiet chip: still a native select, still 48 px tall. */
+.library-list__kitchen > .select {
+  inline-size: auto;
+  max-inline-size: min(14rem, 100%);
+  padding-inline: var(--space-xs) 2rem;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
   background-color: var(--color-surface-sunken);
-}
-
-.record-row__name {
   font-weight: var(--weight-medium);
 }
 
-.record-row__detail {
-  color: var(--color-text-muted);
-  font-size: var(--text-small);
+.library-list {
+  --flow-space: var(--space-2xs);
 }
 
-@media (hover: hover) {
-  .record-row:hover {
-    background-color: var(--color-surface-sunken);
-  }
+/* The list switch: name with its count beneath, quieter. */
+.library-list__lists {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.library-list__lists > .button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0.35em;
+  line-height: 1.15;
+  font-size: var(--step--1);
+}
+
+.library-list__count {
+  font-size: 0.86em;
+  color: var(--color-text-muted);
+}
+
+.library-list__lists > .button[aria-pressed='true'] .library-list__count {
+  color: var(--color-action);
+}
+
+.library-search {
+  position: relative;
+  margin: 0;
+}
+
+.library-search > .icon {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.library-search > .input {
+  inline-size: 100%;
+  padding-inline-start: 2.6rem;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-sunken);
+}
+
+.library-search > .input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* Side by side (when the space allows both, Compositions.tsx): the list a little narrower. */
+.regions[data-wide='true'][data-layout='collection-detail'] {
+  grid-template-columns: minmax(15rem, 0.85fr) minmax(0, 2fr);
+  gap: var(--space-m);
+}
+
+/* ---------- The record ---------- */
+
+.record {
+  container: record / inline-size;
+  --flow-space: var(--space-m);
+}
+
+/* Beside the list, the record is a page on the surface; alone, it reads at full width. */
+.regions[data-wide='true'] .record {
+  padding: var(--space-m) var(--space-l) var(--space-l);
+  border-radius: var(--radius-group);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+}
+
+.record__header {
+  --flow-space: var(--space-3xs);
+  padding-block-end: var(--space-xs);
+  border-block-end: 1px solid var(--color-rule);
 }
 
 .record__kind {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
 }
 
 .record__name {
   margin-block-start: var(--space-3xs);
-  font-size: var(--heading-1);
+  font-size: min(var(--step-4), 10vw);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.record__summary {
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* Inside a record, section labels are small capitals in the interface face. */
+.record .section-label {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Formulations: a grouped choice ---------- */
+
+.formulations {
+  --flow-space: var(--space-2xs);
 }
 
 .formulation-list {
   display: grid;
-  gap: var(--space-2xs);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-radius: var(--radius-group);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+  overflow: clip;
 }
 
+/* Name, then what tells it apart beneath it, then "in force" as a badge. */
 .formulation-card {
+  position: relative;
   display: grid;
-  gap: var(--space-3xs);
+  justify-items: start;
+  gap: 0.1rem;
   min-block-size: var(--tap);
-  padding: var(--space-2xs) var(--space-s);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-surface);
+  padding: var(--space-2xs) var(--space-s) var(--space-2xs) calc(var(--space-s) + 1.75rem);
+  border-block-end: 1px solid var(--color-rule);
   color: var(--color-text);
   text-decoration: none;
 }
 
+.formulation-list > li:last-child > .formulation-card {
+  border-block-end: none;
+}
+
+/* A radio-like marker: filled for the formulation being read. */
+.formulation-card::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--space-s);
+  inset-block-start: calc(var(--space-2xs) + 0.35em);
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+}
+
 .formulation-card[aria-current='true'] {
-  border-color: var(--color-border-strong);
-  background-color: var(--color-surface-sunken);
+  background-color: var(--color-selected);
+}
+
+.formulation-card[aria-current='true']::before {
+  box-shadow: inset 0 0 0 5px var(--color-marker);
+}
+
+.formulation-card:active {
+  background-color: var(--color-selected);
+}
+
+/* One formulation: nothing to choose, so no marker and no selection. */
+.formulation-list > li:only-child > .formulation-card {
+  padding-inline-start: var(--space-s);
+}
+
+.formulation-list > li:only-child > .formulation-card::before {
+  display: none;
+}
+
+.formulation-list > li:only-child > .formulation-card[aria-current='true'] {
+  background-color: transparent;
 }
 
 .formulation-card__name {
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-reading);
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .formulation-card__facts {
   color: var(--color-text-muted);
-  font-size: var(--text-small);
+  font-size: var(--step--1);
+}
+
+.formulation-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  margin-block-start: 0.2rem;
+  padding: 0.1em 0.6em 0.1em 0.4em;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in oklab, var(--color-action) 12%, transparent);
+  color: var(--color-action);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+}
+
+
+.formulations__action {
+  margin-block-start: var(--space-xs);
+}
+
+/* Disclosures in a record: "About this formulation", "What goes in". */
+:is(.formulation-about, .recipe-line__nested) > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: var(--tap);
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+  color: var(--color-action);
+}
+
+:is(.formulation-about, .recipe-line__nested) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.formulation-about, .recipe-line__nested) > summary::before {
+  content: '';
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline: 0.15em 0.1em;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+:is(.formulation-about, .recipe-line__nested)[open] > summary::before {
+  transform: rotate(45deg) translate(-0.1em, -0.1em);
+}
+
+.formulation-about__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3xs) var(--space-s);
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+.formulation-about__list > dt {
+  color: var(--color-text-muted);
+}
+
+.formulation-about__list > dd {
+  margin: 0;
+}
+
+/* ---------- The recipe ---------- */
+
+.recipe__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.recipe__head > .section-label {
+  margin: 0;
+}
+
+.recipe__head > .scale-control {
+  inline-size: min(100%, 18rem);
+}
+
+.recipe__note {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+.recipe__label {
+  margin: 0 0 var(--space-3xs);
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.recipe__body {
+  display: grid;
+  gap: var(--space-l);
+}
+
+/* Ingredients and method side by side where the record is wide enough: 34 rem of the
+   record's own width, so larger text stacks them sooner (GUS_DESIGN §7). */
+@container record (min-width: 34rem) {
+  .recipe__body {
+    grid-template-columns: minmax(16rem, 6fr) minmax(0, 7fr);
+    align-items: start;
+  }
+
+  .recipe__ingredients .recipe-lines,
+  .recipe__method .method-steps {
+    font-size: var(--step-0);
+  }
+
+  .recipe__ingredients .recipe-line {
+    --quantity-column: 3.9em;
+  }
 }
 
 .recipe-lines {
@@ -101,18 +379,45 @@
   list-style: none;
 }
 
-.recipe-line {
-  display: grid;
-  grid-template-columns: minmax(5.5em, max-content) minmax(0, 1fr);
-  gap: var(--space-2xs);
-  padding-block: var(--space-3xs);
-  border-block-end: 1px solid var(--color-border);
+:is(.recipe-lines, .method-steps) {
+  font-family: var(--font-reading);
+  font-size: var(--reading-size);
+  line-height: 1.5;
 }
 
+.recipe-line {
+  display: grid;
+  grid-template-columns: var(--quantity-column) minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: baseline;
+  padding-block: 0.55em;
+  border-block-end: 1px solid var(--color-rule);
+}
+
+/* Quantities: the amount carries the weight; the unit is set smaller and quieter, a thin space apart.
+   Presentation only: the text read aloud and copied is the stored expression. */
 .recipe-line__quantity {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-medium);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
   text-align: end;
+  color: var(--color-text);
+}
+
+.quantity__amount {
+  font-weight: 600;
+}
+
+.quantity__unit {
+  margin-inline-start: 0.2em;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* Ingredient names read as text, linked quietly (still underlined: WCAG 1.4.1). */
+.recipe-line__what > a {
+  color: var(--color-text);
+  text-decoration-color: color-mix(in oklab, currentColor 22%, transparent);
 }
 
 .recipe-line__state {
@@ -122,6 +427,7 @@
 .recipe-line__note {
   display: block;
   color: var(--color-text-muted);
+  font-family: var(--font-ui);
   font-size: var(--text-small);
 }
 
@@ -129,27 +435,64 @@
   color: var(--color-status-warning-text);
 }
 
+/* A nested preparation opens across the whole line into a recessed well. */
+.recipe-line__nested {
+  margin-inline-start: calc(-1 * (var(--quantity-column) + var(--space-xs)));
+}
+
 .recipe-line__nested > summary {
-  min-block-size: var(--tap);
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  color: var(--color-link);
+  margin-inline-start: calc(var(--quantity-column) + var(--space-xs));
 }
 
 .recipe-line__nested .recipe-lines {
-  margin-inline-start: var(--space-s);
-  border-inline-start: 2px solid var(--color-border);
-  padding-inline-start: var(--space-2xs);
+  margin: 0 0 var(--space-2xs);
+  padding: var(--space-3xs) var(--space-s);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-sunken);
+  box-shadow: var(--elevation-recessed);
+  font-size: 0.94em;
 }
 
+.recipe-line__nested .recipe-line {
+  --quantity-column: 3.75em;
+}
+
+.recipe-line__nested .recipe-line:last-child {
+  border-block-end: none;
+}
+
+/* Method: numbered steps with hanging serif numerals. */
 .method-steps {
-  padding-inline-start: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
-.method-steps > li + li {
-  margin-block-start: var(--space-2xs);
+.method-steps > li {
+  display: grid;
+  grid-template-columns: 1.9em minmax(0, 1fr);
+  gap: var(--space-2xs);
+  padding-block: 0.45em;
+  border-block-end: 1px solid var(--color-rule);
+  counter-increment: step;
 }
+
+.method-steps > li:last-child {
+  border-block-end: none;
+}
+
+.method-steps > li::before {
+  content: counter(step);
+  font-family: var(--font-heading);
+  font-size: 1.2em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-action);
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------- Other record parts ---------- */
 
 .history-list,
 .link-list,
@@ -187,5 +530,9 @@
   }
   .recipe-line__quantity {
     text-align: start;
+  }
+  .recipe-line__nested,
+  .recipe-line__nested > summary {
+    margin-inline-start: 0;
   }
 }

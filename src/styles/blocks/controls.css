@@ -1,0 +1,209 @@
+/* COMPONENTS (D125): controls, segmented controls, fields, grouped lists, notices
+   and dialogs. Semantic tokens and foundation.css only. Transitions are in
+   motion.css. Every control keeps the 48 px minimum (--tap, via --target-min). */
+
+/* ---------- Buttons: raised, pressed in when tapped ---------- */
+
+.button {
+  border-radius: var(--radius-control);
+  border-color: transparent;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--edge-highlight), var(--elevation-raised);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: color-mix(in oklab, var(--color-surface-raised) 92%, var(--color-text));
+  }
+}
+
+.button:active {
+  transform: var(--press);
+  box-shadow: var(--elevation-recessed), 0 0 0 1px var(--edge);
+}
+
+.button[data-variant='ghost'] {
+  background: none;
+  box-shadow: none;
+}
+
+.button[data-variant='ghost']:active {
+  background-color: var(--color-selected);
+}
+
+/* The one decisive action on a screen carries the action colour. */
+.button[data-variant='primary'] {
+  background-color: var(--color-action);
+  border-color: transparent;
+  color: var(--color-action-text);
+  font-weight: var(--weight-semibold);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.2), 0 0 0 1px color-mix(in oklab, var(--color-action) 80%, black);
+}
+
+@media (hover: hover) {
+  .button[data-variant='primary']:hover {
+    background-color: var(--color-action-hover);
+  }
+}
+
+/* ---------- Segmented control: a recessed track, the chosen segment raised in it ---------- */
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  padding: 3px;
+  border-radius: calc(var(--radius-control) + 3px);
+  background-color: var(--color-surface-sunken);
+  box-shadow: var(--elevation-recessed);
+}
+
+.segmented > .button {
+  min-inline-size: 0;
+  padding-inline: var(--space-2xs);
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.segmented > .button:is([aria-pressed='true'], [aria-current='true']) {
+  background-color: light-dark(var(--color-surface-raised), color-mix(in oklab, var(--color-surface-raised) 82%, white));
+  color: var(--color-text);
+  border-color: transparent;
+  box-shadow: var(--edge-highlight), var(--elevation-raised);
+  font-weight: var(--weight-semibold);
+}
+
+.segmented > .button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Fields: recessed ---------- */
+
+:is(.input, .select, .textarea) {
+  border-radius: var(--radius-control);
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--elevation-recessed);
+}
+
+:is(.input, .select, .textarea):focus-visible {
+  border-color: var(--color-action);
+  box-shadow: var(--elevation-recessed), 0 0 0 3px color-mix(in oklab, var(--color-action) 22%, transparent);
+  outline-color: transparent;
+}
+
+.label {
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+}
+
+/* ---------- Grouped list: one floating surface with hairline dividers, not a card per item ---------- */
+
+.record-list {
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-group);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+  overflow: clip;
+}
+
+.record-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding: var(--space-2xs) var(--space-s);
+  border-block-end: 1px solid var(--color-rule);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.record-list > li:last-child > .record-row {
+  border-block-end: none;
+}
+
+.record-row:active,
+.record-row[aria-current='page'] {
+  background-color: var(--color-selected);
+}
+
+@media (hover: hover) {
+  .record-row:hover {
+    background-color: var(--color-selected);
+  }
+}
+
+.record-row[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--color-marker);
+}
+
+.record-row__name {
+  font-family: var(--font-reading);
+  font-size: var(--step-1);
+  font-weight: 450;
+}
+
+.record-row__detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+/* ---------- Notices: compact, a coloured edge, words before colour (GUS §97) ---------- */
+
+.alert {
+  padding: var(--space-2xs) var(--space-s);
+  border: none;
+  border-inline-start: 3px solid currentColor;
+  border-radius: var(--radius-control);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.alert > strong:first-child {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Dialogs: floating ---------- */
+
+dialog {
+  border: none;
+  border-radius: var(--radius-group);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating), 0 24px 64px -24px rgb(0 0 0 / 0.35);
+}
+
+.alert[data-variant='warning'] {
+  border-inline-start-color: var(--color-status-warning);
+}
+
+.alert[data-variant='success'] {
+  border-inline-start-color: var(--color-status-success);
+}
+
+.alert[data-variant='info'] {
+  border-inline-start-color: var(--color-status-info);
+}
+
+.alert[data-variant='danger'] {
+  border-inline-start-color: var(--color-status-danger);
+}

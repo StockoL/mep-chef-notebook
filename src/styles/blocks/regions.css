@@ -37,7 +37,9 @@
 }
 
 .regions__back {
-  margin-block-end: var(--space-s);
+  /* Close to what it returns from, and aligned with the content's edge. */
+  margin-block-end: var(--space-3xs);
+  margin-inline-start: calc(-1 * var(--space-2xs));
 }
 
 /* Desk: side by side. */

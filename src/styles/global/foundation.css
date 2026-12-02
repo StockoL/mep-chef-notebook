@@ -1,0 +1,95 @@
+/* FOUNDATION (D125): Gus's extension tokens and base typography.
+   The compiled tokens (gus-tokens.css, from design/gus-tokens.json) hold colour,
+   type scale, space, radii and the font stacks. These are what LooseLeaf has no
+   token for, recorded as intentional departures in docs/gus/GUS_DESIGN.md §2:
+   type roles, structure colours, a three-level elevation with edge highlights,
+   and the motion vocabulary. Colours use light-dark(), which follows the
+   color-scheme the compiled tokens set for each scheme. */
+
+:root {
+  /* Type roles: Newsreader for everything read, DM Sans for everything operated. */
+  --font-reading: var(--font-heading);
+  --font-ui: var(--font-body);
+  --reading-size: calc(var(--step-0) * 1.08);
+
+  /* Structure: hairlines inside groups, the selected row, the selection marker. */
+  --color-rule: light-dark(#ebe5da, #2a2723);
+  --color-selected: light-dark(#f3eee4, #262420);
+  --color-marker: var(--color-action);
+  --radius-group: 10px;
+
+  /* Elevation: recessed (tracks, fields, wells), raised (controls, the chosen
+     segment) and floating (grouped surfaces, the record page, dialogs). */
+  --edge: light-dark(rgb(60 45 20 / 0.07), rgb(255 255 255 / 0.06));
+  --edge-highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  --elevation-recessed: inset 0 1px 2px light-dark(rgb(40 35 25 / 0.1), rgb(0 0 0 / 0.45));
+  --elevation-raised: 0 1px 2px light-dark(rgb(40 35 25 / 0.08), rgb(0 0 0 / 0.4)), 0 0 0 1px var(--edge);
+  --elevation-floating: 0 1px 1px light-dark(rgb(60 45 20 / 0.04), rgb(0 0 0 / 0.3)), 0 6px 20px -10px light-dark(rgb(60 45 20 / 0.14), rgb(0 0 0 / 0.55)), 0 0 0 1px var(--edge);
+
+  /* Motion: short, never blocking (GUS_DESIGN §6). */
+  --motion-quick: 140ms;
+  --motion-base: 240ms;
+  --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --press: translateY(1px);
+
+  /* Quantities: the amount column in recipe lines. */
+  --quantity-column: 4.5em;
+
+  interpolate-size: allow-keywords;
+}
+
+body {
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Proper names are never broken by automatic hyphenation. */
+:is(h1, h2, h3, h4, .record-row__name, .formulation-card__name, .recipe-line__what > a, .shell__brand, .shell-nav__brand) {
+  hyphens: manual;
+}
+
+:is(.page-heading, .record__name) {
+  font-weight: 450;
+  font-optical-sizing: auto;
+}
+
+.page-heading {
+  font-size: min(var(--step-3), 9vw);
+  letter-spacing: -0.015em;
+}
+
+/* Section labels: quiet serif subheadings on pages; small capitals inside a record (library.css). */
+.section-label {
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--color-text);
+}
+
+/* Links inside sentences keep their underline (WCAG 1.4.1), made finer. */
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Focus: always visible from the keyboard, a little softer in shape. */
+:focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--radius-control);
+}
+
+/* A heading focused by the app after navigation (so screen readers announce the
+   new screen) shows no ring when the chef is using touch or a pointer; from the
+   keyboard it does. data-input is kept by src/ui/inputModality.ts. */
+:root[data-input='pointer'] [tabindex='-1']:focus {
+  outline: none;
+}

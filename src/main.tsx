@@ -2,8 +2,9 @@ import { render } from 'preact';
 import { App } from './App';
 import { recoverImportRuns } from './app/migration/importMepBackup';
 import { notebook, startNotebook } from './app/notebook';
-import { DEPLOYMENT } from './config/deployment';
 import { setUpServiceWorker } from './platform/serviceWorker';
+import { trackInputModality } from './ui/inputModality';
+import { installEntrances } from './ui/motion/entrances';
 // Vite bundles the stylesheet and adds a <link> to the page.
 import './styles/main.css';
 
@@ -22,8 +23,8 @@ async function start() {
     root.append(message);
     return;
   }
-  // S1.1 interface previews: testing builds only, chosen in Testing tools. Production never loads them.
-  if (DEPLOYMENT !== 'production') await (await import('./features/dev/preview/preview')).startPreview();
+  trackInputModality();
+  installEntrances();
   render(<App />, root);
   setUpServiceWorker();
 }

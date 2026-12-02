@@ -10,6 +10,12 @@
  * unsaved work (directive §30): every region stays mounted (only hidden), and
  * each region's scroll position is saved when it's left and restored when it's
  * shown again. No tabbed workspace or docking system beyond this.
+ *
+ * Content before surrounding interface (D124): a composition may give each region
+ * a minimum width in rem. Regions sit side by side only when the composition's
+ * own width can hold them all; otherwise it behaves as on a narrow screen, one
+ * region at a time, even on a wide one. Measured in rem, so larger text folds
+ * sooner. Never decided by device identity.
  */
 
 import type { ComponentChildren } from 'preact';
@@ -43,11 +49,34 @@ interface RegionsProps {
   /** The region shown on narrow screens. Controlled when given with `onActiveChange`. */
   active?: string;
   onActiveChange?: (id: string) => void;
+  /** Minimum widths in rem, one per region, gaps included in the last; side by side only when they all fit. */
+  minWidths?: number[];
+}
+
+/** Whether `ref`'s element is at least `rem` wide (when asked), following resizes and text size. */
+function useFits(ref: { current: HTMLElement | null }, rem: number | null): boolean {
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (rem === null || !el) {
+      setFits(true);
+      return;
+    }
+    const measure = () => setFits(el.clientWidth >= rem * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rem]);
+  return fits;
 }
 
 /** Shared by the three multi-region compositions. */
-function Regions({ name, layout, regions, active: controlled, onActiveChange }: RegionsProps) {
-  const wide = useWide();
+function Regions({ name, layout, regions, active: controlled, onActiveChange, minWidths }: RegionsProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const wideScreen = useWide();
+  const fits = useFits(container, wideScreen && minWidths ? minWidths.reduce((a, b) => a + b, 0) : null);
+  const wide = wideScreen && fits;
   const [uncontrolled, setUncontrolled] = useState(regions[0]?.id ?? '');
   const active = controlled ?? uncontrolled;
   const scrollPositions = useRef(new Map<string, number>());
@@ -90,7 +119,7 @@ function Regions({ name, layout, regions, active: controlled, onActiveChange }: 
   const backTo = layout === 'collection-detail' && !wide && active !== regions[0]?.id ? regions[0] : null;
 
   return (
-    <div class="regions" data-layout={layout} data-wide={wide ? 'true' : 'false'}>
+    <div class="regions" ref={container} data-layout={layout} data-wide={wide ? 'true' : 'false'}>
       {useTabs && (
         <div class="tabs__list regions__tabs" role="tablist" aria-label={`${regions.map((r) => r.label).join(' and ')}`}>
           {regions.map((region, index) => (
@@ -146,8 +175,8 @@ function Regions({ name, layout, regions, active: controlled, onActiveChange }: 
  * choosing an item shows the detail (call `onActiveChange('detail')`), and
  * "Back to …" returns to the list where it was.
  */
-export function CollectionDetail(props: { name: string; collection: Region; detail: Region; active?: string; onActiveChange?: (id: string) => void }) {
-  return <Regions name={props.name} layout="collection-detail" regions={[props.collection, props.detail]} active={props.active} onActiveChange={props.onActiveChange} />;
+export function CollectionDetail(props: { name: string; collection: Region; detail: Region; active?: string; onActiveChange?: (id: string) => void; minWidths?: [number, number] }) {
+  return <Regions name={props.name} layout="collection-detail" regions={[props.collection, props.detail]} active={props.active} onActiveChange={props.onActiveChange} minWidths={props.minWidths} />;
 }
 
 /** A record with its surroundings beside it (desk) or a tab away (narrow). */

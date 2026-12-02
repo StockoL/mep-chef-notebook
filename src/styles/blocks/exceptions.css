@@ -1,0 +1,29 @@
+/* EXCEPTIONS (CUBE): icon sizes that differ from LooseLeaf's 1em icon utility.
+   LooseLeaf sizes .icon in its utilities layer, which outranks blocks, so these
+   live in the same layer, after LooseLeaf's (main.css). Nothing else belongs here. */
+
+/* Capture's round action in the phone bar (shell.css). */
+.shell-nav__capture .icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+@media (min-width: 56.25em) {
+  .shell-nav__capture .icon {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+}
+
+/* The search field's icon (library.css). */
+.library-search > .icon {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+/* The check in "In force in …" (library.css). */
+.formulation-card__badge .icon {
+  inline-size: 1em;
+  block-size: 1em;
+  stroke-width: 2.5;
+}

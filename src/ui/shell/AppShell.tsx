@@ -8,7 +8,6 @@
  */
 
 import type { ComponentChildren } from 'preact';
-import { refinedPresentation } from '../presentation';
 import { Icon, type IconName } from '../primitives/Icon';
 
 export interface Destination {
@@ -27,12 +26,8 @@ interface AppShellProps {
   children: ComponentChildren;
 }
 
-/**
- * The wordmark. Refined preview (S1.1): the intended lowercase `gus.` (GUS §80, B-1),
- * read as "Gus" by screen readers rather than "gus dot".
- */
+/** The wordmark: lowercase `gus.` (GUS §80, B-1, D125), read as "Gus" by screen readers rather than "gus dot". */
 function Wordmark() {
-  if (!refinedPresentation()) return <>Gus</>;
   return (
     <>
       <span aria-hidden="true">

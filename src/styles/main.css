@@ -10,16 +10,24 @@
 /* 1. LooseLeaf: fills every layer. */
 @import 'looseleaf-ui/css';
 
-/* 2. The compiled Gus v0.4 theme (npm run tokens). Already wrapped in `global`. */
+/* 2. The compiled Gus tokens (npm run tokens; D125). Already wrapped in `global`. */
 @import './gus-tokens.css';
 
 /* 3. Self-hosted fonts and the root rules. */
 @import './fonts.css' layer(global);
 @import './global/root.css' layer(global);
+@import './global/foundation.css' layer(global);
 
-/* 4. Gus blocks. */
+/* 4. Gus blocks: components first, then the shell, compositions and culinary patterns. */
+@import './blocks/controls.css' layer(blocks);
 @import './blocks/shell.css' layer(blocks);
 @import './blocks/regions.css' layer(blocks);
 @import './blocks/page.css' layer(blocks);
 @import './blocks/dev.css' layer(blocks);
 @import './blocks/library.css' layer(blocks);
+
+/* 5. Motion (subordinate to interaction; off with reduced motion). */
+@import './blocks/motion.css' layer(motion);
+
+/* 6. Exceptions that must outrank LooseLeaf's utilities (icon sizes only). */
+@import './blocks/exceptions.css' layer(utilities);
