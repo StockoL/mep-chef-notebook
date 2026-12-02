@@ -19,6 +19,7 @@ import { storageState } from '../../platform/storagePersistence';
 import { Focused } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
+import { chooseShellExperiments, shellExperiments, type ShellExperiment } from '../../ui/shell/shellExperiments';
 import { readScreenDiagnostics } from './screenDiagnostics';
 
 const PROBE_KEY = 'dev.continuityProbe';
@@ -91,6 +92,29 @@ export function ToolsScreen() {
           Screen diagnostics
         </h2>
         <p>What this copy of Gus is running, and where the testing notice and header sit. Read it in portrait, copy it, and send it; then the same in landscape.</p>
+        <fieldset class="flow">
+          <legend class="label">Experiments for the portrait banner blur (reload Gus; testing builds only)</legend>
+          {(
+            [
+              ['banner-below', 'Banner below the header', 'Does the blur follow the banner, or stay at the top of the screen?'],
+              ['sticky-top', 'Sticky top row', 'Banner and header become sticky (no visible change): does iOS then paint a solid colour instead of blurring?'],
+            ] as [ShellExperiment, string, string][]
+          ).map(([id, label, question]) => (
+            <label key={id} class="dev-experiment">
+              <input
+                type="checkbox"
+                checked={shellExperiments().includes(id)}
+                onChange={(e) => {
+                  const others = shellExperiments().filter((x) => x !== id);
+                  chooseShellExperiments(e.currentTarget.checked ? [...others, id] : others);
+                }}
+              />
+              <span>
+                <strong>{label}</strong> {question}
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <div class="cluster">
           <button type="button" class="button" onClick={() => void readScreen()}>
             Read the screen

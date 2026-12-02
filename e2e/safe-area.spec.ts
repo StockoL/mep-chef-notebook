@@ -114,3 +114,68 @@ test.describe('safe areas (simulated insets)', () => {
     expect(spacing.headerTop).toBe(0);
   });
 });
+
+test.describe('safe-area investigation experiments (testing builds only, opt-in)', () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) !== 390, 'sets its own viewport');
+
+  const rows = (page: Page) =>
+    page.evaluate(() => {
+      const r = (s: string) => {
+        const b = document.querySelector(s)!.getBoundingClientRect();
+        return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) };
+      };
+      return { notice: r('.shell__notice'), header: r('.shell__header'), main: r('.shell__main'), nav: r('.shell-nav'), position: getComputedStyle(document.querySelector('.shell__notice')!).position };
+    });
+  const choose = (page: Page, experiments: string[]) => page.evaluate((e) => localStorage.setItem('gus.dev.shellExperiments', JSON.stringify(e)), experiments);
+
+  test('off by default; sticky-top changes nothing visible; banner-below puts the header first', async ({ page }) => {
+    await page.setViewportSize(PORTRAIT);
+    await openApp(page, '/settings');
+    await expect(page.locator('html')).not.toHaveAttribute('data-shell-experiment');
+    const plain = await rows(page);
+    expect(plain.position).toBe('static');
+
+    await choose(page, ['sticky-top']);
+    await openApp(page, '/settings');
+    const sticky = await rows(page);
+    expect(sticky.position).toBe('sticky');
+    expect({ ...sticky, position: '' }).toEqual({ ...plain, position: '' });
+
+    await choose(page, ['banner-below']);
+    await openApp(page, '/settings');
+    await simulate(page, PORTRAIT.insets);
+    const below = await rows(page);
+    expect(below.header.top).toBe(0);
+    expect(below.notice.top).toBe(below.header.bottom);
+    const b = await boxes(page);
+    for (const control of b.headerControls) expect(control!.top).toBeGreaterThanOrEqual(PORTRAIT.insets.top);
+    await choose(page, []);
+  });
+
+  test('landscape is unchanged by sticky-top', async ({ page }) => {
+    await page.setViewportSize(LANDSCAPE);
+    await openApp(page, '/settings');
+    const plain = await rows(page);
+    await choose(page, ['sticky-top']);
+    await openApp(page, '/settings');
+    const sticky = await rows(page);
+    expect({ ...sticky, position: '' }).toEqual({ ...plain, position: '' });
+    await choose(page, []);
+  });
+
+  test('the diagnostics report the top-edge sample point and any sticky box', async ({ page }) => {
+    await page.setViewportSize(PORTRAIT);
+    await openApp(page, '/dev/tools');
+    await page.getByRole('button', { name: 'Read the screen' }).click();
+    const text = page.getByLabel('Screen diagnostics text');
+    await expect(text).toContainText('Top-edge sample point (centre, 4 px down): p.shell__notice');
+    await expect(text).toContainText('Nearest fixed or sticky box: none (no qualifying top element)');
+    await expect(text).toContainText('Effects: notice: filter none');
+    await choose(page, ['sticky-top']);
+    await openApp(page, '/dev/tools');
+    await page.getByRole('button', { name: 'Read the screen' }).click();
+    await expect(text).toContainText('Nearest fixed or sticky box: p.shell__notice');
+    await expect(text).toContainText('Shell experiments: sticky-top');
+    await choose(page, []);
+  });
+});

@@ -10,6 +10,7 @@
 
 import { DEPLOYMENT } from '../../config/deployment';
 import { serviceWorkerStatus } from '../../platform/serviceWorker';
+import { shellExperiments } from '../../ui/shell/shellExperiments';
 
 type Lines = string[];
 const px = (n: number) => `${Math.round(n * 10) / 10}`;
@@ -111,5 +112,42 @@ export async function readScreenDiagnostics(): Promise<string> {
     text.selectNodeContents(notice);
     add('.shell__notice text', rect(text as unknown as Element));
   }
+
+  // Compositing effects that could blur the banner (none is expected: shell.css sets none).
+  const effects = (el: Element | null) => {
+    if (!el) return 'not on this screen';
+    const c = getComputedStyle(el) as CSSStyleDeclaration & { webkitBackdropFilter?: string; webkitMaskImage?: string };
+    return [
+      `filter ${c.filter}`,
+      `backdrop-filter ${c.backdropFilter || c.webkitBackdropFilter || 'none'}`,
+      `opacity ${c.opacity}`,
+      `mask ${c.maskImage || c.webkitMaskImage || 'none'}`,
+      `transform ${c.transform}`,
+      `will-change ${c.willChange}`,
+      `mix-blend-mode ${c.mixBlendMode}`,
+      `isolation ${c.isolation}`,
+      `position ${c.position}`,
+      `z-index ${c.zIndex}`,
+      `background ${c.backgroundColor}`,
+    ].join('; ');
+  };
+  add('Effects: notice', effects(notice));
+  add('Effects: shell', effects(document.querySelector('.shell')));
+  add('Effects: body', effects(document.body));
+  add('Effects: html', effects(html));
+  if (notice) {
+    const c = getComputedStyle(notice) as CSSStyleDeclaration & { webkitFontSmoothing?: string };
+    add('Notice text', `font ${c.fontFamily.split(',')[0]} ${c.fontSize} ${c.fontWeight}; -webkit-font-smoothing ${c.webkitFontSmoothing ?? 'not reported'}; text-rendering ${c.textRendering}`);
+  }
+
+  // What iOS reportedly samples for its top edge (third-party reading of WebKit): the element
+  // 4 px below the top centre, and the nearest fixed or sticky box around it.
+  const hit = document.elementFromPoint(innerWidth / 2, 4);
+  let candidate: Element | null = hit;
+  while (candidate && !['fixed', 'sticky'].includes(getComputedStyle(candidate).position)) candidate = candidate.parentElement;
+  const name = (el: Element | null) => (el ? `${el.tagName.toLowerCase()}${el.className ? `.${String(el.className).trim().split(/\s+/).join('.')}` : ''}` : 'none');
+  add('Top-edge sample point (centre, 4 px down)', name(hit));
+  add('Nearest fixed or sticky box', candidate ? `${name(candidate)} | ${rect(candidate)} | background ${getComputedStyle(candidate).backgroundColor}` : 'none (no qualifying top element)');
+  add('Shell experiments', shellExperiments().join(', ') || 'none');
   return lines.join('\n');
 }

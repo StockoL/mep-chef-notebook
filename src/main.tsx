@@ -6,6 +6,7 @@ import { setUpServiceWorker } from './platform/serviceWorker';
 import { trackInputModality } from './ui/inputModality';
 import { installEntrances } from './ui/motion/entrances';
 import { installScrollMemory } from './ui/scrollMemory';
+import { applyShellExperiments } from './ui/shell/shellExperiments';
 // Vite bundles the stylesheet and adds a <link> to the page.
 import './styles/main.css';
 
@@ -26,6 +27,8 @@ async function start() {
   }
   trackInputModality();
   installScrollMemory();
+  // Testing builds only: the safe-area investigation's opt-in experiments.
+  applyShellExperiments();
   installEntrances();
   render(<App />, root);
   setUpServiceWorker();
