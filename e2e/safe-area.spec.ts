@@ -158,14 +158,4 @@ test.describe('iOS top edge: a sticky top row (C1, D126)', () => {
     expect(edge!.background).toMatch(/^rgb\(/);
     for (const control of (await boxes(page)).headerControls) expect(control!.top).toBeGreaterThanOrEqual(PORTRAIT.insets.top);
   });
-
-  test('the diagnostics report the top-edge sample point and its sticky box', async ({ page }) => {
-    await page.setViewportSize(PORTRAIT);
-    await openApp(page, '/dev/tools');
-    await page.getByRole('button', { name: 'Read the screen' }).click();
-    const text = page.getByLabel('Screen diagnostics text');
-    await expect(text).toContainText('Top-edge sample point (centre, 4 px down): p.shell__notice');
-    await expect(text).toContainText('Nearest fixed or sticky box: p.shell__notice');
-    await expect(text).toContainText('Effects: notice: filter none');
-  });
 });

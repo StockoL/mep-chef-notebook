@@ -5,8 +5,6 @@
  * - Storage usage.
  * - Continuity probe P1 (CONTINUITY.md §8): PBKDF2 timing, and whether a
  *   non-extractable key survives closing and reopening the app.
- * - Screen diagnostics (temporary, DEVICE_CHECKS.md §6): what this installed copy
- *   runs and measures, for the portrait safe-area investigation.
  * The log at the foot collects results to copy into DEVICE_CHECKS.md §3.
  */
 
@@ -19,7 +17,6 @@ import { storageState } from '../../platform/storagePersistence';
 import { Focused } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
-import { readScreenDiagnostics } from './screenDiagnostics';
 
 const PROBE_KEY = 'dev.continuityProbe';
 const SIZES: [number, number, string][] = [
@@ -36,8 +33,6 @@ export function ToolsScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<string[]>([]);
   const [refresh, setRefresh] = useState(0);
-  const [screen, setScreen] = useState<string | null>(null);
-  const [screenStatus, setScreenStatus] = useState('');
   const synthetic = useLiveQuery(() => syntheticMediaSummary(notebook), []);
   const storage = useLiveQuery(() => storageState(), [refresh, synthetic?.count]);
 
@@ -67,45 +62,10 @@ export function ToolsScreen() {
     }
   };
 
-  const readScreen = async () => {
-    setScreenStatus('');
-    setScreen(await readScreenDiagnostics());
-  };
-  const copyScreen = async () => {
-    if (!screen) return;
-    try {
-      await navigator.clipboard.writeText(screen);
-      setScreenStatus('Copied.');
-    } catch {
-      setScreenStatus('Copying isn’t allowed here; select the text instead.');
-    }
-  };
-
   return (
     <Focused>
       <PageHeading title="Testing tools">Testing tools</PageHeading>
       <Notice tone="warning">For device checks only. Everything here is synthetic and stays in this test notebook.</Notice>
-
-      <section class="flow settings-section" aria-labelledby="tools-screen">
-        <h2 id="tools-screen" class="section-label">
-          Screen diagnostics
-        </h2>
-        <p>What this copy of Gus is running, and where the testing notice and header sit. Read it in portrait, copy it, and send it; then the same in landscape.</p>
-        <div class="cluster">
-          <button type="button" class="button" onClick={() => void readScreen()}>
-            Read the screen
-          </button>
-          <button type="button" class="button" onClick={() => void copyScreen()} disabled={!screen}>
-            Copy the diagnostics
-          </button>
-        </div>
-        <p aria-live="polite">{screenStatus}</p>
-        {screen && (
-          <pre class="tools-log" tabIndex={0} aria-label="Screen diagnostics text">
-            {screen}
-          </pre>
-        )}
-      </section>
 
       <section class="flow settings-section" aria-labelledby="tools-media">
         <h2 id="tools-media" class="section-label">

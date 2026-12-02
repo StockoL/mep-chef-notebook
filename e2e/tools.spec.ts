@@ -43,21 +43,7 @@ test.describe('testing tools (device checks)', () => {
     await page.getByRole('button', { name: 'Remove the key' }).click();
     await expect(page.getByLabel('Results log')).toContainText('removed');
   });
-  test('screen diagnostics report the build, display mode, safe areas and the shell rows, ready to copy', async ({ page }) => {
-    await openApp(page, '/dev/tools');
-    // Simulated inset, as in safe-area.spec.ts: the panel must report the property the shell uses.
-    await page.evaluate(() => document.documentElement.style.setProperty('--safe-top', '59px'));
-    await page.getByRole('button', { name: 'Read the screen' }).click();
-    const text = page.getByLabel('Screen diagnostics text');
-    await expect(text).toContainText(/Build: \S+ · \S+/);
-    await expect(text).toContainText('Display mode standalone: false');
-    await expect(text).toContainText('Measured env top: 0px');
-    await expect(text).toContainText('Measured --safe-top: 59px');
-    await expect(text).toContainText(/\.shell__notice: top 0, .* \| padding 6[0-9.]*px/);
-    await expect(text).toContainText(/\.shell__header: top \d/);
-    await expect(text).toContainText('meta apple-mobile-web-app-status-bar-style: default');
-    await expect(page.getByRole('button', { name: 'Copy the diagnostics' })).toBeEnabled();
-    await expect(page.getByTestId('build-id')).toHaveCount(0); // the build id lives on Settings
+  test('Settings shows which build is running (commit and build time)', async ({ page }) => {
     await openApp(page, '/settings');
     await expect(page.getByTestId('build-id')).toHaveText(/^\S+ \d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
   });
