@@ -81,3 +81,9 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Interface**: ownership wording removed. The restriction reads "Not workplace material" or "Workplace status not known yet". Cards show personal practice when recorded.
 - **Fixtures**: `mep-v14-states-synthetic.zip`, with empty, unadopted and idea recipes, in the import tests and a new browser journey with axe.
 - **Docs**: D122 and D123 recorded. D99, D100 and D112 marked as amended. Architecture, migration and backup format updated.
+
+## S1.1: Interface craftsmanship, exploration (2 Dec 2026)
+
+- **Previews**: three working treatments of the Library and recipe reader (A editorial, B instrument, C atelier) beside the current S1 interface. They're chosen in Testing tools or with `?preview=`, in testing builds only, and stubbed out of production builds. Canonical design system unchanged. Report: `reports/S1.1-design-exploration.md`.
+- **Fonts (testing builds only)**: Newsreader and Source Serif 4, self-hosted, OFL.
+- **Tests**: preview journeys with axe for each treatment; guard against previews reaching production.
