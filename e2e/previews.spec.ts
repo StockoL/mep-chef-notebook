@@ -147,10 +147,22 @@ test.describe('interface previews (S1.1)', () => {
     await expect(page.locator('.recipe-line__quantity').first()).toHaveText('2.5kg');
 
     // Ingredients and method side by side where the record is wide enough.
-    const sizes = (viewport?.width ?? 0) >= 900 ? [{ width: 744, height: 1133 }, { width: 1133, height: 744 }, { width: 1400, height: 900 }] : [];
-    for (const size of sizes) {
+    // Compact tablets (responsive emulation, not device evidence): 8-inch Android at 600×960 and 960×600,
+    // iPad mini at 744×1133 and 1133×744, and the desk. Side by side is expected only where the record
+    // is at least 34 rem wide; on 8-inch Android it stacks (recorded in the S1.1 review, for decision).
+    const sizes =
+      (viewport?.width ?? 0) >= 900
+        ? [
+            { width: 600, height: 960, sideBySide: false },
+            { width: 960, height: 600, sideBySide: false },
+            { width: 744, height: 1133, sideBySide: true },
+            { width: 1133, height: 744, sideBySide: true },
+            { width: 1400, height: 900, sideBySide: true },
+          ]
+        : [];
+    for (const { sideBySide, ...size } of sizes) {
       await page.setViewportSize(size);
-      await expect
+      if (sideBySide) await expect
         .poll(async () => page.evaluate(() => {
           const [a, b] = [document.querySelector('.recipe__ingredients'), document.querySelector('.recipe__method')].map((el) => el!.getBoundingClientRect());
           return Math.abs(a!.top - b!.top) < 2 && a!.right <= b!.left;
