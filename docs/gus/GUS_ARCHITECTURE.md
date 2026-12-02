@@ -208,6 +208,7 @@ The seven dimensions above (restriction, kitchen association, personal practice,
 - Drafts survive navigation, reload, interruption and restart.
 - **Drafts take part in cross-device continuity** (directive §8). A draft started on the phone continues on the desk. Sync moves drafts but never adopts them.
   - If two devices edit the same draft offline, both versions are kept as a draft conflict for the chef to resolve.
+  - **Locally (S2.1, D133)**: two or more windows on one device. Each save checks the draft's `contentVersion` in the same transaction as the write. A stale window's work goes into its own entry in `alternatives` on the draft record, never overwriting anything. The chef swaps or removes versions (undoable), and adoption waits until one remains. **S9 must review** whether alternatives join causal synchronisation directly or need migrating.
 
 **Adoption** (`src/app/formulations/adoptDraft`, one transaction)
 1. Integrity check (§4.6).

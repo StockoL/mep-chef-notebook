@@ -176,3 +176,20 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Tests**: 827 Vitest tests and 110 Playwright journeys. The new development journeys include 48 px targets and axe on the editor and dialogs.
 - **Dependencies added**: none.
 
+## S2.1: Writing a recipe like a notebook (2 Dec 2026)
+
+- **Decisions**:
+  - D131: the chef's wording is kept, and cleared when stale;
+  - D132: qualifying text is read conservatively, with an optional qualifier that keeps calculations honest;
+  - D133: a draft edited in several windows keeps every version.
+- **Reading**: quantity first, wherever it is; preparation only when it plainly is one; everything else kept as written. Sizes never change identity. The measurement question is asked only of measured amounts. A pasted list is one ingredient per line.
+- **Editor**:
+  - compact rows (10 visible, from 3, on the measured desk viewport);
+  - an always-ready row, so no keystroke is lost;
+  - Enter, Backspace and paste flow;
+  - Details, and one "not linked yet · Review";
+  - plainer wording, and no hyphenation.
+- **Two windows**: an atomic version check; per-window alternatives; swap, removal with Undo; adoption waits.
+- **Tests**: 862 Vitest tests and 116 Playwright journeys. The before-and-after measurements are in `docs/gus/s2.1-review/`.
+- **Dependencies added**: none.
+

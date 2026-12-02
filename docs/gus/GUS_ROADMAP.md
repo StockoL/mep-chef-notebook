@@ -183,6 +183,10 @@ Organised in four strands (directive §54):
 - The physical checks are in DEVICE_CHECKS.md §10, not yet run.
 - Decisions: D128–D130.
 
+**S2.1 (2 Dec 2026)**: usability refinement within S2, after physical desk use (`reports/S2.1.md`).
+- Decisions: D131–D133.
+- Implemented; physical checks in DEVICE_CHECKS.md §11.
+
 **Checkpoint C2**: culinary domain and formulation development. Material weaknesses in the domain model are resolved here, before later features depend on them.
 
 ### N1: Native runtime feasibility (checkpoint; separate authorisation; D127)

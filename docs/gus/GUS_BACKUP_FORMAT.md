@@ -23,7 +23,7 @@ Older schemas are upgraded on restore by the same row fixes as the database upgr
 | 1 | S0 foundations | — |
 | 2 | S1 culinary tables (additive) | — |
 | 3 | `personalPractice` on formulations (D123) | Set from preserved Mep provenance: `legacy.sourceCategory === 'mine'` → `true`, else `null`. Never from `restriction`. Change metadata untouched; repeating it changes nothing |
-| 4 | S2 `formulationDrafts` (additive). `Formulation.restrictionAssertion` and `MethodStep.cues` are optional fields: absent reads as none | — |
+| 4 | S2 `formulationDrafts` (additive). `Formulation.restrictionAssertion` and `MethodStep.cues` are optional fields: absent reads as none. S2.1 adds, still at schema 4, the optional `IngredientLine.written` and `.qualifier` (D131, D132) and `FormulationDraft.contentVersion`, `.contentSession` and `.alternatives` (D133) | — |
 
 ## 2. Layout
 

@@ -535,3 +535,21 @@ Testing origin. "Built from" (Settings) must be the latest deployed commit. Impo
 | E-11 | iPhone | VoiceOver: the ingredient rows are announced as "Ingredient line"; the adopt choices read with their explanations; the bar's status is announced after a change | Screen reader |
 
 **Status at 2 Dec 2026**: not run. Automated equivalents pass (e2e/development.spec.ts); they aren't device evidence.
+
+## 11. S2.1: writing a recipe (to run on the desk and the iPhone)
+
+Testing origin, latest build in Settings. Synthetic recipes only (for example the beurre blanc in `e2e/recipes.ts`).
+
+| # | Where | Check | Covers |
+| --- | --- | --- | --- |
+| W-1 | Desk | Library → New preparation… → type the beurre blanc straight into "Add ingredient", pressing Enter between lines, without waiting. Every line is there as typed | Writing flow, no lost keystrokes |
+| W-2 | Desk | At your usual window size, count the ingredient rows you can see with a long recipe (paste 20+ lines from a note with Ctrl+V into "Add ingredient"); one row per line, commas kept | Density, paste |
+| W-3 | Desk | The salted butter line reads "200g · salted butter · cubed and left to soften at room temperature"; the shallots read "2 · shallots · large, finely chopped" | Interpretation |
+| W-4 | Desk | "Butter, unsalted" shows “unsalted” as kept-as-written. Details → "It's preparation: move it there" changes the row to Gus's wording; Backspace in an empty row removes it | Correction, wording |
+| W-5 | Desk | "N not linked yet · Review": link one to a close match, add one as a new ingredient (edit the name), leave one | Review |
+| W-6 | Desk | Open the same draft in two browser tabs; change it in both. The second says "Saved as this window's version"; the first shows both versions; Adopt waits; "Make it the draft" swaps; Remove → Undo; then adopt | Two windows |
+| W-7 | Desk | Keyboard only: Tab to a row's Details (the ring is fully visible), open it with Enter, change "Amount measured", close it | Keyboard, focus |
+| W-8 | iPhone | Edit a recipe: rows are compact, the reading sits under each line, Details opens beneath the row; the draft bar doesn't hide what you're typing | Mobile editing |
+| W-9 | iPhone | Largest text size and VoiceOver: rows wrap instead of hiding; each row is announced as "Ingredient: …", and Details as "Details for …" | Accessibility |
+
+**Status at 2 Dec 2026**: not run. Automated equivalents pass (e2e/writing.spec.ts); they aren't device evidence.
