@@ -288,3 +288,16 @@ On the iPhone (installed PWA, testing origin), with a **Mep backup made from syn
 
 **Then**: the cause is identified from the readings. The correction stays central to the shell, uses no device-specific padding or notch dimensions, and keeps landscape as it is. The diagnostic panel is removed once the defect is closed.
 
+
+## 7. S1.1 interaction performance (to retest on the iPhone)
+
+Settings → About this build: "Built from" must be the latest deployed commit (close and reopen Gus if not). In Testing tools, switch on **Original S1.1 transitions** only for step 3. Leave it off otherwise.
+
+| # | Check | Expected |
+| --- | --- | --- |
+| P-1 | **Current S1**: open Romesco sauce, ×2, a formulation, Back, quickly. Then Testing tools → Interaction timing → Copy the timings | The baseline: no delay |
+| P-2 | **A** (all layers on): the same, including tapping ×2 *while* the record is still sliding in | Feels at least as quick as Current S1; no tap lost; copy the timings |
+| P-3 | **A with Original S1.1 transitions** (fault reproduction): the same | Expected to reproduce the ~4 s delay, with the timings showing `error TimeoutError` (confirms the cause). Switch it off afterwards |
+| P-4 | **A with Interactions and motion off**, then with **Depth and controls off** | Each feels like Current S1 |
+| P-5 | **Reduce Motion** on (iOS Settings → Accessibility → Motion), A | No animation; everything immediate |
+| P-6 | Paste the copied timings for P-1 to P-4 | Recorded here |
