@@ -5,6 +5,7 @@
  * - Storage usage.
  * - Continuity probe P1 (CONTINUITY.md §8): PBKDF2 timing, and whether a
  *   non-extractable key survives closing and reopening the app.
+ * - Interface previews (S1.1, temporary): the current S1 interface and three treatments.
  * - Screen diagnostics (temporary, DEVICE_CHECKS.md §6): what this installed copy
  *   runs and measures, for the portrait safe-area investigation.
  * The log at the foot collects results to copy into DEVICE_CHECKS.md §3.
@@ -19,6 +20,7 @@ import { storageState } from '../../platform/storagePersistence';
 import { Focused } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
+import { choosePreview, currentPreview, FONT_LICENCES, PREVIEWS } from './preview/preview';
 import { readScreenDiagnostics } from './screenDiagnostics';
 
 const PROBE_KEY = 'dev.continuityProbe';
@@ -85,6 +87,35 @@ export function ToolsScreen() {
     <Focused>
       <PageHeading title="Testing tools">Testing tools</PageHeading>
       <Notice tone="warning">For device checks only. Everything here is synthetic and stays in this test notebook.</Notice>
+
+      <section class="flow settings-section" aria-labelledby="tools-preview" id="preview">
+        <h2 id="tools-preview" class="section-label">
+          Interface previews
+        </h2>
+        <p>The same notebook in each treatment, light and dark (follows the device). Choosing one reloads Gus. On the desk, add <code>?preview=a</code>, <code>b</code>, <code>c</code> or <code>current</code> to any address.</p>
+        <fieldset class="preview-choice">
+          <legend class="visually-hidden">Interface</legend>
+          {PREVIEWS.map((p) => (
+            <label key={p.id} class="preview-choice__option">
+              <input type="radio" name="preview" value={p.id} checked={currentPreview() === p.id} onChange={() => choosePreview(p.id)} />
+              <span>
+                <span class="preview-choice__name">{p.name}</span>
+                <span class="preview-choice__summary">{p.summary}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p class="text-muted">
+          Font licences:{' '}
+          {FONT_LICENCES.map((l, i) => (
+            <span key={l.href}>
+              {i > 0 && ', '}
+              <a href={l.href}>{l.name}</a>
+            </span>
+          ))}
+          .
+        </p>
+      </section>
 
       <section class="flow settings-section" aria-labelledby="tools-screen">
         <h2 id="tools-screen" class="section-label">

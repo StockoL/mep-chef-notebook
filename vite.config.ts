@@ -10,6 +10,7 @@ import preact from '@preact/preset-vite';
 import { findNetworkReferences } from './scripts/networkCss.ts';
 import { contentSecurityPolicy, headersFile } from './scripts/headers.ts';
 import { namespaceThemeScript } from './scripts/themeScript.ts';
+import { previewsOnlyInTesting } from './scripts/previews.ts';
 
 /**
  * Gus runs at the root of its own origin (GUS_ARCHITECTURE §2, D109): never on
@@ -115,6 +116,7 @@ export default defineConfig(({ command }) => {
   return {
     base: BASE,
     plugins: [
+      previewsOnlyInTesting(kind),
       preact(),
       gusThemeScript(),
       noNetworkCss(),

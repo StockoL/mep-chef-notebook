@@ -1,0 +1,88 @@
+/* B — PRECISION INSTRUMENT
+   DM Sans throughout, used with intent: tight titles, uppercase labels, tabular
+   figures and confident weights. Cool, near-neutral surfaces separated by tone and
+   crisp 1 px edges rather than shadow. Controls are firm and quick. */
+
+:root[data-preview='b'] {
+  --color-surface: light-dark(#f2f3f1, #0e100f);
+  --color-surface-raised: light-dark(#ffffff, #171a18);
+  --color-surface-sunken: light-dark(#e7e9e5, #090a09);
+  --color-text: light-dark(#121513, #e9ece8);
+  --color-text-muted: light-dark(#575d57, #9ba29b);
+  --color-border: light-dark(#dde0db, #262a27);
+  --color-border-strong: light-dark(#9ba19a, #5d645e);
+  --color-link: light-dark(#226447, #7fcaa3);
+  --color-action: light-dark(#226447, #7fcaa3);
+  --color-action-text: light-dark(#ffffff, #0e100f);
+
+  --font-heading: 'DM Sans', 'DM Sans fallback', system-ui, sans-serif;
+  --font-reading: var(--font-heading);
+  --font-ui: var(--font-heading);
+
+  --radius-control: 7px;
+  --pv-radius-group: 10px;
+  --pv-title-size: var(--step-2);
+  --pv-record-size: var(--step-3);
+  --pv-title-tracking: -0.025em;
+  --pv-brand-weight: 700;
+  --pv-reading-size: var(--step-0);
+  --pv-quantity-weight: 650;
+  --pv-row-weight: 550;
+  --pv-label-case: uppercase;
+  --pv-label-tracking: 0.08em;
+  --pv-label-weight: 650;
+  --pv-label-size: var(--step--2);
+
+  --pv-rule: light-dark(#e8eae6, #202422);
+  --pv-selected: light-dark(#eef3ef, #1c231f);
+  --pv-marker: var(--color-action);
+  --pv-edge: light-dark(rgb(20 30 25 / 0.1), rgb(255 255 255 / 0.08));
+  --pv-raise: 0 1px 1px light-dark(rgb(20 30 25 / 0.07), rgb(0 0 0 / 0.5)), 0 0 0 1px var(--pv-edge);
+  --pv-float: 0 1px 2px light-dark(rgb(20 30 25 / 0.05), rgb(0 0 0 / 0.4)), 0 0 0 1px var(--pv-edge);
+  --pv-recess: inset 0 1px 1px light-dark(rgb(20 30 25 / 0.08), rgb(0 0 0 / 0.6));
+
+  --pv-dur-fast: 90ms;
+  --pv-dur: 150ms;
+  --pv-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pv-press: scale(0.98);
+}
+
+:root[data-preview='b'] :is(.page-heading, .record__name) {
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+:root[data-preview='b'] .shell__brand,
+:root[data-preview='b'] .shell-nav__brand {
+  font-size: var(--step-1);
+  letter-spacing: -0.03em;
+}
+
+/* The record header reads like an instrument's title strip. */
+:root[data-preview='b'] .record__kind {
+  color: var(--color-action);
+}
+
+:root[data-preview='b'] .recipe-line {
+  padding-block: 0.5em;
+}
+
+:root[data-preview='b'] .recipe-line__quantity {
+  font-size: var(--step-0);
+  letter-spacing: -0.01em;
+}
+
+/* Selected list rows and choices: a tint of the action colour, not a grey. */
+:root[data-preview='b'] :is(.record-row[aria-current='page'], .formulation-card[aria-current='true']) {
+  background-color: var(--pv-selected);
+}
+
+:root[data-preview='b'] .formulation-card__facts,
+:root[data-preview='b'] .record-row__detail {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-preview='b'] .method-steps > li::marker {
+  font-weight: 650;
+  color: var(--color-action);
+}

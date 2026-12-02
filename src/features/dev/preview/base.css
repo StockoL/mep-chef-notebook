@@ -1,0 +1,593 @@
+/* S1.1 INTERFACE PREVIEWS: shared craft (testing builds only; never the canonical system).
+   Everything is scoped to :root[data-preview], which is set only when a treatment is chosen
+   in Testing tools. Each treatment (a.css, b.css, c.css) sets the --pv-* variables and the
+   semantic tokens; these rules turn them into surfaces, controls and motion.
+
+   Deliberately untouched: the testing notice and the header's padding (the portrait
+   safe-area investigation measures them), every size that sets a tap target below 48 px,
+   and focus visibility. */
+
+:root[data-preview] {
+  /* Defaults; each treatment overrides. */
+  --pv-dur-fast: 120ms;
+  --pv-dur: 200ms;
+  --pv-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pv-press: translateY(1px);
+  --pv-radius-group: 12px;
+  --pv-highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  --pv-recess: inset 0 1px 2px light-dark(rgb(40 35 25 / 0.1), rgb(0 0 0 / 0.45));
+  --pv-raise: 0 1px 2px light-dark(rgb(40 35 25 / 0.08), rgb(0 0 0 / 0.4)), 0 0 0 1px var(--pv-edge);
+  --pv-float: 0 1px 2px light-dark(rgb(40 35 25 / 0.05), rgb(0 0 0 / 0.3)), 0 8px 24px -8px light-dark(rgb(40 35 25 / 0.12), rgb(0 0 0 / 0.5)), 0 0 0 1px var(--pv-edge);
+  --pv-edge: light-dark(rgb(40 35 25 / 0.08), rgb(255 255 255 / 0.07));
+  --pv-rule: var(--color-border);
+  --pv-selected: var(--color-surface-sunken);
+  --pv-marker: var(--color-action);
+  --font-reading: var(--font-body);
+  --font-ui: var(--font-body);
+  interpolate-size: allow-keywords;
+}
+
+/* ---------- Page and type ---------- */
+
+:root[data-preview] body {
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-preview] .page-heading {
+  font-size: min(var(--pv-title-size, var(--step-3)), 9vw);
+  letter-spacing: var(--pv-title-tracking, -0.01em);
+}
+
+:root[data-preview] .record__name {
+  font-size: min(var(--pv-record-size, var(--step-4)), 10vw);
+  letter-spacing: var(--pv-title-tracking, -0.01em);
+  text-wrap: balance;
+}
+
+:root[data-preview] .record__kind,
+:root[data-preview] .section-label {
+  font-family: var(--font-ui);
+  font-size: var(--pv-label-size, var(--step--1));
+  font-weight: var(--pv-label-weight, var(--weight-semibold));
+  letter-spacing: var(--pv-label-tracking, 0.06em);
+  text-transform: var(--pv-label-case, uppercase);
+  color: var(--color-text-muted);
+}
+
+/* Phones: with a record open, the page title steps back to a quiet label; the record's name leads. */
+:root[data-preview] .flow:has(> .regions[data-wide='false'] .regions__region:not([hidden]) .record) > .page-heading {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Links inside sentences keep their underline (WCAG 1.4.1), made finer. */
+:root[data-preview] a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  transition: text-decoration-color var(--pv-dur-fast) var(--pv-ease), color var(--pv-dur-fast) var(--pv-ease);
+}
+
+@media (hover: hover) {
+  :root[data-preview] a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Focus: always visible, a little softer in shape. */
+:root[data-preview] :focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--radius-control);
+}
+
+/* ---------- Shell (colours and depth only: no padding or position changes) ---------- */
+
+:root[data-preview] .shell__header {
+  background-color: var(--color-surface-raised);
+  border-block-end-color: var(--pv-rule);
+  box-shadow: 0 1px 0 var(--pv-edge);
+}
+
+:root[data-preview] .shell__brand,
+:root[data-preview] .shell-nav__brand {
+  font-family: var(--font-heading);
+  font-weight: var(--pv-brand-weight, 500);
+  letter-spacing: -0.01em;
+}
+
+:root[data-preview] .shell-nav {
+  background-color: var(--color-surface-raised);
+  border-color: var(--pv-rule);
+  box-shadow: 0 -1px 0 var(--pv-edge), 0 -8px 24px -16px light-dark(rgb(40 35 25 / 0.18), rgb(0 0 0 / 0.6));
+}
+
+:root[data-preview] .shell-nav__link {
+  border-radius: var(--radius-control);
+  transition: background-color var(--pv-dur-fast) var(--pv-ease), color var(--pv-dur-fast) var(--pv-ease), transform var(--pv-dur-fast) var(--pv-ease);
+}
+
+:root[data-preview] .shell-nav__link[aria-current='page'] {
+  color: var(--color-text);
+}
+
+:root[data-preview] .shell-nav__capture {
+  border-radius: var(--radius-control);
+  box-shadow: var(--pv-highlight), 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform var(--pv-dur-fast) var(--pv-ease), box-shadow var(--pv-dur-fast) var(--pv-ease);
+}
+
+:root[data-preview] :is(.shell-nav__link, .shell-nav__capture):active {
+  transform: scale(0.97);
+}
+
+/* ---------- Controls ---------- */
+
+:root[data-preview] .button {
+  border-radius: var(--radius-control);
+  border-color: transparent;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--pv-highlight), var(--pv-raise);
+  transition:
+    transform var(--pv-dur-fast) var(--pv-ease),
+    box-shadow var(--pv-dur-fast) var(--pv-ease),
+    background-color var(--pv-dur-fast) var(--pv-ease);
+}
+
+@media (hover: hover) {
+  :root[data-preview] .button:hover {
+    background-color: color-mix(in oklab, var(--color-surface-raised) 92%, var(--color-text));
+  }
+}
+
+:root[data-preview] .button:active {
+  transform: var(--pv-press);
+  box-shadow: var(--pv-recess), 0 0 0 1px var(--pv-edge);
+}
+
+:root[data-preview] .button[data-variant='ghost'] {
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-preview] .button[data-variant='ghost']:active {
+  background-color: var(--pv-selected);
+}
+
+/* The screen's one decisive action (choosing a formulation for the kitchen) carries the action colour. */
+:root[data-preview] .formulation-list ~ p > .button {
+  background-color: var(--color-action);
+  color: var(--color-action-text);
+  font-weight: var(--weight-semibold);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.2), 0 0 0 1px color-mix(in oklab, var(--color-action) 80%, black);
+}
+
+@media (hover: hover) {
+  :root[data-preview] .formulation-list ~ p > .button:hover {
+    background-color: color-mix(in oklab, var(--color-action) 88%, var(--color-text));
+  }
+}
+
+/* Segmented controls: a recessed track with the chosen segment raised in it. */
+:root[data-preview] :is(.library-list__lists, .scale-control) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--radius-control) + 3px);
+  background-color: var(--color-surface-sunken);
+  box-shadow: var(--pv-recess);
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+:root[data-preview] .library-list__lists {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Three segments on one line, even at 320 px: labels may take two short lines. */
+:root[data-preview] .library-list__lists > .button {
+  padding-inline: 0.35em;
+  letter-spacing: -0.005em;
+  font-size: var(--step--1);
+  line-height: 1.2;
+  white-space: normal;
+}
+
+:root[data-preview] :is(.library-list__lists, .scale-control) > .button {
+  min-inline-size: 0;
+  padding-inline: var(--space-2xs);
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:root[data-preview] :is(.library-list__lists > .button[aria-pressed='true'], .scale-control > .button[aria-current='true']) {
+  background-color: light-dark(var(--color-surface-raised), color-mix(in oklab, var(--color-surface-raised) 82%, white));
+  color: var(--color-text);
+  border-color: transparent;
+  box-shadow: var(--pv-highlight), var(--pv-raise);
+  font-weight: var(--weight-semibold);
+}
+
+:root[data-preview] :is(.library-list__lists, .scale-control) > .button:active {
+  transform: scale(0.97);
+}
+
+/* Fields: recessed. */
+:root[data-preview] :is(.input, .select, .textarea) {
+  border-radius: var(--radius-control);
+  border-color: var(--color-border-strong);
+  background-color: var(--pv-field, var(--color-surface-raised));
+  box-shadow: var(--pv-recess);
+  transition: border-color var(--pv-dur-fast) var(--pv-ease), box-shadow var(--pv-dur-fast) var(--pv-ease);
+}
+
+:root[data-preview] :is(.input, .select, .textarea):focus-visible {
+  border-color: var(--color-action);
+  box-shadow: var(--pv-recess), 0 0 0 3px color-mix(in oklab, var(--color-action) 22%, transparent);
+  outline-color: transparent;
+}
+
+:root[data-preview] .label,
+:root[data-preview] .library-list__kitchen > label {
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+}
+
+/* ---------- Library list: one grouped surface, not a stack of cards ---------- */
+
+:root[data-preview] .record-list {
+  margin-block-start: var(--space-2xs);
+  border: none;
+  border-radius: var(--pv-radius-group);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--pv-float);
+  overflow: clip;
+}
+
+:root[data-preview] .record-row {
+  position: relative;
+  padding: var(--space-2xs) var(--space-s);
+  border-block-end: 1px solid var(--pv-rule);
+  transition: background-color var(--pv-dur-fast) var(--pv-ease);
+}
+
+:root[data-preview] .record-list > li:last-child > .record-row {
+  border-block-end: none;
+}
+
+:root[data-preview] .record-row:active {
+  background-color: var(--pv-selected);
+}
+
+:root[data-preview] .record-row[aria-current='page'] {
+  background-color: var(--pv-selected);
+}
+
+:root[data-preview] .record-row[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--pv-marker);
+}
+
+:root[data-preview] .record-row__name {
+  font-weight: var(--pv-row-weight, var(--weight-medium));
+}
+
+/* Rows that appear while filtering arrive gently. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-preview] .record-row {
+    transition: background-color var(--pv-dur-fast) var(--pv-ease), opacity var(--pv-dur) var(--pv-ease);
+  }
+  @starting-style {
+    :root[data-preview] .record-row {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- The record ---------- */
+
+/* On the desk the record is a page on the surface; on phones it reads full width. */
+:root[data-preview] .regions[data-wide='true'] .record {
+  padding: var(--space-m) var(--space-l) var(--space-l);
+  border-radius: var(--pv-radius-group);
+  background: var(--pv-page, var(--color-surface-raised));
+  box-shadow: var(--pv-float);
+}
+
+:root[data-preview] .record__header {
+  padding-block-end: var(--space-s);
+  border-block-end: 1px solid var(--pv-rule);
+}
+
+/* Formulations: a grouped choice, with a radio-like marker for the one being read. */
+:root[data-preview] .formulation-list {
+  gap: 0;
+  border-radius: var(--pv-radius-group);
+  background-color: var(--pv-group, var(--color-surface-raised));
+  box-shadow: var(--pv-float);
+  overflow: clip;
+}
+
+:root[data-preview] .formulation-card {
+  position: relative;
+  padding: var(--space-xs) var(--space-s) var(--space-xs) calc(var(--space-s) + 1.75rem);
+  border: none;
+  border-radius: 0;
+  border-block-end: 1px solid var(--pv-rule);
+  transition: background-color var(--pv-dur-fast) var(--pv-ease);
+}
+
+:root[data-preview] .formulation-list > li:last-child > .formulation-card {
+  border-block-end: none;
+}
+
+:root[data-preview] .formulation-card::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--space-s);
+  inset-block-start: calc(var(--space-xs) + 0.3em);
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+  transition: box-shadow var(--pv-dur) var(--pv-ease);
+}
+
+:root[data-preview] .formulation-card[aria-current='true'] {
+  background-color: var(--pv-selected);
+  border-color: var(--pv-rule);
+}
+
+:root[data-preview] .formulation-card[aria-current='true']::before {
+  box-shadow: inset 0 0 0 5px var(--pv-marker);
+}
+
+:root[data-preview] .formulation-card:active {
+  background-color: var(--pv-selected);
+}
+
+:root[data-preview] .formulation-card__name {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Recipe ---------- */
+
+:root[data-preview] :is(.recipe-lines, .method-steps) {
+  font-family: var(--font-reading);
+  font-size: var(--pv-reading-size, var(--step-0));
+}
+
+:root[data-preview] .recipe-line {
+  grid-template-columns: var(--pv-quantity-column, 4.75em) minmax(0, 1fr);
+  gap: var(--space-xs);
+  padding-block: 0.55em;
+  border-block-end-color: var(--pv-rule);
+  align-items: baseline;
+}
+
+:root[data-preview] .recipe-line__quantity {
+  font-family: var(--font-ui);
+  font-weight: var(--pv-quantity-weight, var(--weight-semibold));
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.005em;
+}
+
+/* Ingredient names read as text, linked quietly; the underline appears on hover and stays faint otherwise. */
+:root[data-preview] .recipe-line__what > a {
+  color: var(--color-text);
+  text-decoration-color: color-mix(in oklab, currentColor 22%, transparent);
+}
+
+:root[data-preview] .recipe-line__note {
+  font-family: var(--font-ui);
+}
+
+/* Nested preparations: a disclosure that opens into a recessed well. */
+:root[data-preview] .recipe-line__nested > summary {
+  display: inline-flex;
+  gap: 0.5em;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+  color: var(--color-action);
+}
+
+:root[data-preview] .recipe-line__nested > summary::-webkit-details-marker {
+  display: none;
+}
+
+:root[data-preview] .recipe-line__nested > summary::before {
+  content: '';
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline: 0.15em 0.1em;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--pv-dur) var(--pv-ease);
+}
+
+:root[data-preview] .recipe-line__nested[open] > summary::before {
+  transform: rotate(45deg) translate(-0.1em, -0.1em);
+}
+
+:root[data-preview] .recipe-line__nested .recipe-lines {
+  margin: 0 0 var(--space-2xs);
+  padding: var(--space-3xs) var(--space-s);
+  border: none;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-sunken);
+  box-shadow: var(--pv-recess);
+  font-size: 0.94em;
+}
+
+:root[data-preview] .recipe-line__nested .recipe-line {
+  --pv-quantity-column: 3.75em;
+}
+
+:root[data-preview] .recipe-line__nested .recipe-line:last-child {
+  border-block-end: none;
+}
+
+@supports selector(::details-content) {
+  :root[data-preview] .recipe-line__nested::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--pv-dur) var(--pv-ease),
+      opacity var(--pv-dur) var(--pv-ease),
+      content-visibility var(--pv-dur) allow-discrete;
+  }
+  :root[data-preview] .recipe-line__nested[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+:root[data-preview] .method-steps {
+  line-height: 1.6;
+}
+
+:root[data-preview] .method-steps > li::marker {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Notices, dialogs, history ---------- */
+
+:root[data-preview] .alert {
+  border-radius: var(--radius-control);
+  border-color: transparent;
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 14%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-preview] .alert[data-variant='success'] {
+    animation: pv-confirm var(--pv-dur-slow, 320ms) var(--pv-ease) both;
+  }
+  :root[data-preview] dialog[open] {
+    transition:
+      opacity var(--pv-dur) var(--pv-ease),
+      transform var(--pv-dur) var(--pv-ease),
+      overlay var(--pv-dur) allow-discrete,
+      display var(--pv-dur) allow-discrete;
+  }
+  @starting-style {
+    :root[data-preview] dialog[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  :root[data-preview] dialog[open]::backdrop {
+    transition: background-color var(--pv-dur) var(--pv-ease);
+  }
+  @starting-style {
+    :root[data-preview] dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+@keyframes pv-confirm {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root[data-preview] dialog {
+  border: none;
+  border-radius: var(--pv-radius-group);
+  background: var(--pv-page, var(--color-surface-raised));
+  box-shadow: var(--pv-float), 0 24px 64px -24px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- Spatial continuity (view transitions; see preview.ts) ---------- */
+
+:root[data-preview] .regions[data-wide='true'] .record {
+  view-transition-name: pv-record;
+}
+
+:root[data-preview] .recipe-lines {
+  view-transition-name: none;
+}
+
+:root[data-preview] .record > section:has(> .recipe-lines) {
+  view-transition-name: pv-recipe;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--pv-dur);
+  animation-timing-function: var(--pv-ease);
+}
+
+:root[data-pv-direction='forward']::view-transition-new(root) {
+  animation: pv-in-forward var(--pv-dur) var(--pv-ease) both;
+}
+
+:root[data-pv-direction='back']::view-transition-new(root) {
+  animation: pv-in-back var(--pv-dur) var(--pv-ease) both;
+}
+
+:root[data-pv-direction]::view-transition-old(root) {
+  animation: pv-fade-out var(--pv-dur-fast) linear both;
+}
+
+:root[data-pv-direction='forward']::view-transition-new(pv-record) {
+  animation: pv-rise var(--pv-dur) var(--pv-ease) both;
+}
+
+@keyframes pv-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes pv-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes pv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pv-fade-out {
+  to {
+    opacity: 0;
+  }
+}
