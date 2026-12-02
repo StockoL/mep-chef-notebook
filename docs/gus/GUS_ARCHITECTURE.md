@@ -889,7 +889,9 @@ Each installation has a random device id, never reused after a restore, and a mo
 
 ---
 
-## 10. LooseLeaf and visual foundations (Approved, D103)
+## 10. LooseLeaf and visual foundations (Approved, D103; amended by D125)
+
+**The canonical design system is `GUS_DESIGN.md`** (D125): tokens, components, culinary patterns, motion, responsive composition, and the recorded departures from LooseLeaf. This section keeps the build mechanics.
 
 **Layers** (GUS §84):
 1. LooseLeaf: tokens, compositions, primitives.
@@ -906,9 +908,9 @@ Each installation has a random device id, never reused after a restore, and a mo
 - **Action hierarchy**: the action colour is used sparingly, with a clear primary action in each context. On complex screens there can be more than one filled action where each context needs one. "One filled action per screen" isn't an absolute rule (directive §31).
 
 **Fonts** (to verify: V-1)
-- Self-hosted Instrument Serif (regular and italic) and DM Sans, in `public/fonts/`, with their licence notices.
-- Precached, `font-display: swap`, and metric-matched fallbacks.
-- `font-synthesis: none`; Instrument Serif is used only at 400.
+- Self-hosted **Newsreader** (variable, optical sizes, roman; D125, replacing Instrument Serif) and DM Sans, in `public/fonts/`, with their licence notices.
+- Precached, `font-display: swap`, and metric-matched fallbacks (Newsreader against Georgia, measured with fontTools).
+- `font-synthesis: none`; no italic is shipped for Newsreader.
 - Text size keeps following the system setting (DECISION 26).
 
 **Guards**: a build check fails on any `@import url(`, `https://` or other network reference in the compiled CSS. LooseLeaf's Google Fonts import must never ship (ARCHITECTURE_BASELINE §7). Fonts and styles are tested offline.
@@ -920,6 +922,8 @@ Each installation has a random device id, never reused after a restore, and a mo
 4. Segmented-control wrapping and hyphenation defaults.
 5. A two-region composition.
 6. Generating the 300 and 700 stops for brand hues (action, accent), so hover colours can be token references (S0 finding).
+7. A recessed and edge-highlighted elevation scale, and a segmented-control component (D125; GUS_DESIGN §2).
+8. `--target-min` set where an application can override it without a specificity contest (the 46.75 px finding, D124 verification).
 
 ---
 
@@ -967,7 +971,7 @@ Each installation has a random device id, never reused after a restore, and a mo
 - light-mode legibility in bright kitchens;
 - motion that stays cheap on modest hardware.
 
-**Four compositions**: focused, collection/detail, content/context and parallel workspace.
+**Four compositions**: focused, collection/detail, content/context and parallel workspace. A composition may give its regions minimum widths in rem: they sit side by side only when the composition's own width holds them all, and otherwise behave as on a narrow screen, even on a wide one (D124; the Library uses 15 and 40 rem, GUS_DESIGN §7).
 - On narrow screens, switching between regions keeps each region's **selection, scroll position and unsaved work** (directive §30).
 - There is no universal tabbed workspace or docking system.
 

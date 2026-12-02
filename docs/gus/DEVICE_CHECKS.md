@@ -327,3 +327,24 @@ Settings → About this build: "Built from" must be the latest deployed commit (
 **Touch targets**:
 - LooseLeaf's buttons measured **46.75 px**, not 48, in every interface since S0. LooseLeaf's `:root` value outranked Gus's `html` override. This is fixed in `root.css` and guarded by a new journey (every control on a recipe page at least 48 px, in Current S1 and A′).
 - Ingredient-name links inside recipe lines are 16–26 px tall: inline links, exempt under WCAG 2.5.8, and the same in Current S1.
+
+## 9. S1 final review: the consolidated design (D125), to run on the iPhone
+
+Testing origin, installed PWA. "Built from" must be the latest deployed commit. Import `mep-v14-showcase-synthetic.zip` (Settings → Import from Mep; replace when asked).
+
+| # | Check | Covers |
+| --- | --- | --- |
+| F-1 | The interface is the approved one by default: `gus.` wordmark, Newsreader titles, warm paper; Settings has no interface previews | Consolidation; nothing experimental left |
+| F-2 | Library: kitchen beside the title; Preparations / Dishes / Ingredients with counts; search; open Braised short rib and go back; search, list, kitchen and scroll position are kept | Library composition and continuity |
+| F-3 | Recipe: name, summary, ingredients and method; ×2 changes at once; "What goes in" on the chicken jus opens the nested recipe | Reading, scaling, nesting |
+| F-4 | Hollandaise: two formulations; the badge shows which is in force; "About this formulation" lists the details; choose "Your practice" and its badge moves | Formulations, in force |
+| F-5 | Shaved fennel salad: "Not in force in Example Kitchen", and Mep's pick shown as "a suggestion, not a choice" | Unresolved operational state |
+| F-6 | Tap quickly between records and ×2: nothing lags and no tap is lost | Interaction performance |
+| F-7 | No focus ring on the Library heading after tapping into a record | Focus presentation |
+| F-8 | Names don't break with hyphens at the largest text size; quantities read as "2.5 kg" with the unit smaller | Typography |
+| F-9 | Largest text size (Settings → Accessibility → Display & Text Size), portrait and landscape: nothing cut off; Capture's round action and the bar's labels fit | Reflow at large text |
+| F-10 | Reduce Motion on: records appear without animation | Reduced motion |
+| F-11 | Airplane mode after one visit: the Library opens in Newsreader and DM Sans, not fallback fonts | Offline and fonts |
+| F-12 | VoiceOver: wordmark read as "Gus"; formulation list, badge and the "Not in force" notice read sensibly | Screen reader on the new composition |
+
+**Compact tablets**: physical verification is outstanding (no device). Emulated results are in §8 and the S1 report, addendum 5.

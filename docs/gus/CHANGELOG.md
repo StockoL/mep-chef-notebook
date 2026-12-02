@@ -99,3 +99,27 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **D124** recorded: compact tablets are a first-class responsive and verification target. Architecture and roadmap reconciled; physical Android tablet verification is outstanding.
 - **Responsive verification** at 8-inch Android and iPad mini sizes, with A′'s journey now covering them (axe, reflow). Finding: on 8-inch Android sizes the recipe stacks; options are in the S1.1 review, for decision.
 - **Fix**: touch targets measured 46.75 px, not 48. Gus's `--target-min` now overrides LooseLeaf's on `:root`; a new journey guards it.
+
+## S1 final design consolidation (2 Dec 2026, D125)
+
+- **The approved design is canonical**:
+  - Contemporary Editorial, refined (A′), with tokens compiled from `design/gus-tokens.json` (literal approved colours, Newsreader, radii 8 and 10 px);
+  - extension tokens in `global/foundation.css`; components in `blocks/controls.css`; culinary patterns in `blocks/library.css`; motion in `blocks/motion.css` and `ui/motion/entrances.ts`;
+  - recorded in `GUS_DESIGN.md`.
+- **Compact landscape (D124)**: the list folds away when list and record can't both have room (15 and 40 rem); returning keeps the Library's state.
+- **Finishing**:
+  - tighter spacing between the Library row, "Back to library" and the record;
+  - formulation metadata beneath the name;
+  - compact, plainer operational notices ("Not in force in …", "a suggestion, not a choice");
+  - no focus ring on the heading after taps (kept for the keyboard);
+  - no automatic hyphenation of names;
+  - a thin space between amount and unit.
+- **Fixes**: icon sizes outranked by LooseLeaf's utilities, now in `blocks/exceptions.css`; a wide kitchen chooser and nav labels overflowed at 200 % text.
+- **Removed**:
+  - the preview treatments and selector;
+  - `?preview=`, the layer switches and the interaction-timing tool;
+  - the original view-transition code and the preview build plugin and its guard;
+  - Instrument Serif and Source Serif 4.
+
+  The safe-area screen diagnostics are kept.
+- **Tests**: `e2e/design.spec.ts` covers composition, latency, reduced motion, focus, compact tablets with Library state restoration, and axe at six sizes. Opt-in screenshots: `e2e/design-shots.spec.ts`; final set in `docs/gus/s1-final/`.
