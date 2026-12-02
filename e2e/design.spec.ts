@@ -98,13 +98,21 @@ test.describe('the canonical design', () => {
     }
   });
 
-  test('reduced motion: nothing animates when records open', async ({ page }) => {
+  test('reduced motion: nothing visibly animates when records open', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await importShowcase(page);
     await openApp(page, '/library');
     await preparations(page).getByRole('link', { name: /Brioche/ }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Brioche' })).toBeVisible();
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    // LooseLeaf's reduced-motion rule shortens any transition or animation to 0.01 ms rather than
+    // removing it, so those may still be listed for an instant: none may last longer than 1 ms.
+    const visible = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => Number(a.effect?.getComputedTiming().duration ?? 0) > 1)
+        .map((a) => `${a.constructor.name} on ${(a.effect as KeyframeEffect | null)?.target?.className}`),
+    );
+    expect(visible).toEqual([]);
   });
 
   test('focus moves to the new heading; its ring shows for the keyboard, not after a tap', async ({ page }) => {
