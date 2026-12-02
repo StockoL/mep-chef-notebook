@@ -3,7 +3,7 @@
    titles, recipes and method. DM Sans stays for controls and labels. Warm paper
    surfaces, hairline structure and very soft depth. Motion is unhurried and brief. */
 
-:root[data-preview='a'] {
+:root:is([data-preview='a'], [data-preview='a2']) {
   --color-surface: light-dark(#f6f3ec, #171614);
   --color-surface-raised: light-dark(#fffdf8, #201e1b);
   --color-surface-sunken: light-dark(#eee9df, #12110f);
@@ -44,17 +44,17 @@
 }
 
 /* Optical sizing: display cuts for titles, text cuts for reading. */
-:root[data-preview='a'] :is(.page-heading, .record__name, .shell__brand, .shell-nav__brand) {
+:root:is([data-preview='a'], [data-preview='a2']) :is(.page-heading, .record__name, .shell__brand, .shell-nav__brand) {
   font-weight: 450;
   font-optical-sizing: auto;
 }
 
-:root[data-preview='a'] .record__name {
+:root:is([data-preview='a'], [data-preview='a2']) .record__name {
   font-weight: 500;
 }
 
 /* Section labels as quiet small headings in the reading face. */
-:root[data-preview='a'] .section-label {
+:root:is([data-preview='a'], [data-preview='a2']) .section-label {
   font-family: var(--font-heading);
   font-size: var(--step-1);
   font-weight: 500;
@@ -62,21 +62,21 @@
   letter-spacing: -0.005em;
 }
 
-:root[data-preview='a'] .recipe-lines,
-:root[data-preview='a'] .method-steps {
+:root:is([data-preview='a'], [data-preview='a2']) .recipe-lines,
+:root:is([data-preview='a'], [data-preview='a2']) .method-steps {
   line-height: 1.5;
 }
 
-:root[data-preview='a'] .recipe-line__quantity {
+:root:is([data-preview='a'], [data-preview='a2']) .recipe-line__quantity {
   font-size: var(--step-0);
   color: var(--color-text);
 }
 
-:root[data-preview='a'] .recipe-line__state {
+:root:is([data-preview='a'], [data-preview='a2']) .recipe-line__state {
   font-style: normal;
 }
 
-:root[data-preview='a'] .record-row__name {
+:root:is([data-preview='a'], [data-preview='a2']) .record-row__name {
   font-family: var(--font-reading);
   font-size: var(--step-1);
   font-weight: 450;

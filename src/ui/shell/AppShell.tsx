@@ -8,6 +8,7 @@
  */
 
 import type { ComponentChildren } from 'preact';
+import { refinedPresentation } from '../presentation';
 import { Icon, type IconName } from '../primitives/Icon';
 
 export interface Destination {
@@ -24,6 +25,22 @@ interface AppShellProps {
   /** A permanent notice for non-production builds ("Preview: data here is temporary"). */
   notice: string | null;
   children: ComponentChildren;
+}
+
+/**
+ * The wordmark. Refined preview (S1.1): the intended lowercase `gus.` (GUS §80, B-1),
+ * read as "Gus" by screen readers rather than "gus dot".
+ */
+function Wordmark() {
+  if (!refinedPresentation()) return <>Gus</>;
+  return (
+    <>
+      <span aria-hidden="true">
+        gus<span class="wordmark__stop">.</span>
+      </span>
+      <span class="visually-hidden">Gus</span>
+    </>
+  );
 }
 
 function isCurrent(href: string, path: string): boolean {
@@ -52,7 +69,9 @@ export function AppShell({ destinations, path, onCapture, notice, children }: Ap
         </p>
       )}
       <header class="shell__header">
-        <span class="shell__brand">Gus</span>
+        <span class="shell__brand">
+          <Wordmark />
+        </span>
         <a class="shell__settings" href="/settings" aria-current={isCurrent('/settings', path) ? 'page' : undefined}>
           <Icon name="settings" />
           <span class="shell-nav__label">Settings</span>
@@ -60,7 +79,7 @@ export function AppShell({ destinations, path, onCapture, notice, children }: Ap
       </header>
       <nav class="shell-nav" aria-label="Main">
         <span class="shell-nav__brand" aria-hidden="true">
-          Gus
+          <Wordmark />
         </span>
         <ul class="shell-nav__list" role="list">
           {first && link(first)}

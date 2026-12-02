@@ -1,0 +1,467 @@
+/* A′ — EDITORIAL, REFINED (S1.1 composition pass; testing builds only).
+   A's type, palette, depth and motion, plus a composed Library, recipe reader and shell.
+   The markup it styles is rendered only under A′ (src/ui/presentation.ts).
+   Untouched: the testing notice and the header's padding (safe-area investigation),
+   48 px targets, focus visibility. */
+
+:root[data-preview='a2'] {
+  --pv-quantity-column: 4.5em;
+  /* A little under A's reading size: lines keep whole phrases together on a phone. */
+  --pv-reading-size: calc(var(--step-0) * 1.08);
+}
+
+/* ---------- Wordmark ---------- */
+
+:root[data-preview='a2'] :is(.shell__brand, .shell-nav__brand) {
+  font-family: var(--font-heading);
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+:root[data-preview='a2'] .wordmark__stop {
+  color: var(--color-action);
+}
+
+/* ---------- Phone bottom navigation: one bar, Capture as its centre ---------- */
+
+@media (max-width: 56.2499em) {
+  :root[data-preview='a2'] .shell-nav__list {
+    align-items: end;
+  }
+
+  :root[data-preview='a2'] :is(.shell-nav__link, .shell-nav__capture) {
+    justify-content: flex-end;
+    min-block-size: 3.75rem;
+    padding-block: 0.25rem 0.4rem;
+    gap: 0.15rem;
+    font-size: var(--step--2);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.01em;
+  }
+
+  :root[data-preview='a2'] .shell-nav__link[aria-current='page'] {
+    color: var(--color-action);
+  }
+
+  /* Capture: a raised round action in the bar's centre, its label set like the others. */
+  :root[data-preview='a2'] .shell-nav .shell-nav__capture {
+    background: none;
+    box-shadow: none;
+    color: var(--color-text);
+  }
+
+  :root[data-preview='a2'] .shell-nav__capture .icon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--color-action);
+    color: var(--color-action-text);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px -4px color-mix(in oklab, var(--color-action) 60%, transparent);
+  }
+
+  :root[data-preview='a2'][data-pv-depth] .shell-nav__capture:active .icon {
+    transform: translateY(1px) scale(0.96);
+  }
+}
+
+/* ---------- Compact tablets in landscape: an icon rail, so the record gets the width ---------- */
+
+@media (min-width: 56.25em) and (max-width: 74.9999em) {
+  :root[data-preview='a2'] .shell {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  :root[data-preview='a2'] .shell-nav {
+    align-items: center;
+    padding-inline: var(--space-3xs) var(--space-3xs);
+    padding-inline-start: max(var(--space-3xs), var(--safe-left));
+  }
+
+  :root[data-preview='a2'] .shell-nav__brand {
+    padding-inline: 0;
+    font-size: var(--step-1);
+  }
+
+  :root[data-preview='a2'] :is(.shell-nav__link, .shell-nav__capture) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    inline-size: 4.25rem;
+    min-block-size: 3.5rem;
+    padding: var(--space-3xs) 0;
+    font-size: var(--step--2);
+  }
+
+  :root[data-preview='a2'] .shell-nav__list .shell-nav__label,
+  :root[data-preview='a2'] .shell-nav__settings .shell-nav__label {
+    font-size: var(--step--2);
+  }
+}
+
+/* ---------- Library: title and kitchen on one line; compact list switch; search ---------- */
+
+:root[data-preview='a2'] .library-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3xs) var(--space-s);
+}
+
+:root[data-preview='a2'] .library-head > .page-heading {
+  margin: 0;
+}
+
+/* Phones with a record open: the title steps back to a label; the kitchen stays in view. */
+:root[data-preview='a2'] .flow:has(> .regions[data-wide='false'] .regions__region:not([hidden]) .record) > .library-head > .page-heading {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+:root[data-preview='a2'] .library-head .library-list__kitchen {
+  margin: 0;
+  gap: var(--space-3xs);
+}
+
+:root[data-preview='a2'] .library-head .library-list__kitchen > label {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+/* The kitchen as a quiet chip: still a native select, still 48 px tall. */
+:root[data-preview='a2'] .library-head .select {
+  inline-size: auto;
+  max-inline-size: 14rem;
+  padding-inline: var(--space-xs) 2rem;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-sunken);
+  box-shadow: var(--pv-recess);
+  font-weight: var(--weight-medium);
+}
+
+:root[data-preview='a2'] .library-list {
+  --flow-space: var(--space-2xs);
+}
+
+:root[data-preview='a2'] .library-list__lists > .button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-size: var(--step--1);
+}
+
+:root[data-preview='a2'] .library-list__count {
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+:root[data-preview='a2'] .library-list__lists > .button[aria-pressed='true'] .library-list__count {
+  color: var(--color-action);
+}
+
+
+:root[data-preview='a2'] .library-search {
+  position: relative;
+  margin: 0;
+}
+
+:root[data-preview='a2'] .library-search > .icon {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  inset-block-start: 50%;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  translate: 0 -50%;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+:root[data-preview='a2'] .library-search > .input {
+  inline-size: 100%;
+  padding-inline-start: 2.6rem;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-sunken);
+}
+
+:root[data-preview='a2'] .library-search > .input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+:root[data-preview='a2'] .record-row__name {
+  font-family: var(--font-reading);
+  font-size: var(--step-1);
+  font-weight: 450;
+}
+
+/* Desk: the list a little narrower, so the recipe has the room. */
+:root[data-preview='a2'] .regions[data-wide='true'] {
+  grid-template-columns: minmax(15rem, 0.85fr) minmax(0, 2fr);
+  gap: var(--space-m);
+}
+
+/* ---------- The recipe reader ---------- */
+
+:root[data-preview='a2'] .record--refined {
+  container: record / inline-size;
+  --flow-space: var(--space-m);
+}
+
+:root[data-preview='a2'] .record--refined .record__header {
+  --flow-space: var(--space-3xs);
+  padding-block-end: var(--space-xs);
+}
+
+:root[data-preview='a2'] .record__summary {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--step-0);
+  color: var(--color-text-muted);
+}
+
+:root[data-preview='a2'] .record--refined .section-label {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+:root[data-preview='a2'] .formulations {
+  --flow-space: var(--space-2xs);
+}
+
+/* Formulations: name and what tells it apart on one line where it fits; "in force" as a badge. */
+:root[data-preview='a2'] .record--refined .formulation-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.15rem var(--space-2xs);
+  padding-block: var(--space-2xs);
+}
+
+/* One formulation: nothing to choose, so no radio marker. */
+:root[data-preview='a2'] .record--refined .formulation-list > li:only-child > .formulation-card {
+  padding-inline-start: var(--space-s);
+}
+
+:root[data-preview='a2'] .record--refined .formulation-list > li:only-child > .formulation-card::before {
+  display: none;
+}
+
+:root[data-preview='a2'] .record--refined .formulation-list > li:only-child > .formulation-card[aria-current='true'] {
+  background-color: transparent;
+}
+
+:root[data-preview='a2'] .record--refined .formulation-card::before {
+  inset-block-start: calc(var(--space-2xs) + 0.28em);
+}
+
+:root[data-preview='a2'] .record--refined .formulation-card__name {
+  font-family: var(--font-reading);
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+:root[data-preview='a2'] .record--refined .formulation-card__facts {
+  font-size: var(--step--1);
+}
+
+:root[data-preview='a2'] .formulation-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  /* On its own line, as wide as its words. */
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0.1em 0.6em 0.1em 0.4em;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in oklab, var(--color-action) 12%, transparent);
+  color: var(--color-action);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+}
+
+:root[data-preview='a2'] .formulation-card__badge .icon {
+  inline-size: 1em;
+  block-size: 1em;
+  stroke-width: 2.5;
+}
+
+:root[data-preview='a2'] .formulations__action {
+  margin-block-start: var(--space-xs);
+}
+
+:root[data-preview='a2'] .formulation-about > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: var(--tap);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+  color: var(--color-action);
+}
+
+:root[data-preview='a2'] .formulation-about > summary::-webkit-details-marker {
+  display: none;
+}
+
+:root[data-preview='a2'] .formulation-about > summary::before {
+  content: '';
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+:root[data-preview='a2'] .formulation-about[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+:root[data-preview='a2'] .formulation-about__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3xs) var(--space-s);
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+:root[data-preview='a2'] .formulation-about__list > dt {
+  color: var(--color-text-muted);
+}
+
+:root[data-preview='a2'] .formulation-about__list > dd {
+  margin: 0;
+}
+
+/* Recipe: heading and scale on one line where they fit. */
+:root[data-preview='a2'] .recipe__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+:root[data-preview='a2'] .recipe__head > .section-label {
+  margin: 0;
+}
+
+:root[data-preview='a2'] .recipe__head > .scale-control {
+  inline-size: min(100%, 18rem);
+}
+
+:root[data-preview='a2'] .recipe__note {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+/* A nested preparation opens across the whole line, not squeezed into the name column. */
+:root[data-preview='a2'] .record--refined .recipe-line__nested {
+  margin-inline-start: calc(-1 * (var(--pv-quantity-column) + var(--space-xs)));
+}
+
+:root[data-preview='a2'] .record--refined .recipe-line__nested > summary {
+  margin-inline-start: calc(var(--pv-quantity-column) + var(--space-xs));
+}
+
+:root[data-preview='a2'] .recipe__label {
+  margin: 0 0 var(--space-3xs);
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+:root[data-preview='a2'] .recipe__body {
+  display: grid;
+  gap: var(--space-l);
+}
+
+/* Ingredients and method side by side where the record is wide enough (tablet portrait, desk). */
+@container record (min-width: 34rem) {
+  :root[data-preview='a2'] .recipe__body {
+    grid-template-columns: minmax(16rem, 6fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  /* Side by side, the ingredient list reads at body size so names don't break word by word. */
+  :root[data-preview='a2'] .recipe__ingredients .recipe-lines {
+    font-size: var(--step-0);
+    --pv-quantity-column: 3.9em;
+  }
+
+  :root[data-preview='a2'] .recipe__ingredients .recipe-line {
+    --pv-quantity-column: 3.9em;
+  }
+
+  :root[data-preview='a2'] .recipe__method .method-steps {
+    font-size: var(--step-0);
+  }
+}
+
+/* Quantities: the amount carries the weight; the unit is set smaller and quieter beside it. */
+:root[data-preview='a2'] .quantity__amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+:root[data-preview='a2'] .quantity__unit {
+  margin-inline-start: 0.12em;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* Method: numbered steps with hanging serif numerals. */
+:root[data-preview='a2'] .record--refined .method-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+:root[data-preview='a2'] .record--refined .method-steps > li {
+  display: grid;
+  grid-template-columns: 1.9em minmax(0, 1fr);
+  gap: var(--space-2xs);
+  padding-block: 0.45em;
+  border-block-end: 1px solid var(--pv-rule);
+  counter-increment: step;
+}
+
+:root[data-preview='a2'] .record--refined .method-steps > li:last-child {
+  border-block-end: none;
+}
+
+:root[data-preview='a2'] .record--refined .method-steps > li::before {
+  content: counter(step);
+  font-family: var(--font-heading);
+  font-size: 1.2em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-action);
+  font-variant-numeric: lining-nums;
+}
+
+:root[data-preview='a2'] .record--refined .method-steps > li + li {
+  margin: 0;
+}

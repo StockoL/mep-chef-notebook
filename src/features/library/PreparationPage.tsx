@@ -21,14 +21,35 @@ import { Notice } from '../../ui/primitives/Page';
 import { AllergenSummary } from './AllergenSummary';
 import { CHANGE_KIND_TEXT, formatDate, MEP_CATEGORY_TEXT, PERSONAL_PRACTICE_TEXT, RESTRICTION_TEXT, SCALE_NOTE_TEXT, UNSCALED_TEXT } from './words';
 
-const FACTORS: [number, string][] = [
+export const FACTORS: [number, string][] = [
   [0.5, '×½'],
   [1, '×1'],
   [2, '×2'],
   [4, '×4'],
 ];
 
-function LineRows({ lines, names, depth = 0 }: { lines: readonly WalkedLine[]; names: Record<string, string>; depth?: number }) {
+/**
+ * "200g" → 200 and g; "1½ l" → 1½ and l; "6 cloves" → 6 and cloves. For the refined
+ * preview's typography only: the text read aloud and copied stays the same.
+ */
+export function splitQuantity(display: string): { amount: string; unit: string } | null {
+  const m = /^((?:approx\s+)?[\d½¼¾⅓⅔⅛.,–-]+(?:\s*[–-]\s*[\d½¼¾⅓⅔⅛.,]+)?)\s*(.*)$/.exec(display);
+  return m ? { amount: m[1]!, unit: m[2] ?? '' } : null;
+}
+
+function Quantity({ display, refined }: { display: string; refined: boolean }) {
+  const text = display === 'not recorded' ? '—' : display;
+  const parts = refined ? splitQuantity(text) : null;
+  if (!parts || !parts.unit) return <>{text}</>;
+  return (
+    <>
+      <span class="quantity__amount">{parts.amount}</span>
+      <span class="quantity__unit">{parts.unit}</span>
+    </>
+  );
+}
+
+export function LineRows({ lines, names, depth = 0, refined = false }: { lines: readonly WalkedLine[]; names: Record<string, string>; depth?: number; refined?: boolean }) {
   return (
     <>
       {lines.map((walked) => {
@@ -40,7 +61,9 @@ function LineRows({ lines, names, depth = 0 }: { lines: readonly WalkedLine[]; n
         const nested = walked.nested;
         return (
           <li key={walked.path.join('/')} class="recipe-line" data-depth={depth}>
-            <span class="recipe-line__quantity">{walked.working.display === 'not recorded' ? '—' : walked.working.display}</span>
+            <span class="recipe-line__quantity">
+              <Quantity display={walked.working.display} refined={refined} />
+            </span>
             <span class="recipe-line__what">
               {href ? <a href={href}>{name}</a> : <span>{name}</span>}
               {walked.line.state && <span class="recipe-line__state">, {walked.line.state}</span>}
@@ -58,7 +81,7 @@ function LineRows({ lines, names, depth = 0 }: { lines: readonly WalkedLine[]; n
                 <details class="recipe-line__nested">
                   <summary>What goes in{nested.factor !== null ? '' : ` (${UNSCALED_TEXT[nested.unscaled ?? 'quantity-not-calculable']})`}</summary>
                   <ul class="recipe-lines" role="list">
-                    <LineRows lines={nested.lines} names={names} depth={depth + 1} />
+                    <LineRows lines={nested.lines} names={names} depth={depth + 1} refined={refined} />
                   </ul>
                 </details>
               )}

@@ -27,6 +27,7 @@ import { installInteractionTiming, markTransition } from './perf';
 export const PREVIEWS = [
   { id: 'current', name: 'Current S1', summary: 'The interface as accepted at S1, for comparison.' },
   { id: 'a', name: 'A · Contemporary editorial', summary: 'Newsreader for reading; warm paper; hairlines and very soft depth.' },
+  { id: 'a2', name: 'A′ · Editorial, refined', summary: 'A’s type and material, with the Library, recipe reader and navigation composed: the S1.1 direction under review.' },
   { id: 'b', name: 'B · Precision instrument', summary: 'DM Sans throughout; tabular figures; crisp edges; quick, firm controls.' },
   { id: 'c', name: 'C · Personal atelier', summary: 'Source Serif 4 titles; linen and paper lit from above; fluid motion.' },
 ] as const;

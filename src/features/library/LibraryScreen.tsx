@@ -14,9 +14,12 @@ import { kitchensList, libraryIndex } from '../../data/library';
 import { CollectionDetail } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { useStored } from '../../ui/hooks/useStored';
+import { refinedPresentation } from '../../ui/presentation';
+import { Icon } from '../../ui/primitives/Icon';
 import { EmptyState, PageHeading } from '../../ui/primitives/Page';
 import { DishPage, IngredientPage } from './OtherPages';
 import { PreparationPage } from './PreparationPage';
+import { PreparationReader } from './PreparationReader';
 
 type ListKind = 'preparations' | 'dishes' | 'ingredients';
 const LIST_LABEL: Record<ListKind, string> = { preparations: 'Preparations', dishes: 'Dishes', ingredients: 'Ingredients' };
@@ -44,9 +47,9 @@ export function LibraryScreen() {
   const recordName = kind && id && index ? [...index.preparations, ...index.dishes, ...index.ingredients].find((r) => r.id === id)?.name : undefined;
   const empty = index && index.preparations.length + index.dishes.length + index.ingredients.length === 0;
 
-  const collection = (
-    <div class="flow library-list">
-      {kitchens && kitchens.length > 0 && (
+  // Refined preview (S1.1): the kitchen sits beside the title, counts are set apart, search has its icon.
+  const refined = refinedPresentation();
+  const kitchenPicker = kitchens && kitchens.length > 0 && (
         <p class="library-list__kitchen">
           <label for="kitchen-choice">Kitchen</label>
           <select id="kitchen-choice" class="select" value={kitchenId ?? ''} onChange={(e) => setKitchenId((e.currentTarget as HTMLSelectElement).value || null)}>
@@ -58,20 +61,42 @@ export function LibraryScreen() {
             ))}
           </select>
         </p>
-      )}
+  );
+
+  const collection = (
+    <div class="flow library-list">
+      {!refined && kitchenPicker}
       <div class="cluster library-list__lists" role="group" aria-label="Show">
         {(Object.keys(LIST_LABEL) as ListKind[]).map((k) => (
           <button key={k} type="button" class="button" aria-pressed={shownList === k ? 'true' : 'false'} onClick={() => setList(k)}>
-            {LIST_LABEL[k]}
-            {index ? ` (${index[k].length})` : ''}
+            {refined ? (
+              <>
+                <span class="library-list__label">{LIST_LABEL[k]}</span>{' '}
+                {index && <span class="library-list__count">{index[k].length}</span>}
+              </>
+            ) : (
+              <>
+                {LIST_LABEL[k]}
+                {index ? ` (${index[k].length})` : ''}
+              </>
+            )}
           </button>
         ))}
       </div>
-      <p>
-        <label class="label" for="library-filter">
+      <p class={refined ? 'library-search' : undefined}>
+        <label class={refined ? 'visually-hidden' : 'label'} for="library-filter">
           Find in {LIST_LABEL[shownList].toLowerCase()}
         </label>
-        <input id="library-filter" class="input" type="search" value={filter} onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)} autocomplete="off" />
+        {refined && <Icon name="search" />}
+        <input
+          id="library-filter"
+          class="input"
+          type="search"
+          value={filter}
+          placeholder={refined ? `Find in ${LIST_LABEL[shownList].toLowerCase()}` : undefined}
+          onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)}
+          autocomplete="off"
+        />
       </p>
       {index === undefined ? (
         <p>Opening…</p>
@@ -81,7 +106,8 @@ export function LibraryScreen() {
         <ul class="record-list" role="list" aria-label={LIST_LABEL[shownList]}>
           {items.map((item) => {
             const href = `/library/${shownList === 'preparations' ? 'preparation' : shownList === 'dishes' ? 'dish' : 'ingredient'}/${item.id}`;
-            const detail = 'formulations' in item ? `${item.formulations} formulation${item.formulations === 1 ? '' : 's'}${item.type ? ` · ${item.type}` : ''}` : 'lines' in item ? `${item.lines} line${item.lines === 1 ? '' : 's'}` : item.kind === 'bought-in' ? 'bought in' : '';
+            // Refined preview: say how many formulations only when there's a choice.
+            const detail = 'formulations' in item ? (refined ? [item.formulations > 1 ? `${item.formulations} formulations` : null, item.type].filter(Boolean).join(' · ') : `${item.formulations} formulation${item.formulations === 1 ? '' : 's'}${item.type ? ` · ${item.type}` : ''}`) : 'lines' in item ? `${item.lines} line${item.lines === 1 ? '' : 's'}` : item.kind === 'bought-in' ? 'bought in' : '';
             return (
               <li key={item.id}>
                 <a class="record-row" href={href} aria-current={item.id === id ? 'page' : undefined}>
@@ -99,7 +125,11 @@ export function LibraryScreen() {
   const detail = !kind || !id ? (
     <p class="text-muted">Choose something from the list.</p>
   ) : kind === 'preparation' ? (
-    <PreparationPage id={id} kitchenId={kitchenId} kitchenName={kitchenName} query={location.query} />
+    refined ? (
+      <PreparationReader id={id} kitchenId={kitchenId} kitchenName={kitchenName} query={location.query} />
+    ) : (
+      <PreparationPage id={id} kitchenId={kitchenId} kitchenName={kitchenName} query={location.query} />
+    )
   ) : kind === 'dish' ? (
     <DishPage id={id} kitchenId={kitchenId} kitchenName={kitchenName} />
   ) : (
@@ -108,7 +138,14 @@ export function LibraryScreen() {
 
   return (
     <div class="flow">
-      <PageHeading title={recordName ?? 'Library'}>{recordName ? <span class="visually-hidden">{recordName} · </span> : null}Library</PageHeading>
+      {refined ? (
+        <div class="library-head">
+          <PageHeading title={recordName ?? 'Library'}>{recordName ? <span class="visually-hidden">{recordName} · </span> : null}Library</PageHeading>
+          {kitchenPicker}
+        </div>
+      ) : (
+        <PageHeading title={recordName ?? 'Library'}>{recordName ? <span class="visually-hidden">{recordName} · </span> : null}Library</PageHeading>
+      )}
       {empty ? (
         <EmptyState heading="Nothing here yet">
           <p>The Library holds preparations, their formulations, dishes and ingredients.</p>
