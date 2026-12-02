@@ -55,6 +55,13 @@ function costLines(lines: readonly WalkedLine[], data: CulinaryData, productKitc
       missing.push(`${target.text || 'an unnamed line'} (not linked to an ingredient)`);
       continue;
     }
+    // D132: an unclassified qualifier ("plus extra to serve", "or vegetable stock") may change
+    // the amount or the ingredient: the line is costed as written, and the cost says it isn't established.
+    const q = walked.line.qualifier?.trim();
+    if (q) {
+      const named = target.kind === 'ingredient' ? data.ingredients.get(target.ingredientId)?.name : data.preparations.get(target.preparationId)?.name;
+      missing.push(`${(named ?? 'a line').toLowerCase()} (“${q}” not taken into account)`);
+    }
     if (target.kind === 'ingredient') {
       const ingredient = data.ingredients.get(target.ingredientId);
       const name = (ingredient?.name ?? 'an ingredient').toLowerCase();

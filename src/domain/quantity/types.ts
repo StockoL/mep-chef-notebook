@@ -69,6 +69,11 @@ export interface LineReading {
   name: string;
   /** What is done to it, or a size: "roasted and peeled", "large", "brunoise". */
   state: string | null;
+  /**
+   * Qualifying text kept as written and deliberately not classified (D132):
+   * "unsalted", "or vegetable stock", "plus extra to serve". Absent when there's none.
+   */
+  qualifier?: string;
   basis: Basis;
   quantity: Quantity;
   /** For a relative quantity: the name of the line it refers to, until resolved. */

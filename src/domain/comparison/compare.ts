@@ -41,7 +41,8 @@ export type ComparisonBasis =
 export type BasisProblem = 'yield-not-recorded' | 'yield-different-measure' | 'anchor-not-found' | 'anchor-only-one-side' | 'anchor-not-calculable';
 
 export type PairClass = 'quantitative' | 'not-equivalent' | 'not-comparable' | 'only-a' | 'only-b';
-export type NotEquivalentReason = 'state' | 'basis';
+/** Not equivalent: equivalence isn't established (D132), not that the two are incompatible. */
+export type NotEquivalentReason = 'state' | 'basis' | 'qualifier';
 export type NotComparableReason = 'qualitative' | 'unknown' | 'relative' | 'different-measure' | 'not-normalised' | 'not-scalable';
 export type AlignedBy = 'same-element' | 'target' | 'derivation' | 'name' | null;
 
@@ -213,6 +214,7 @@ export function compare(a: ComparisonSide, b: ComparisonSide, basis: ComparisonB
     // Different state or basis: equal numbers wouldn't mean equal things.
     if (norm(x.state) !== norm(y.state)) base.notEquivalent.push('state');
     if (x.basis && y.basis && x.basis !== y.basis) base.notEquivalent.push('basis');
+    if (norm(x.qualifier ?? '') !== norm(y.qualifier ?? '')) base.notEquivalent.push('qualifier');
 
     const reason = typeof na === 'string' ? na : typeof nb === 'string' ? nb : null;
     if (reason) return { ...base, class: base.notEquivalent.length ? 'not-equivalent' : 'not-comparable', notComparable: reason };

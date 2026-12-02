@@ -120,6 +120,19 @@ export interface IngredientLine {
   basis: Basis;
   sourceRefs: SourceRef[];
   uncertainties: Uncertainty[];
+  /**
+   * Qualifying text kept as written, deliberately not classified (D132): "unsalted",
+   * "or vegetable stock", "plus extra to serve". Absent or '' when there's none.
+   * Never computationally irrelevant: calculations that depend on the line say
+   * they aren't established while it's there.
+   */
+  qualifier?: string;
+  /**
+   * The line exactly as the chef wrote it in Gus (D131). Absent or null for imported
+   * and earlier lines (never fabricated), and cleared when a structured edit changes
+   * what the words say, so stale wording is never shown as current.
+   */
+  written?: string | null;
 }
 
 export interface IngredientGroup {

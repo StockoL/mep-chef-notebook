@@ -56,8 +56,22 @@ const PREPARATION_WORDS = new Set([
   'chiffonade', 'finely', 'roughly', 'thinly', 'freshly', 'coarsely', 'lightly',
 ]);
 
+/**
+ * S2.1 (D132): more words that begin a preparation instruction, used only for text
+ * after a comma ("butter, browned"). Never for words before a name: "frozen peas" and
+ * "clarified butter" keep their names (an ingredient's identity isn't changed).
+ */
+const QUALIFYING_PREPARATION_WORDS = new Set([
+  ...PREPARATION_WORDS,
+  'browned', 'clarified', 'cut', 'left', 'warmed', 'chilled', 'frozen', 'defrosted', 'thawed',
+  'scored', 'pricked', 'segmented', 'stoned', 'hulled', 'cored', 'shelled', 'smashed', 'bashed', 'snipped', 'reduced',
+]);
+
+/** Adverbs that may come before a preparation word ("finely chopped"). */
+const PREPARATION_ADVERBS = new Set(['finely', 'roughly', 'thinly', 'freshly', 'coarsely', 'lightly', 'very', 'well']);
+
 /** Sizes describe the ingredient, not its preparation: no question of basis. */
-const SIZE_WORDS = ['extra large', 'extra-large', 'large', 'medium', 'small', 'jumbo'];
+export const SIZE_WORDS = ['extra large', 'extra-large', 'large', 'medium', 'small', 'jumbo'];
 
 /** Units whose number is a measurement, a count, or a rough amount. */
 const MEASURED = new Set<string>(['g', 'kg', 'ml', 'l', 'pint', 'tsp', 'tbsp']);
@@ -152,31 +166,53 @@ export function readLine(raw: string): LineReading {
     return reading(tidy(match[1]!), { quantity: quantity(match[3]!, { kind: 'qualitative', expression }) });
   }
 
-  // 4. What is done to it, written after the quantity: "(brunoise)" or ", roasted and peeled".
+  // 4. What is done to it, in brackets at the end: "(brunoise)".
   let state: string | null = null;
+  let qualifier = '';
   const bracket = /^(.*?)\s*\(([^)]*)\)$/.exec(text);
   if (bracket) {
     state = bracket[2]!.trim() || null;
     text = bracket[1]!.trim();
-  } else {
-    const comma = text.lastIndexOf(',');
-    if (comma > 0 && isPreparationPhrase(text.slice(comma + 1))) {
-      state = text.slice(comma + 1).trim();
-      text = text.slice(0, comma).trim();
+  }
+
+  // 5. The amount first (D132), wherever it can be identified without ambiguity: at the start or
+  //    the end of the line, otherwise just before the first comma ("butter 200g, unsalted").
+  let found = readAmountAndName(text);
+  let rest = found ? found.name : tidy(text);
+  if (!found) {
+    const comma = firstComma(text);
+    if (comma > 0) {
+      const head = readAmountAndName(text.slice(0, comma).trim());
+      if (head && head.name) {
+        found = head;
+        rest = `${head.name}, ${text.slice(comma + 1).trim()}`;
+      }
     }
   }
 
-  // 5. The amount itself, then the name.
-  const found = readAmountAndName(text);
-  let name = found ? found.name : tidy(text);
+  // 6. The first comma is a potential boundary between the ingredient and qualifying text.
+  //    Each qualifying segment is preparation (state) only when it plainly is one; anything
+  //    else is kept, as written and unclassified, as the qualifier. Nothing is dropped.
+  let name = rest;
+  const boundary = firstComma(rest);
+  if (boundary > 0) {
+    name = tidy(rest.slice(0, boundary));
+    const preparation: string[] = [];
+    const other: string[] = [];
+    for (const segment of splitAtCommas(rest.slice(boundary + 1))) (isPreparationSegment(segment) ? preparation : other).push(segment);
+    if (preparation.length) state = [...preparation, ...(state ? [state] : [])].join(', ');
+    qualifier = other.join(', ');
+  }
   let basis: Basis = null;
   const uncertainties: UncertaintyKind[] = [];
 
-  // 6. Words before the name: a size ("3 large eggs") or a preparation ("500g roasted peeled red peppers").
+  // 7. Words before the name: a size ("3 large eggs") or a preparation ("500g roasted peeled red peppers").
+  //    A size joins the description; the data layer still matches a known ingredient named with it.
   const size = SIZE_WORDS.find((word) => name.toLowerCase().startsWith(`${word} `));
-  if (size && state === null) {
-    state = name.slice(0, size.length);
+  if (size) {
+    const sizeText = name.slice(0, size.length);
     name = name.slice(size.length).trim();
+    state = state ? `${sizeText}, ${state}` : sizeText;
   } else if (state === null) {
     const words = name.split(' ');
     let count = 0;
@@ -190,12 +226,15 @@ export function readLine(raw: string): LineReading {
   }
 
   // A preparation written after the quantity leaves open whether it was weighed before or after.
+  // Asked only of measured amounts (weight, volume): a count of onions isn't weighed (D132).
   const hasAmount = found !== null && found.amount.value.kind !== 'unknown';
-  if (hasAmount && state !== null && basis === null && !isSize(state)) uncertainties.push('ambiguous-basis');
+  const preparationState = state === null ? null : withoutSize(state);
+  if (hasAmount && found!.amount.measurement === 'measured' && preparationState && basis === null) uncertainties.push('ambiguous-basis');
 
   return {
     name,
     state,
+    ...(qualifier ? { qualifier } : {}),
     basis,
     quantity: found
       ? { text: found.amount.text, textOrigin: 'chef', value: found.amount.value, measurement: found.amount.measurement, container: found.amount.container, remainder }
@@ -364,8 +403,52 @@ function isPreparationPhrase(text: string): boolean {
   return words.length > 0 && words.some((w) => PREPARATION_WORDS.has(w)) && words.every((w) => PREPARATION_WORDS.has(w) || w === 'and');
 }
 
-function isSize(state: string): boolean {
-  return SIZE_WORDS.includes(state.toLowerCase());
+/** The state without a leading size word: "large, finely chopped" → "finely chopped"; "large" → null. */
+export function withoutSize(state: string): string | null {
+  const lower = state.toLowerCase();
+  const size = SIZE_WORDS.find((word) => lower === word || lower.startsWith(`${word},`) || lower.startsWith(`${word} `));
+  if (!size) return state;
+  const rest = state.slice(size.length).replace(/^\s*,?\s*/, '');
+  return rest || null;
+}
+
+/** The size word a state starts with, if any. */
+export function sizeOf(state: string | null): string | null {
+  if (!state) return null;
+  const lower = state.toLowerCase();
+  return SIZE_WORDS.find((word) => lower === word || lower.startsWith(`${word},`) || lower.startsWith(`${word} `)) ?? null;
+}
+
+/** A comma that separates text, not one inside a number ("1,5kg"). */
+function firstComma(text: string): number {
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === ',' && !(/\d/.test(text[i - 1] ?? '') && /\d/.test(text[i + 1] ?? ''))) return i;
+  }
+  return -1;
+}
+
+function splitAtCommas(text: string): string[] {
+  const out: string[] = [];
+  let rest = text;
+  for (let i = firstComma(rest); i >= 0; i = firstComma(rest)) {
+    out.push(rest.slice(0, i));
+    rest = rest.slice(i + 1);
+  }
+  out.push(rest);
+  return out.map((part) => part.trim()).filter(Boolean);
+}
+
+/**
+ * Plainly a preparation instruction (D132): it begins with a preparation word,
+ * after optional adverbs ("finely chopped", "cubed and left to soften at room
+ * temperature", "browned"). Never one starting with "or" or "plus".
+ */
+function isPreparationSegment(segment: string): boolean {
+  const words = segment.toLowerCase().split(/\s+/).filter(Boolean);
+  let i = 0;
+  while (i < words.length - 1 && PREPARATION_ADVERBS.has(words[i]!)) i++;
+  const first = words[i];
+  return Boolean(first) && !['or', 'plus', 'and'].includes(words[0]!) && QUALIFYING_PREPARATION_WORDS.has(first!) && !PREPARATION_ADVERBS.has(first!);
 }
 
 function singular(word: string): string {

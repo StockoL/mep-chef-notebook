@@ -82,12 +82,14 @@ function withRemainder(text: string, remainder: string): string {
 export function composeLine(reading: LineReading): string {
   const { value } = reading.quantity;
   const name = reading.name;
-  if (value.kind === 'qualitative' || value.kind === 'relative') return [name, valueText(reading, value)].filter(Boolean).join(', ');
+  if (value.kind === 'qualitative' || value.kind === 'relative') return [name, reading.qualifier, valueText(reading, value)].filter(Boolean).join(', ');
   const before = reading.basis === 'after-preparation' && reading.state ? `${reading.state} ` : '';
   const after = reading.basis !== 'after-preparation' && reading.state ? ` (${reading.state})` : '';
   const amount = valueText(reading, value);
   const body = [`${before}${name}`.trim(), amount].filter(Boolean).join(' ');
-  return withRemainder(`${body}${after}`, reading.quantity.remainder);
+  // D132: unclassified qualifying text, as written, after a comma; reading it back keeps it unclassified.
+  const qualifier = reading.qualifier ? `, ${reading.qualifier}` : '';
+  return withRemainder(`${body}${qualifier}${after}`, reading.quantity.remainder);
 }
 
 /** The quantity as stored, for reading: "1½ tbsp", "approx 100ml", "to taste", "not recorded". */

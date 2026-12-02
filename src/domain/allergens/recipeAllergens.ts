@@ -5,7 +5,8 @@
  * - a bought-in ingredient gives its product's (the line's, else the kitchen's
  *   only one); without a confirmed product it's "not confirmed";
  * - an unresolved, cyclic, missing or empty preparation makes the result
- *   incomplete; it's named, never read as "contains nothing".
+ *   incomplete; it's named, never read as "contains nothing";
+ * - so does a line's unclassified qualifier (D132): "or vegetable stock" may change it.
  * `complete` is never vacuously true. Pure.
  */
 
@@ -66,6 +67,7 @@ function gatherLines(g: Gathered, lines: readonly WalkedLine[], via: string[], d
       const ingredient = data.ingredients.get(target.ingredientId);
       if (ingredient) ingredientSource(g, ingredient, target.productId, via, data.products, productKitchen);
       else g.unrecorded.push(`An ingredient that's missing${via.length ? ` (via ${via.join(' → ')})` : ''}`);
+      qualified(g, ingredient?.name ?? 'An ingredient', walked, via);
       continue;
     }
     if (target.kind === 'unresolved') {
@@ -76,6 +78,7 @@ function gatherLines(g: Gathered, lines: readonly WalkedLine[], via: string[], d
     const nested = walked.nested!;
     const name = nested.trail[nested.trail.length - 1]!;
     const where = via.length ? ` (via ${via.join(' → ')})` : '';
+    qualified(g, name, walked, via);
     if (nested.status !== 'resolved') {
       g.unrecorded.push(`${name}${where}: ${LIMIT_WORDS[nested.status]}`);
       continue;
@@ -88,6 +91,15 @@ function gatherLines(g: Gathered, lines: readonly WalkedLine[], via: string[], d
     const formulation = data.formulationById.get(nested.formulationId!);
     gatherLines(g, nested.lines, [...via, name], data, formulation?.kitchenId ?? kitchenForNested, kitchenForNested);
   }
+}
+
+/**
+ * D132: qualifying text that isn't classified ("or vegetable stock", "unsalted") may change
+ * what the line contains, so the result isn't complete while it's there. It's named, never ignored.
+ */
+function qualified(g: Gathered, name: string, walked: WalkedLine, via: string[]) {
+  const q = walked.line.qualifier?.trim();
+  if (q) g.unrecorded.push(`${name}, “${q}”: not taken into account${via.length ? ` (via ${via.join(' → ')})` : ''}`);
 }
 
 function finish(g: Gathered, includeUnrecorded: boolean): RecipeAllergens {

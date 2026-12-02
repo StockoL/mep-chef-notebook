@@ -13,7 +13,7 @@
  */
 
 import { findByName } from '../ingredients/names';
-import { readLine, readList } from '../quantity/read';
+import { readLine, sizeOf, withoutSize } from '../quantity/read';
 import type { LineReading } from '../quantity/types';
 import { readStep, type ReadPart } from '../parsing/parseStep';
 import type { Id, LineTarget, StepPart } from '../culinary/types';
@@ -44,26 +44,49 @@ export function targetFor(name: string, known: Known, ownPreparationId: Id | nul
   return { kind: 'unresolved', text };
 }
 
-/** A read line as the fields of an ingredient line. */
-export function fieldsFromReading(reading: LineReading, known: Known, ownPreparationId: Id | null = null): LineFields {
+/**
+ * A read line as the fields of an ingredient line (D132).
+ * A size the reader moved into the description goes back into the name when a
+ * known ingredient or preparation is named with it ("Large eggs"), so a size never
+ * changes an established identity. `written` is the line as the chef wrote it in
+ * Gus (D131); null when it wasn't written here.
+ */
+export function fieldsFromReading(reading: LineReading, known: Known, ownPreparationId: Id | null = null, written: string | null = null): LineFields {
+  let name = reading.name;
+  let state = reading.state;
+  const size = sizeOf(state);
+  if (size && name) {
+    const withSize = `${state!.slice(0, size.length)} ${name}`;
+    if (targetFor(withSize, known, ownPreparationId).kind !== 'unresolved') {
+      name = withSize;
+      state = withoutSize(state!);
+    }
+  }
   return {
-    target: targetFor(reading.name, known, ownPreparationId),
+    target: targetFor(name, known, ownPreparationId),
     quantity: reading.quantity,
-    state: reading.state ?? '',
+    state: state ?? '',
+    qualifier: reading.qualifier ?? '',
     basis: reading.basis,
     scaling: null,
     uncertainties: reading.uncertainties.map((kind) => ({ kind, note: '' })),
+    written,
   };
 }
 
-/** One typed line ("200g butter, diced") as line fields. */
+/** One typed line ("200g butter, diced") as line fields, keeping the chef's wording (D131). */
 export function readIngredientLine(text: string, known: Known, ownPreparationId: Id | null = null): LineFields {
-  return fieldsFromReading(readLine(text), known, ownPreparationId);
+  const written = text.trim();
+  return fieldsFromReading(readLine(written), known, ownPreparationId, written || null);
 }
 
-/** A pasted list, one line each; blank lines and headings the reader skips are left out. */
+/** A pasted list: one ingredient per line; commas never split a line (D132). Blank lines are left out. */
 export function readIngredientList(text: string, known: Known, ownPreparationId: Id | null = null): LineFields[] {
-  return readList(text).map((reading) => fieldsFromReading(reading, known, ownPreparationId));
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => readIngredientLine(line, known, ownPreparationId));
 }
 
 /** A step's parts as stored: the reader's readings, with @references matched to preparations. */

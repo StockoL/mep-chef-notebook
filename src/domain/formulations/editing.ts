@@ -91,6 +91,10 @@ export interface LineFields {
   basis: Basis;
   scaling: LineScaling;
   uncertainties: Uncertainty[];
+  /** D132: qualifying text kept as written. */
+  qualifier?: string;
+  /** D131: the line as the chef wrote it. */
+  written?: string | null;
 }
 
 /** A new line (a new element, so a new id). */
@@ -150,6 +154,10 @@ export function updateLine(content: FormulationContent, lineId: Id, changes: Par
   // `against: null`: the line is new in this draft, so there's no earlier identity to protect.
   const replaced = against !== null && changes.target !== undefined && targetKey(changes.target) !== targetKey(line.target) && isDifferentTarget(against ?? line.target, changes.target);
   const updated: IngredientLine = { ...line, ...structuredClone(changes) };
+  // D131: a structured change to what the words say (quantity, preparation, qualifier),
+  // made without new wording, makes the old wording stale: it's cleared, never shown as current.
+  const expressive = (['quantity', 'state', 'qualifier'] as const).some((k) => k in changes && JSON.stringify(changes[k] ?? '') !== JSON.stringify(line[k] ?? ''));
+  if (expressive && !('written' in changes)) updated.written = null;
   if (replaced) {
     updated.id = newId();
     updated.derivedFromLineId = null;
