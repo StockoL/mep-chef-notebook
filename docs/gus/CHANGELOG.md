@@ -93,3 +93,9 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **A′ · Editorial, refined** (testing preview, beside A and Current S1). The Library has the kitchen in the title row, counts set apart and an integrated search. The reader puts identity first and offers a compact formulation chooser, keeping reading apart from in force and putting the metadata in one place. Ingredients and method sit side by side where the record is wide enough, and units are set apart from amounts. The shell has the `gus.` wordmark and Capture as the bar's centre; compact tablets in landscape get an icon rail.
 - **Showcase fixture** for design review (synthetic, derived).
 - **Screenshots**: `docs/gus/s1.1-review/`. Report: `reports/S1.1-composition-review.md`.
+
+### Compact tablets (2 Dec 2026, D124)
+
+- **D124** recorded: compact tablets are a first-class responsive and verification target. Architecture and roadmap reconciled; physical Android tablet verification is outstanding.
+- **Responsive verification** at 8-inch Android and iPad mini sizes, with A′'s journey now covering them (axe, reflow). Finding: on 8-inch Android sizes the recipe stacks; options are in the S1.1 review, for decision.
+- **Fix**: touch targets measured 46.75 px, not 48. Gus's `--target-min` now overrides LooseLeaf's on `:root`; a new journey guards it.

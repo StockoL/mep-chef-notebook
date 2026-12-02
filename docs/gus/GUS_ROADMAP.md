@@ -248,6 +248,13 @@ These include representative troubleshooting journeys that **keep uncertainty** 
 - **Labels are never produced against missing or invented shelf-life rules.**
 - Completion, actual yield, batch, label and reflection stay distinct.
 - Timer state survives suspension; alerts are described honestly.
+- **Compact tablets** (D124):
+  - optional screen wake lock during active preparation;
+  - reliable restoration of the working recipe after interruption;
+  - large, legible quantities and instructions;
+  - minimal interaction while working;
+  - offline access to local recipes and production information;
+  - timer behaviour under Android backgrounding and screen locking, within platform limits.
 - **Interaction budgets are part of acceptance testing.** Each of these stays direct and low-friction:
   - completion;
   - undo;
@@ -282,6 +289,7 @@ These include representative troubleshooting journeys that **keep uncertainty** 
 
 **Scope**
 - Final design from the S0 findings. **Approval of any external provider or service** comes first.
+- Across Android, iOS and desktop, phones and compact tablets alike (D124).
 - Seamless, explicitly enabled, end-to-end encrypted continuity covering:
   - records, drafts and revisions;
   - evidence and media;
@@ -308,7 +316,7 @@ These include representative troubleshooting journeys that **keep uncertainty** 
   - integrity;
   - final migration rehearsals.
 - **S10b. Device and recovery verification**:
-  - real installations (iOS, Android, desktop);
+  - real installations (iOS, Android phone and compact tablet, desktop);
   - permissions, interruption, continuity, backup;
   - recovery drills, including failed and interrupted import, restore and eviction;
   - application rollback compatibility (GUS_MIGRATION §13).
@@ -347,6 +355,14 @@ Kept in `docs/gus/DEVICE_CHECKS.md`, created in S0. Run at C1, C4, after S9, at 
   - continuity sign-in and sync after opening;
   - large documents.
 - **Android Chrome installed PWA**: the same.
+- **Compact Android tablet (8-inch), portrait and landscape** (D124): the same, plus:
+  - reading at a distance;
+  - bright-light legibility;
+  - wake lock during preparation;
+  - timers under backgrounding and screen lock;
+  - rendering and motion on modest hardware.
+
+  **Outstanding until a physical device is available**; browser emulation doesn't count as verification.
 - **Desktop Chrome or Edge**: the same, plus keyboard-only use, the evidence workspace and literature consultation.
 - **Kitchen conditions**:
   - one-handed use;

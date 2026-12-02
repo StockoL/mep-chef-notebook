@@ -305,3 +305,25 @@ Settings → About this build: "Built from" must be the latest deployed commit (
 ### S1.1 performance retest (reported by Louis, 2 Dec 2026)
 
 **Qualitative acceptance**: the corrected S1.1 interface "now behaves satisfactorily" on the iPhone 14 Pro. The individual results of P-1 to P-6 and the copied timings were not supplied, so none is recorded or inferred here.
+
+## 8. Compact tablets (D124)
+
+**Physical verification: outstanding.** No Android tablet is available. When one is, it joins the programme, and the checks in GUS_ROADMAP §6 apply.
+
+**Responsive browser emulation, 2 Dec 2026** (Chrome, Playwright). *Not device evidence.* Braised short rib on the showcase notebook:
+
+| Viewport | Interface | Record width | Ingredients and method side by side | Horizontal overflow |
+| --- | --- | --- | --- | --- |
+| 600 × 960 (8″ Android, portrait) | Current S1 / A′ | 33.2 rem / 33.2 rem | No / No | None |
+| 960 × 600 (8″ Android, landscape) | Current S1 / A′ | 21.9 rem / 30.4 rem | No / No | None |
+| 600 × 1000 (8.7″ Android, portrait) | Current S1 / A′ | 33.2 rem / 33.2 rem | No / No | None |
+| 744 × 1133 (iPad mini, portrait) | Current S1 / A′ | 41.6 rem / 41.6 rem | No / **Yes** | None |
+| 1133 × 744 (iPad mini, landscape) | Current S1 / A′ | 30.6 rem / 38.9 rem | No / **Yes** | None |
+
+**Tap latency with the CPU slowed 4×** (a rough stand-in for modest hardware), 600 × 960, three runs:
+- opening a record: Current S1 84–104 ms, A′ 145–154 ms;
+- ×2: 24–146 ms in Current S1 and 24 ms in A′.
+
+**Touch targets**:
+- LooseLeaf's buttons measured **46.75 px**, not 48, in every interface since S0. LooseLeaf's `:root` value outranked Gus's `html` override. This is fixed in `root.css` and guarded by a new journey (every control on a recipe page at least 48 px, in Current S1 and A′).
+- Ingredient-name links inside recipe lines are 16–26 px tall: inline links, exempt under WCAG 2.5.8, and the same in Current S1.

@@ -958,6 +958,15 @@ Each installation has a random device id, never reused after a restore, and a mo
 
 ### 11.3 Compositions and patterns
 
+**Working contexts** (D124): phone (portable reference, capture, personal use), compact tablet (operational reference, preparation, production) and desktop (editing, research, library management). They are emphases, not restrictions: every context has the whole feature set. Layouts respond to available space, content and input capabilities, never to device identity. There are no device-specific routes or duplicated features.
+
+**Compact tablets** (8-inch, portrait and landscape) are a first-class target:
+- single-column or parallel compositions chosen by the space a region actually has (container queries on the record, not screen sizes);
+- ingredients and method side by side where the record is wide enough;
+- reading comfort at arm's length and generous targets;
+- light-mode legibility in bright kitchens;
+- motion that stays cheap on modest hardware.
+
 **Four compositions**: focused, collection/detail, content/context and parallel workspace.
 - On narrow screens, switching between regions keeps each region's **selection, scroll position and unsaved work** (directive §30).
 - There is no universal tabbed workspace or docking system.
@@ -1059,6 +1068,13 @@ Prototypes, tested on **iOS (installed PWA) and the desk**. A desktop-only proof
 
 **Tested on real devices**: installation, offline launch, updates, permissions, wake lock, persistence, suspension and recovery (GUS_ROADMAP §6).
 
+**Compact Android tablets** (D124): the same PWA in installed Chrome, with no hardware-specific dependency. For the slices that use them:
+- optional screen wake lock during active preparation;
+- reliable restoration of working recipes after interruption;
+- timer state under Android backgrounding and screen locking.
+
+All of these are subject to browser and operating-system limits, and are stated as such. Stylus, programmable buttons, barcode scanning, kiosk mode and device management are out of scope.
+
 ---
 
 ## 14. External processing boundaries (Approved, D107; providers deferred)
@@ -1132,7 +1148,7 @@ src/
 | App operations | Vitest + fake-indexeddb | Atomic adoption, base-moved detection, integration, production snapshots, staged import and restore with interruption recovery |
 | Migration | Vitest + fixtures for all 14 Mep schemas; the real backup locally only | GUS_MIGRATION §10 |
 | Architecture | Vitest | Import boundaries, storage namespaces, workflow targets, no network CSS |
-| Interaction | Playwright | Integrated journeys at 390 and 1400 px, offline, interruption |
+| Interaction | Playwright | Integrated journeys at 320, 390 and 1400 px, offline, interruption; compact-tablet viewports (600×960, 960×600, 744×1133, 1133×744) for compositions, reflow and axe. Responsive emulation is **not** physical tablet verification (D124) |
 | Accessibility | @axe-core/playwright, plus manual keyboard and screen-reader checks | A clean axe run is **not** a claim of WCAG conformance (directive §25) |
 | Device | Manual checklists | GUS_ROADMAP §6 |
 
