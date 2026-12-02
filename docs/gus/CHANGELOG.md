@@ -136,3 +136,10 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Evidence recorded**: the iPhone's portrait and landscape readings (DEVICE_CHECKS.md §6). The banner is blurred, not clipped; no layout defect is shown.
 - **Diagnostics added**: computed compositing effects on the banner and its ancestors, the top-edge sampling point and its nearest fixed or sticky box, and the active experiments.
 - **Testing-only experiments** (`ui/shell/shellExperiments.ts`, opt-in in Testing tools): banner below the header, and a sticky top row. The default shell is unchanged; production never applies them.
+
+### Safe-area: permanent correction (2 Dec 2026, D126)
+
+- **Fix**: the shell's top rows are sticky at the top in every build, so iOS paints a solid top edge instead of blurring the top row. No visual change; the header is the top row in production.
+- **Clean-up**: the experiment switches are removed. The screen diagnostics stay until the iPhone retest (R-1 to R-7).
+- **Regression journeys**: the top row qualifies in portrait and landscape with geometry unchanged; the header qualifies without the banner; the diagnostics report the sticky box.
+

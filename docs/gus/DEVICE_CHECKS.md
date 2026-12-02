@@ -391,6 +391,41 @@ On the iPhone (installed PWA, testing origin), with a **Mep backup made from syn
 
 **Not to be done**: no device-specific padding, no assumption that the zero top inset is wrong, no change to landscape or bottom safe areas, and no design change to hide the symptom. The diagnostics and experiments stay until this is concluded.
 
+### Experiment results (iPhone 14 Pro, iOS 27.0.1, build 73b0455; reported by Louis, 2 Dec 2026)
+
+| # | Result |
+| --- | --- |
+| S-2 Banner below the header | **The blur moved to the header**: it follows the top of the screen, not the banner |
+| S-3 Sticky top row | **The blur was resolved** |
+| S-1, S-4 (dark mode, landscape), S-5 (ordinary Safari) | **Not reported**; no result is recorded or inferred |
+
+These strongly support the explanation: native iOS top-edge compositing in installed web apps, replaced by a solid colour when a qualifying sticky top element exists. They do not independently establish every detail of WebKit's implementation.
+
+**Decision (D126)**: the shell's top rows are permanently `position: sticky` at the top, in every build, with no visual change.
+- In production, without the testing banner, the header is the top row.
+- No banner relocation, device-specific padding, viewport change or status-bar change.
+- The experiment switches are removed. The screen diagnostics stay until the retest below confirms the fix.
+
+**Verified (browser emulation and desktop WebKit, not device evidence)**:
+- **Testing build**: the banner is the sticky top box at the sampling point, at full width and opaque, with the geometry unchanged (banner at 0, header below, navigation clear of the home indicator) in portrait and landscape with simulated insets.
+- **Production build** (Chrome and WebKit, 393 × 793 and 852 × 393, light and dark): the header is the sticky box at the sampling point, at the top, opaque, with no overflow.
+- **Every journey still passes**: safe areas, larger text, navigation and scroll restoration, focus, compositions, latency.
+- **Limitation**: on wide layouts (900 px and up: desktop, iPad landscape) Gus has no top header; the sidebar sits beside the content. Nothing qualifies at the top edge there. Desktop browsers don't apply this blur, but an **installed iPad web app might**. That's unverified, as there's no iPad (see §8).
+
+### Final retest (iPhone, installed app, build with the permanent fix)
+
+| # | Check |
+| --- | --- |
+| R-1 | Settings → About this build → Built from is the latest commit. Testing tools has no experiment switches |
+| R-2 | Portrait, light: the testing banner is **sharp**; the header and content below unchanged |
+| R-3 | Portrait, dark: the same |
+| R-4 | Landscape, both ways: banner and header clear of the camera cut-out; nothing moved |
+| R-5 | The bottom bar sits clear of the home indicator in both orientations |
+| R-6 | Library → open a record → swipe back: the place is kept (regression check) |
+| R-7 | Testing tools → Screen diagnostics → Read the screen in portrait: "Nearest fixed or sticky box: p.shell__notice". Copy and send |
+
+**After a successful retest**: C1's safe-area investigation closes. The screen diagnostics are removed; this evidence and the regression journeys (`e2e/safe-area.spec.ts`) are kept.
+
 ## 7. S1.1 interaction performance (to retest on the iPhone)
 
 Settings → About this build: "Built from" must be the latest deployed commit (close and reopen Gus if not). In Testing tools, switch on **Original S1.1 transitions** only for step 3. Leave it off otherwise.

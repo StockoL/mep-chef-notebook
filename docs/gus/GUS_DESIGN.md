@@ -121,7 +121,8 @@ Status colours are unchanged (ramp-derived). The action colour marks the one dec
   - at the largest text sizes, labels shorten with an ellipsis rather than widen the page.
 - **900–1200 px** (at default text size): an **icon rail** with short labels.
 - **Desk (from 1200 px)**: the sidebar with full labels, and Capture first.
-- **Safe-area padding is unchanged** (the portrait investigation is separate).
+- **Safe-area padding** comes from `env(safe-area-inset-*)` through LooseLeaf's `--safe-*`; the topmost row takes the top inset once.
+- **The top rows are sticky** at the top (D126). There's no visual change; it gives iOS's installed-web-app top edge a solid colour instead of a blur over the top row.
 
 **Collection and detail (the Library)**:
 - The list and the open record sit side by side only when **both fit**: the list at least **15 rem**, the record at least **40 rem**. That's 34 rem of recipe, plus about 4.25 rem of record padding, plus about 1.6 rem of gap; 55 rem of composition width in all.
