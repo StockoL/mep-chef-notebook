@@ -31,7 +31,7 @@ test.describe('interface previews (S1.1)', () => {
     await expect(page).toHaveURL(/\/library$/);
   });
 
-  test('records open and close through the view transitions, with focus on the new heading', async ({ page, viewport }) => {
+  test('records open and close with their entrance, focus moves to the new heading, and nothing is delayed', async ({ page, viewport }) => {
     await importFixture(page);
     await openApp(page, '/library?preview=c');
     await page.getByRole('list', { name: 'Preparations' }).getByRole('link', { name: /Romesco sauce/ }).click();
@@ -44,6 +44,51 @@ test.describe('interface previews (S1.1)', () => {
       await page.getByRole('button', { name: 'Back to library' }).click();
       await expect(page.getByRole('list', { name: 'Preparations' })).toBeVisible();
       await expect(page).toHaveURL(/\/library$/);
+    }
+  });
+
+  /**
+   * The S1.1 fault: about 4 s from tap to change (a view transition waiting for a frame
+   * that never came) and taps lost while a transition played. Taps here are real
+   * clicks at the control's position, with no waiting for movement to stop, and the
+   * time is measured in the page from pointerdown to the new content.
+   */
+  test('every treatment answers taps at once, including a tap made while the record is still arriving', async ({ page }) => {
+    test.setTimeout(90_000);
+    await importFixture(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __down: number; __until: (test: () => boolean) => Promise<number> };
+      w.__down = 0;
+      addEventListener('pointerdown', () => (w.__down = performance.now()), { capture: true });
+      w.__until = (test) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          const check = () => {
+            if (w.__down && test()) return resolve(Math.round(performance.now() - w.__down));
+            if (performance.now() - started > 5000) return resolve(-1);
+            setTimeout(check, 4);
+          };
+          check();
+        });
+    });
+    const tap = async (locator: import('@playwright/test').Locator, until: string) => {
+      // Into view without waiting for any movement to stop (the point is to tap during it).
+      await locator.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const box = (await locator.boundingBox())!;
+      await page.evaluate(() => ((window as unknown as { __down: number }).__down = 0));
+      const measured = page.evaluate((src) => (window as unknown as { __until: (t: () => boolean) => Promise<number> }).__until(new Function(`return ${src}`) as () => boolean), until);
+      await page.mouse.click(box.x + box.width / 2, box.y + Math.min(box.height / 2, 20));
+      return measured;
+    };
+    for (const preview of ['current', 'a', 'b', 'c']) {
+      await openApp(page, `/library?preview=${preview}`);
+      const open = await tap(page.getByRole('list', { name: 'Preparations' }).getByRole('link', { name: /Romesco sauce/ }), `document.querySelector('.record__name')?.textContent === 'Romesco sauce' && !!document.querySelector('.scale-control')`);
+      // Straight away, while the record's entrance may still be playing.
+      const scale = await tap(page.getByRole('link', { name: '×2' }), `!!document.querySelector('.recipe-lines')?.textContent?.includes('200g')`);
+      expect(open, `${preview}: open`).toBeGreaterThanOrEqual(0);
+      expect(open, `${preview}: open`).toBeLessThan(500);
+      expect(scale, `${preview}: ×2 during the entrance`).toBeGreaterThanOrEqual(0);
+      expect(scale, `${preview}: ×2 during the entrance`).toBeLessThan(500);
     }
   });
 

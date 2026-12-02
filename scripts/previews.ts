@@ -9,7 +9,11 @@ import type { Plugin } from 'vite';
 export const PREVIEW_STUB = `export const PREVIEWS = []; export const FONT_LICENCES = [];
 export function currentPreview() { return 'current'; }
 export function choosePreview() {}
-export async function startPreview() {}`;
+export async function startPreview() {}
+export function previewDiagnostics() { return { depth: true, motion: true, still: false, transitions: 'corrected' }; }
+export function chooseDiagnostics() {}
+export function interactionReport() { return ''; }
+export function clearInteractionRecords() {}`;
 
 export function previewsOnlyInTesting(kind: string): Plugin {
   return {

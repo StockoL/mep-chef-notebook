@@ -20,6 +20,6 @@ describe('interface previews are testing-only', () => {
 
   it('the stub imports nothing (so no stylesheet, font or licence is emitted) and exports what callers use', () => {
     expect(PREVIEW_STUB).not.toMatch(/import/);
-    for (const name of ['PREVIEWS', 'FONT_LICENCES', 'currentPreview', 'choosePreview', 'startPreview']) expect(PREVIEW_STUB).toContain(name);
+    for (const name of ['PREVIEWS', 'FONT_LICENCES', 'currentPreview', 'choosePreview', 'startPreview', 'previewDiagnostics', 'chooseDiagnostics', 'interactionReport', 'clearInteractionRecords']) expect(PREVIEW_STUB).toContain(name);
   });
 });

@@ -62,15 +62,15 @@
   color: var(--color-text);
 }
 
-:root[data-preview='c'] .button {
+:root[data-preview='c'][data-pv-depth] .button {
   background-image: linear-gradient(light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.04)), transparent);
 }
 
-:root[data-preview='c'] :is(.library-list__lists, .scale-control) > .button {
+:root[data-preview='c'][data-pv-depth] :is(.library-list__lists, .scale-control) > .button {
   background-image: none;
 }
 
-:root[data-preview='c'] :is(.library-list__lists > .button[aria-pressed='true'], .scale-control > .button[aria-current='true']) {
+:root[data-preview='c'][data-pv-depth] :is(.library-list__lists > .button[aria-pressed='true'], .scale-control > .button[aria-current='true']) {
   background-image: linear-gradient(light-dark(#ffffff, #2d2722), light-dark(#f8f3eb, #26211c));
 }
 

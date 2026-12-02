@@ -20,7 +20,7 @@ import { storageState } from '../../platform/storagePersistence';
 import { Focused } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
-import { choosePreview, currentPreview, FONT_LICENCES, PREVIEWS } from './preview/preview';
+import { chooseDiagnostics, choosePreview, clearInteractionRecords, currentPreview, FONT_LICENCES, interactionReport, previewDiagnostics, PREVIEWS } from './preview/preview';
 import { readScreenDiagnostics } from './screenDiagnostics';
 
 const PROBE_KEY = 'dev.continuityProbe';
@@ -40,6 +40,9 @@ export function ToolsScreen() {
   const [refresh, setRefresh] = useState(0);
   const [screen, setScreen] = useState<string | null>(null);
   const [screenStatus, setScreenStatus] = useState('');
+  const [timing, setTiming] = useState(() => interactionReport());
+  const [timingStatus, setTimingStatus] = useState('');
+  const diagnostics = previewDiagnostics();
   const synthetic = useLiveQuery(() => syntheticMediaSummary(notebook), []);
   const storage = useLiveQuery(() => storageState(), [refresh, synthetic?.count]);
 
@@ -66,6 +69,20 @@ export function ToolsScreen() {
       note('Log copied.');
     } catch {
       note('Copying isn’t allowed here; select the log text instead.');
+    }
+  };
+
+  const copyTiming = async () => {
+    const text = interactionReport();
+    setTiming(text);
+    try {
+      await navigator.clipboard.writeText(`Build: ${__GUS_BUILD__}
+Device: ${navigator.userAgent}
+Switches: ${JSON.stringify(previewDiagnostics())}
+${text}`);
+      setTimingStatus('Copied.');
+    } catch {
+      setTimingStatus('Copying isn’t allowed here; select the text instead.');
     }
   };
 
@@ -105,6 +122,61 @@ export function ToolsScreen() {
             </label>
           ))}
         </fieldset>
+        <fieldset class="preview-choice">
+          <legend class="label">Performance investigation (reloads Gus)</legend>
+          <label class="preview-choice__option">
+            <input type="checkbox" checked={diagnostics.depth} onChange={(e) => chooseDiagnostics({ depth: e.currentTarget.checked })} />
+            <span>
+              <span class="preview-choice__name">Depth and controls</span>
+              <span class="preview-choice__summary">Surfaces, elevation, segmented controls. Off: the treatment’s type and colour only.</span>
+            </span>
+          </label>
+          <label class="preview-choice__option">
+            <input type="checkbox" checked={diagnostics.motion} onChange={(e) => chooseDiagnostics({ motion: e.currentTarget.checked })} />
+            <span>
+              <span class="preview-choice__name">Interactions and motion</span>
+              <span class="preview-choice__summary">Transitions between records, entrances, pressed-state easing.</span>
+            </span>
+          </label>
+          <label class="preview-choice__option">
+            <input type="checkbox" checked={diagnostics.still} onChange={(e) => chooseDiagnostics({ still: e.currentTarget.checked })} />
+            <span>
+              <span class="preview-choice__name">Motion off everywhere</span>
+              <span class="preview-choice__summary">No transition or animation in any interface, Current S1 included.</span>
+            </span>
+          </label>
+          <label class="preview-choice__option">
+            <input type="checkbox" checked={diagnostics.transitions === 'original'} onChange={(e) => chooseDiagnostics({ transitions: e.currentTarget.checked ? 'original' : 'corrected' })} />
+            <span>
+              <span class="preview-choice__name">Original S1.1 transitions (fault reproduction)</span>
+              <span class="preview-choice__summary">The first build’s view transitions, which waited about 4 s. Only to confirm the cause on a device.</span>
+            </span>
+          </label>
+        </fieldset>
+        <h3 class="section-label">Interaction timing</h3>
+        <p>Every tap is timed in this copy of Gus, in any interface. Use the Library, then come back here to read and copy the timings.</p>
+        <div class="cluster">
+          <button type="button" class="button" onClick={() => setTiming(interactionReport())}>
+            Show the timings
+          </button>
+          <button type="button" class="button" onClick={() => void copyTiming()}>
+            Copy the timings
+          </button>
+          <button
+            type="button"
+            class="button"
+            onClick={() => {
+              clearInteractionRecords();
+              setTiming('');
+            }}
+          >
+            Clear
+          </button>
+        </div>
+        <p aria-live="polite">{timingStatus}</p>
+        <pre class="tools-log" tabIndex={0} aria-label="Interaction timings">
+          {timing || 'No taps timed yet.'}
+        </pre>
         <p class="text-muted">
           Font licences:{' '}
           {FONT_LICENCES.map((l, i) => (

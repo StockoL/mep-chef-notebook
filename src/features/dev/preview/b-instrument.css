@@ -73,7 +73,7 @@
 }
 
 /* Selected list rows and choices: a tint of the action colour, not a grey. */
-:root[data-preview='b'] :is(.record-row[aria-current='page'], .formulation-card[aria-current='true']) {
+:root[data-preview='b'][data-pv-depth] :is(.record-row[aria-current='page'], .formulation-card[aria-current='true']) {
   background-color: var(--pv-selected);
 }
 
