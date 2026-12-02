@@ -87,3 +87,9 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Previews**: three working treatments of the Library and recipe reader (A editorial, B instrument, C atelier) beside the current S1 interface. They're chosen in Testing tools or with `?preview=`, in testing builds only, and stubbed out of production builds. Canonical design system unchanged. Report: `reports/S1.1-design-exploration.md`.
 - **Fonts (testing builds only)**: Newsreader and Source Serif 4, self-hosted, OFL.
 - **Tests**: preview journeys with axe for each treatment; guard against previews reaching production.
+
+### S1.1: A′ composition pass (2 Dec 2026)
+
+- **A′ · Editorial, refined** (testing preview, beside A and Current S1). The Library has the kitchen in the title row, counts set apart and an integrated search. The reader puts identity first and offers a compact formulation chooser, keeping reading apart from in force and putting the metadata in one place. Ingredients and method sit side by side where the record is wide enough, and units are set apart from amounts. The shell has the `gus.` wordmark and Capture as the bar's centre; compact tablets in landscape get an icon rail.
+- **Showcase fixture** for design review (synthetic, derived).
+- **Screenshots**: `docs/gus/s1.1-review/`. Report: `reports/S1.1-composition-review.md`.

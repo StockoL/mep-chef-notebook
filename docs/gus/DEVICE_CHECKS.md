@@ -301,3 +301,7 @@ Settings → About this build: "Built from" must be the latest deployed commit (
 | P-4 | **A with Interactions and motion off**, then with **Depth and controls off** | Each feels like Current S1 |
 | P-5 | **Reduce Motion** on (iOS Settings → Accessibility → Motion), A | No animation; everything immediate |
 | P-6 | Paste the copied timings for P-1 to P-4 | Recorded here |
+
+### S1.1 performance retest (reported by Louis, 2 Dec 2026)
+
+**Qualitative acceptance**: the corrected S1.1 interface "now behaves satisfactorily" on the iPhone 14 Pro. The individual results of P-1 to P-6 and the copied timings were not supplied, so none is recorded or inferred here.
