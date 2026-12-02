@@ -515,3 +515,23 @@ Testing origin, installed PWA. "Built from" must be the latest deployed commit. 
 - **Recorded separately**: the safe-area readings passed earlier, in the final retest R-1 to R-7 (§6), which closed C1.
 - **Outcome**: **S1 is accepted**.
 - **Deferred, non-blocking requirements**: the compact Android tablet and the physical iPad (§8).
+
+## 10. S2: formulation development (to run on the iPhone and the desk)
+
+Testing origin. "Built from" (Settings) must be the latest deployed commit. Import `mep-v14-showcase-synthetic.zip` first (replace when asked).
+
+| # | Where | Check | Covers |
+| --- | --- | --- | --- |
+| E-1 | Desk | Open Hollandaise → Edit. Type into ingredient rows with Enter and ↑/↓; paste three lines; add a step and a "Ready when" cue. The preview beside it keeps up; the bar says "Draft saved · not adopted" | Desk data entry, section editors, preview |
+| E-2 | Desk | Ctrl+Enter → Adopt: Adopt stays disabled until "A correction" or "A revision" is chosen. Adopt as a revision; the recipe shows it, and Revisions lists it | D128, adoption |
+| E-3 | Desk | Recipe → Revisions → an earlier one → Compare with the current one; then Same yield and By ingredient. Then Restore this revision: a new revision appears, and the old ones are unchanged | Comparison, restore |
+| E-4 | Desk | Library → New preparation…: "Not sure yet" is already chosen; create it, then New formulation… → "A new preparation based on this one" from Hollandaise: it keeps the workplace status | D130, derivation |
+| E-5 | iPhone | Romesco (or any recipe) → Edit → change one quantity → leave it. The bar says "Draft saved · not adopted". Switch to another app for a minute, come back: the change is there | Autosave, interruption |
+| E-6 | iPhone | Close Gus completely (app switcher) and reopen: it reopens in the editor with the change | Restart survival |
+| E-7 | iPhone | Swipe back to the recipe: "Draft not adopted" notice; Continue editing returns to the work | Navigation never loses work |
+| E-8 | iPhone | Adopt… → A correction → Adopt: "Adopted as revision N". Read the recipe: the history says "correction" | Small correction on mobile |
+| E-9 | iPhone | In the editor, switch Edit / How it reads: each keeps its place. Discard… → Discard draft → Undo brings it back | Narrow composition, discard |
+| E-10 | iPhone | Largest text size: editor, adopt dialog and Compare reflow with nothing cut off; the draft bar's buttons fit | Reflow |
+| E-11 | iPhone | VoiceOver: the ingredient rows are announced as "Ingredient line"; the adopt choices read with their explanations; the bar's status is announced after a change | Screen reader |
+
+**Status at 2 Dec 2026**: not run. Automated equivalents pass (e2e/development.spec.ts); they aren't device evidence.

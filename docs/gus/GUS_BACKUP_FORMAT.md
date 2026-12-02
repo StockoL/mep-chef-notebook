@@ -23,6 +23,7 @@ Older schemas are upgraded on restore by the same row fixes as the database upgr
 | 1 | S0 foundations | — |
 | 2 | S1 culinary tables (additive) | — |
 | 3 | `personalPractice` on formulations (D123) | Set from preserved Mep provenance: `legacy.sourceCategory === 'mine'` → `true`, else `null`. Never from `restriction`. Change metadata untouched; repeating it changes nothing |
+| 4 | S2 `formulationDrafts` (additive). `Formulation.restrictionAssertion` and `MethodStep.cues` are optional fields: absent reads as none | — |
 
 ## 2. Layout
 
@@ -106,6 +107,8 @@ Tombstoned records are included, along with the blobs they refer to: a deletion 
 | --- | --- |
 | `settings` | `key`, `value` |
 | `mediaRecords` | `blobHash`, `type`, `size`, `restriction`, `inherentlyWorkplace`, `original` |
+| S1 culinary tables | `kitchens`, `listValues`, `preparations`, `formulations`, `formulationRevisions`, `formulationChoices`, `formulationChoiceSuggestions`, `ingredients`, `products`, `suppliers`, `dishes`, `dishLines`, `sources`, `legacyRecords`, `importMap` (shapes in `src/domain/culinary/types.ts`; order in `schema.ts → RECORD_TABLES`). Derived tables (`ingredientUses`, `preparationUses`) are never included |
+| `formulationDrafts` (S2) | One per formulation, `id` = the formulation's id: `formulationId`, `baseRevisionId`, `content`, `yield`, `startedAt`. Discarded drafts travel as tombstones (their content kept, for Undo). A backup from schema 3 or earlier restores with no drafts. Round trip: `src/app/formulations/formulations.test.ts` → "drafts in backups" |
 
 Every later slice that adds a table adds it here and to the round-trip test, in the same change (GUS_ROADMAP §7, criterion 6).
 

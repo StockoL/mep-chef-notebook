@@ -154,3 +154,25 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
   - F-1 to F-12 are recorded as **collectively confirmed**. No per-check results were supplied.
 - **Baseline**: tag `gus-s1-accepted`.
 - **Deferred, non-blocking**: physical checks on a compact Android tablet and an iPad. Relay feasibility stays a separate investigation.
+
+## S2: Formulation development (2 Dec 2026)
+
+- **Decisions**:
+  - D128: correction or revision is the chef's choice at adoption;
+  - D129: step cues, closing O-4;
+  - D130: classifying new formulations ("Does this formulation contain workplace material?", with Not sure yet chosen).
+- **Domain**:
+  - pure content editing with stable element ids, judged against the draft's base while typing;
+  - reading lines and steps (unknown names stay unresolved);
+  - comparison by yield or ingredient anchor, with alignment, not-equivalent and not-comparable classes, and no verdict.
+- **Data**: schema v4 (`formulationDrafts`, additive). Drafts begin on the first change, autosave never adopts, and they survive restart and travel in backups. Discard is explicit with Undo.
+- **Adoption**: one transaction with integrity, cycle and base checks. It never merges. Restore makes a new revision.
+- **Creation and derivation**: derivation inherits the strictest restriction and can only tighten it. Metadata edits make no revision, and loosening is a recorded assertion.
+- **Interface**:
+  - the editor with a live preview (parallel on the desk, switching on phones), desk keys, a draft bar and the adopt dialog;
+  - the comparison screen;
+  - the recipe page's Edit, draft notice, cues and guidance, restore, compare, new formulation and details;
+  - the Library's New preparation and Drafts not adopted.
+- **Tests**: 827 Vitest tests and 110 Playwright journeys. The new development journeys include 48 px targets and axe on the editor and dialogs.
+- **Dependencies added**: none.
+

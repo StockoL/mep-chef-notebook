@@ -178,6 +178,11 @@ Organised in four strands (directive §54):
 - Escape never discards work.
 - **The desk formulation-development experience is verified**, as well as reading and small corrections on mobile.
 
+**Status**: **implemented 2 Dec 2026; stopped for review.**
+- Automated acceptance passes (`reports/S2.md`, completion report).
+- The physical checks are in DEVICE_CHECKS.md §10, not yet run.
+- Decisions: D128–D130.
+
 **Checkpoint C2**: culinary domain and formulation development. Material weaknesses in the domain model are resolved here, before later features depend on them.
 
 ### N1: Native runtime feasibility (checkpoint; separate authorisation; D127)
@@ -519,7 +524,7 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | --- | --- | --- | --- | --- |
 | §6, §119 Branching, isolation, previews | D108, D109 | C0, S0 | In progress | `gus` branch and worktree; database names by build kind; `gus.` keys (theme script rewritten); own ports, caches, workflows; guards in `tests/guards/guards.test.ts`; journey "isolation from Mep" (e2e/shell.spec.ts). Testing origin and previews: workflow ready, not piloted (waits for the Cloudflare token) |
 | §12 One vocabulary | D98, D99 | S0–S1 | In progress | S1 code and screens use preparation, formulation, revision, dish line. The Mep importer keeps Mep words only for Mep's own rows. Moved Mep modules (`domain/parsing`) keep Mep names until S6 |
-| §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101 | S1–S2 | In progress | S1: `src/domain/culinary/types.ts` (six independent dimensions, derivation, `changeKind`); imported forks keep derivation with unknown revision. Drafts and adoption: S2 |
+| §13–14 Preparation, formulation, derivation, distinct change kinds | D99, D101, D128, D130 | S1–S2 | Implemented | S2: drafts, adoption with correction or revision (D128), restore, derivation (copy, adaptation, new related preparation) inheriting the strictest restriction: `src/app/formulations/formulations.test.ts`; e2e/development.spec.ts. Device checks §10 pending |
 | §15 Ingredients as knowledge records | D99 | S1, S4 | In progress | S1: ingredients, products, suppliers stored and read (allergens not-recorded kept, weights, yield loss); ingredient page with products and used-in |
 | §16 Techniques | — | S4 | Planned | |
 | §17 Concepts | — | S4 | Planned | |
@@ -529,16 +534,16 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | In progress | S0 fixtures (247 tests); S1: lines carry quantities through import (derived text, measurement), working quantities shown on reading pages |
 | §22 Ingredient tables and groups | D101 | S1–S2 | In progress | S1: embedded groups and lines with stable ids; imported as one unnamed group; read as a plain list. Named groups in the editor: S2 |
 | §23 Scaling, exceptions | D102 | S1 | Implemented | Recursive working quantities with per-line exceptions and nested yields (`walk.ts`; `difficultCases.test.ts`); equal to Mep's scaling on imported lines (`semantic.test.ts`); ×½–×4 on the preparation page (e2e/library.spec.ts). iPhone: collectively confirmed in the S1 final review (DEVICE_CHECKS §9, F-3; f2c1c8a) |
-| §24–26 Method, sensory guidance, timing and readiness | D105 | S2, S6 | Planned | |
-| §27 Comparison | — | S2 | Planned | |
+| §24–26 Method, sensory guidance, timing and readiness | D105, D129 | S2, S6 | In progress | S2: steps with cues (signs it's working, ready when, watch out for), Done when, Storage and use, read and edited; the step reader's readings shown. Structured timing and confirmation: S6 |
+| §27 Comparison | — | S2 | Implemented | `src/domain/comparison/compare.test.ts` (comparison fixtures); compare screen journey (e2e/development.spec.ts). Device check E-3 pending |
 | §28–31 Library, scope, classification | — | S4 | Planned | |
 | §32 Collections | — | S4 | Planned | |
 | §33 Search | — | S4 | Planned | |
 | §34 Relationships (direct, derived, suggested) | D111 | S3–S4 | Planned | |
 | §36–38 Global capture, voice, quiet Inbox | D114 | S3 | Planned | |
 | §39, §42–44 Pending evidence, evidence workspace, conflicts, uncertainty | D111 | S3 | Planned | |
-| §40–41 Structured editing, shared interpretation | D101 | S2–S3 | Planned | |
-| §45 Drafts versus adoption; drafts across devices | D101, D116 | S2, S9 | Planned | |
+| §40–41 Structured editing, shared interpretation | D101 | S2–S3 | In progress | S2: section editors, row editing, bulk paste of lines and steps through the readers, unresolved kept as written. Interpretation of captures: S3 |
+| §45 Drafts versus adoption; drafts across devices | D101, D116 | S2, S9 | In progress | S2: drafts autosave, never adopt, survive reload and restart, travel in backups; four distinct states; atomic adoption (`formulations.test.ts`). Across devices: S9 |
 | §46–50 Journal, investigations, integration | D106 | S5 | Planned | |
 | §51–55 Today, sheet, working recipe, completion | D105 | S6 | Planned | |
 | §56–58 Plan, timers, activity region | D105 | S6 | Planned | |
