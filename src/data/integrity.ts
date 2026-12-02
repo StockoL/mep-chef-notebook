@@ -5,6 +5,8 @@
  * slices add their tables' rules (typed references, cycles, adoption).
  */
 
+import type { LineTarget } from '../domain/culinary/types';
+import { contentProblems } from '../domain/formulations/editing';
 import { sha256Hex } from './mediaStore';
 import { RECORD_TABLES, TERMINAL_RUN_STATES, type GusDatabase, type MediaRecord, type NotebookMeta, type RecordBase } from './schema';
 
@@ -81,10 +83,11 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
   const problems: IntegrityProblem[] = [];
   const report = (table: string, id: string, problem: string) => problems.push({ table, id, problem });
   const live = <T extends { deletedAt: string | null }>(rows: T[]) => rows.filter((r) => !r.deletedAt);
-  const [preparations, formulations, revisions, ingredients, products, dishes, dishLines, choices, suggestions, kitchens, sources] = await Promise.all([
+  const [preparations, formulations, revisions, drafts, ingredients, products, dishes, dishLines, choices, suggestions, kitchens, sources] = await Promise.all([
     db.preparations.toArray(),
     db.formulations.toArray(),
     db.formulationRevisions.toArray(),
+    db.formulationDrafts.toArray(),
     db.ingredients.toArray(),
     db.products.toArray(),
     db.dishes.toArray(),
@@ -102,6 +105,7 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
   const productById = new Map(products.map((p) => [p.id, p]));
   const kitchenIds = ids(kitchens);
   const sourceIds = ids(sources);
+  const refs: ContentReferences = { ingredientIds, productById, preparationIds, formulationById };
 
   for (const f of live(formulations)) {
     if (!preparationIds.has(f.preparationId)) report('formulations', f.id, `preparation ${f.preparationId} is missing`);
@@ -127,25 +131,22 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
     };
     for (const g of r.content.groups) {
       unique(g.id, 'group');
-      for (const l of g.lines) {
-        unique(l.id, 'line');
-        const t = l.target;
-        if (t.kind === 'ingredient') {
-          if (!ingredientIds.has(t.ingredientId)) report('formulationRevisions', r.id, `line ${l.id}: ingredient ${t.ingredientId} is missing`);
-          if (t.productId) {
-            const p = productById.get(t.productId);
-            if (!p) report('formulationRevisions', r.id, `line ${l.id}: product is missing`);
-            else if (p.ingredientId !== t.ingredientId) report('formulationRevisions', r.id, `line ${l.id}: product belongs to another ingredient`);
-          }
-        } else if (t.kind === 'preparation') {
-          if (!preparationIds.has(t.preparationId)) report('formulationRevisions', r.id, `line ${l.id}: preparation ${t.preparationId} is missing`);
-          if (t.formulationId && formulationById.get(t.formulationId)?.preparationId !== t.preparationId) report('formulationRevisions', r.id, `line ${l.id}: pinned formulation doesn't belong to its preparation`);
-        }
-      }
+      for (const l of g.lines) unique(l.id, 'line');
     }
+    for (const problem of contentReferenceProblems(r.content, refs)) report('formulationRevisions', r.id, problem);
     for (const s of r.content.steps) unique(s.id, 'step');
     const y = r.yield?.quantity.value;
     if (y && y.kind === 'exact' && !(y.amount > 0)) report('formulationRevisions', r.id, 'yield must be more than zero');
+  }
+
+  // Drafts (S2): one per formulation, keyed by it; the base belongs to the same formulation.
+  // References inside a draft are checked at adoption, not here: a draft may be mid-edit.
+  for (const d of live(drafts)) {
+    const f = formulationById.get(d.formulationId);
+    if (d.id !== d.formulationId) report('formulationDrafts', d.id, 'a draft’s id must be its formulation’s');
+    if (!f) report('formulationDrafts', d.id, `formulation ${d.formulationId} is missing`);
+    if (d.baseRevisionId && revisionById.get(d.baseRevisionId)?.formulationId !== d.formulationId) report('formulationDrafts', d.id, 'base revision is missing or belongs to another formulation');
+    for (const problem of contentProblems(d.content)) report('formulationDrafts', d.id, problem);
   }
 
   for (const p of live(products)) if (!ingredientIds.has(p.ingredientId)) report('products', p.id, `ingredient ${p.ingredientId} is missing`);
@@ -171,6 +172,40 @@ async function culinaryProblems(db: GusDatabase): Promise<IntegrityProblem[]> {
   for (const s of live(suggestions)) {
     const f = formulationById.get(s.formulationId);
     if (!f || f.preparationId !== s.preparationId) report('formulationChoiceSuggestions', s.id, 'suggested formulation is missing or belongs to another preparation');
+  }
+  return problems;
+}
+
+/** What content's references are checked against. */
+export interface ContentReferences {
+  ingredientIds: ReadonlySet<string>;
+  productById: ReadonlyMap<string, { ingredientId: string }>;
+  preparationIds: ReadonlySet<string>;
+  formulationById: ReadonlyMap<string, { preparationId: string }>;
+}
+
+/**
+ * The reference rules for revision content (§4.6): targets exist or are
+ * unresolved, a product belongs to its ingredient, a pinned formulation belongs
+ * to its preparation. Shared by the checker and by adoption.
+ */
+export function contentReferenceProblems(content: { groups: { lines: { id: string; target: LineTarget }[] }[] }, refs: ContentReferences): string[] {
+  const problems: string[] = [];
+  for (const g of content.groups) {
+    for (const l of g.lines) {
+      const t = l.target;
+      if (t.kind === 'ingredient') {
+        if (!refs.ingredientIds.has(t.ingredientId)) problems.push(`line ${l.id}: ingredient ${t.ingredientId} is missing`);
+        if (t.productId) {
+          const p = refs.productById.get(t.productId);
+          if (!p) problems.push(`line ${l.id}: product is missing`);
+          else if (p.ingredientId !== t.ingredientId) problems.push(`line ${l.id}: product belongs to another ingredient`);
+        }
+      } else if (t.kind === 'preparation') {
+        if (!refs.preparationIds.has(t.preparationId)) problems.push(`line ${l.id}: preparation ${t.preparationId} is missing`);
+        if (t.formulationId && refs.formulationById.get(t.formulationId)?.preparationId !== t.preparationId) problems.push(`line ${l.id}: pinned formulation doesn't belong to its preparation`);
+      }
+    }
   }
   return problems;
 }

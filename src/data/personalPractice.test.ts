@@ -64,16 +64,16 @@ describe('the v3 row fix', () => {
 });
 
 describe('databases and backups', () => {
-  it('a fresh database is at schema 3, and imported formulations carry all three states correctly', async () => {
+  it('a fresh database is at the current schema (3 or later), and imported formulations carry all three states correctly', async () => {
     const db = await freshDatabase();
     opened.push(db);
     expect(db.verno).toBe(SCHEMA_VERSION);
-    expect(SCHEMA_VERSION).toBe(3);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(3);
     const mapping = mapMepV14(await readMepExport(new Uint8Array(readFileSync(join(__dirname, 'mepImport', 'fixtures', 'mep-v14-synthetic.zip')))));
     for (const f of mapping.records.formulations) expect(f.personalPractice).toBe(f.legacy?.sourceCategory === 'mine' ? true : null);
   });
 
-  it('a schema 2 notebook upgrades to 3: the field added, restrictions and metadata unchanged', async () => {
+  it('a schema 2 notebook upgrades through 3 (and the additive 4): the field added, restrictions and metadata unchanged', async () => {
     const { default: Dexie } = await import('dexie');
     const name = `gus-unit-upgrade-${crypto.randomUUID()}`;
     const v2 = new Dexie(name);
@@ -86,7 +86,7 @@ describe('databases and backups', () => {
     const v3 = new GusDatabase(name);
     opened.push(v3);
     await v3.open();
-    expect(v3.verno).toBe(3);
+    expect(v3.verno).toBe(SCHEMA_VERSION);
     const after = await v3.formulations.orderBy('id').toArray();
     expect(after.map((f) => [f.id, f.personalPractice, f.restriction])).toEqual([
       ['house', null, 'unknown'],

@@ -23,8 +23,10 @@ import { fixFormulationV3 } from './rowFixes';
  * The current schema version. Separate from the app version and the backup-format version (§8.5).
  *   1  S0: meta, settings, media, blobs, runs
  *   2  S1: the culinary core, legacy records, the import map, derived indexes
+ *   3  S1 (D123): Formulation.personalPractice
+ *   4  S2: formulationDrafts (additive)
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** A change by one device: its id and its counter at that change (CONTINUITY.md §4). */
 export interface Dot {
@@ -127,6 +129,8 @@ export type ListValue = C.ListValue & RecordBase;
 export type Preparation = C.Preparation & RecordBase;
 export type Formulation = C.Formulation & RecordBase;
 export type FormulationRevision = C.FormulationRevision & RecordBase;
+/** S2: developing work, one per formulation (id = the formulation's id). Its own aggregate. */
+export type FormulationDraft = C.FormulationDraft & RecordBase;
 export type FormulationChoice = C.FormulationChoice & RecordBase;
 export type FormulationChoiceSuggestion = C.FormulationChoiceSuggestion & RecordBase;
 export type Ingredient = C.Ingredient & RecordBase;
@@ -199,6 +203,7 @@ export const RECORD_TABLES = [
   'preparations',
   'formulations',
   'formulationRevisions',
+  'formulationDrafts',
   'formulationChoices',
   'formulationChoiceSuggestions',
   'ingredients',
@@ -226,6 +231,7 @@ export class GusDatabase extends Dexie {
   declare preparations: EntityTable<Preparation, 'id'>;
   declare formulations: EntityTable<Formulation, 'id'>;
   declare formulationRevisions: EntityTable<FormulationRevision, 'id'>;
+  declare formulationDrafts: EntityTable<FormulationDraft, 'id'>;
   declare formulationChoices: EntityTable<FormulationChoice, 'id'>;
   declare formulationChoiceSuggestions: EntityTable<FormulationChoiceSuggestion, 'id'>;
   declare ingredients: EntityTable<Ingredient, 'id'>;
@@ -275,5 +281,9 @@ export class GusDatabase extends Dexie {
     this.version(3)
       .stores({})
       .upgrade((tx) => tx.table('formulations').toCollection().modify((row: Record<string, unknown>) => void fixFormulationV3(row)));
+    // S2: drafts (D101). Additive: existing data needs no upgrade.
+    this.version(4).stores({
+      formulationDrafts: 'id, aggregateId, formulationId',
+    });
   }
 }
