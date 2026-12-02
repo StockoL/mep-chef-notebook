@@ -10,7 +10,6 @@
 
 import { DEPLOYMENT } from '../../config/deployment';
 import { serviceWorkerStatus } from '../../platform/serviceWorker';
-import { shellExperiments } from '../../ui/shell/shellExperiments';
 
 type Lines = string[];
 const px = (n: number) => `${Math.round(n * 10) / 10}`;
@@ -148,6 +147,5 @@ export async function readScreenDiagnostics(): Promise<string> {
   const name = (el: Element | null) => (el ? `${el.tagName.toLowerCase()}${el.className ? `.${String(el.className).trim().split(/\s+/).join('.')}` : ''}` : 'none');
   add('Top-edge sample point (centre, 4 px down)', name(hit));
   add('Nearest fixed or sticky box', candidate ? `${name(candidate)} | ${rect(candidate)} | background ${getComputedStyle(candidate).backgroundColor}` : 'none (no qualifying top element)');
-  add('Shell experiments', shellExperiments().join(', ') || 'none');
   return lines.join('\n');
 }

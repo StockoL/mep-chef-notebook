@@ -46,6 +46,17 @@
   box-shadow: 0 1px 0 var(--edge);
 }
 
+/* The top rows are sticky boxes at the top edge. Nothing moves (the shell itself never scrolls),
+   but it gives iOS a qualifying fixed or sticky top element, so installed web apps paint a solid
+   colour at the top edge instead of blurring the topmost row (C1 safe-area investigation, D126;
+   DEVICE_CHECKS.md §6). In production, without the testing notice, the header is the top row. */
+.shell__notice,
+.shell__header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-nav);
+}
+
 /* The notice above has already cleared the top inset. */
 .shell__notice ~ .shell__header {
   padding-block-start: 0;
@@ -323,33 +334,4 @@
     padding: var(--space-3xs) 0;
     font-size: var(--step--2);
   }
-}
-
-/* TEMPORARY, testing builds only (src/ui/shell/shellExperiments.ts; DEVICE_CHECKS.md §6):
-   experiments for the portrait banner blur. Inert unless chosen in Testing tools. */
-
-/* Banner below the header (narrow screens, where there is a header). The header then takes the top inset. */
-@media (max-width: 56.2499em) {
-  :root[data-shell-experiment~='banner-below'] .shell {
-    grid-template-areas:
-      'header'
-      'notice'
-      'main'
-      'nav';
-  }
-
-  :root[data-shell-experiment~='banner-below'] .shell__notice {
-    padding-block-start: var(--space-3xs);
-  }
-
-  :root[data-shell-experiment~='banner-below'] .shell__notice ~ .shell__header {
-    padding-block-start: var(--safe-top);
-  }
-}
-
-/* The top rows as sticky boxes: no visual change (the shell never scrolls), but a qualifying top element for WebKit. */
-:root[data-shell-experiment~='sticky-top'] :is(.shell__notice, .shell__header) {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: var(--layer-nav);
 }
