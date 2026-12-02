@@ -4,19 +4,27 @@
  * The current kitchen is a device preference (gus.kitchen): it decides which
  * formulation is in force and which products apply.
  *
- * Tap counts: Library → a preparation = 2; switch list = +1.
+ * S2: "New preparation…" (name, then the one workplace question; D130) opens
+ * the editor; drafts not adopted are listed above the lists, so unfinished
+ * work is never hidden.
+ *
+ * Tap counts: Library → a preparation = 2; switch list = +1;
+ * new preparation = 1 + name + 1 (or +1 to answer the workplace question).
  */
 
 import { useLocation, useRoute } from 'preact-iso';
 import { useMemo, useState } from 'preact/hooks';
 import { notebook } from '../../app/notebook';
+import { draftsWaiting } from '../../data/development';
 import { kitchensList, libraryIndex } from '../../data/library';
 import { CollectionDetail } from '../../ui/compositions/Compositions';
 import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { useStored } from '../../ui/hooks/useStored';
 import { Icon } from '../../ui/primitives/Icon';
 import { EmptyState, PageHeading } from '../../ui/primitives/Page';
+import { NewPreparationDialog } from './FormulationDialogs';
 import { DishPage, IngredientPage } from './OtherPages';
+import { formatDate } from './words';
 import { PreparationPage } from './PreparationPage';
 
 type ListKind = 'preparations' | 'dishes' | 'ingredients';
@@ -31,6 +39,8 @@ export function LibraryScreen() {
   const [list, setList] = useStored<ListKind>('library.list', 'preparations');
   const [kitchenId, setKitchenId] = useStored<string | null>('kitchen', null);
   const [filter, setFilter] = useState('');
+  const [creating, setCreating] = useState(false);
+  const drafts = useLiveQuery(() => draftsWaiting(notebook), []);
   const index = useLiveQuery(() => libraryIndex(notebook), []);
   const kitchens = useLiveQuery(() => kitchensList(notebook), []);
   const kitchenName = kitchens?.find((k) => k.id === kitchenId)?.name ?? null;
@@ -62,6 +72,20 @@ export function LibraryScreen() {
 
   const collection = (
     <div class="flow library-list">
+      {drafts && drafts.length > 0 && (
+        <details class="library-drafts" open={drafts.length <= 3}>
+          <summary>
+            Drafts not adopted <span class="library-list__count">{drafts.length}</span>
+          </summary>
+          <ul class="link-list" role="list">
+            {drafts.map((d) => (
+              <li key={d.formulationId}>
+                <a href={`/library/edit/${d.formulationId}`}>{d.name}</a> <span class="text-muted">· saved {formatDate(d.updatedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div class="segmented library-list__lists" role="group" aria-label="Show">
         {(Object.keys(LIST_LABEL) as ListKind[]).map((k) => (
           <button key={k} type="button" class="button" aria-pressed={shownList === k ? 'true' : 'false'} onClick={() => setList(k)}>
@@ -85,6 +109,13 @@ export function LibraryScreen() {
           autocomplete="off"
         />
       </p>
+      {shownList === 'preparations' && (
+        <p>
+          <button type="button" class="button" data-variant="ghost" onClick={() => setCreating(true)}>
+            New preparation…
+          </button>
+        </p>
+      )}
       {index === undefined ? (
         <p>Opening…</p>
       ) : items.length === 0 ? (
@@ -125,11 +156,17 @@ export function LibraryScreen() {
         <PageHeading title={recordName ?? 'Library'}>{recordName ? <span class="visually-hidden">{recordName} · </span> : null}Library</PageHeading>
         {kitchenPicker}
       </div>
+      <NewPreparationDialog open={creating} onClose={() => setCreating(false)} kitchenId={kitchenId} kitchenName={kitchenName} />
       {empty ? (
         <EmptyState heading="Nothing here yet">
           <p>The Library holds preparations, their formulations, dishes and ingredients.</p>
           <p>
-            Bring your Mep notebook across from <a href="/settings">Settings → Import from Mep</a>.
+            Bring your Mep notebook across from <a href="/settings">Settings → Import from Mep</a>, or start one now.
+          </p>
+          <p>
+            <button type="button" class="button" onClick={() => setCreating(true)}>
+              New preparation…
+            </button>
           </p>
         </EmptyState>
       ) : (

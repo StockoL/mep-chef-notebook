@@ -68,6 +68,8 @@ export interface PreparationView {
   /** Names for the walker's targets. */
   names: Record<string, string>;
   legacyNotes: LegacyRecord[];
+  /** The draft of the formulation being read, if there is one (S2): "Draft not adopted". */
+  draft: { updatedAt: string; baseRevisionId: string | null } | null;
 }
 
 export async function preparationView(db: GusDatabase, preparationId: string, kitchenId: string | null, options: { formulationId?: string | null; revisionId?: string | null; factor?: number } = {}): Promise<PreparationView | null> {
@@ -128,6 +130,7 @@ export async function preparationView(db: GusDatabase, preparationId: string, ki
     usedIn,
     names,
     legacyNotes: live(legacy).filter((l) => l.related && reading && l.related.id === reading.formulation.id),
+    draft: reading ? await draftSummary(db, reading.formulation.id) : null,
   };
 }
 
@@ -191,4 +194,9 @@ export async function fromMepView(db: GusDatabase): Promise<{ groups: { table: s
     groups.set(key, g);
   }
   return { groups: [...groups.values()].sort((a, b) => Number(a.temporary) - Number(b.temporary) || a.table.localeCompare(b.table)) };
+}
+
+async function draftSummary(db: GusDatabase, formulationId: string): Promise<PreparationView['draft']> {
+  const draft = await db.formulationDrafts.get(formulationId);
+  return draft && !draft.deletedAt ? { updatedAt: draft.updatedAt, baseRevisionId: draft.baseRevisionId } : null;
 }

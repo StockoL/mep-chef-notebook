@@ -9,6 +9,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { DEPLOYMENT, DEPLOYMENT_NOTICE } from './config/deployment';
 import { CaptureDialog } from './features/capture/CaptureDialog';
 import { JournalScreen, KitchenScreen, NotFoundScreen, TodayScreen } from './features/destinations/Destinations';
+import { CompareScreen } from './features/library/CompareScreen';
+import { FormulationEditorScreen } from './features/library/FormulationEditor';
 import { LibraryScreen } from './features/library/LibraryScreen';
 import { FromMepScreen } from './features/settings/FromMepScreen';
 import { CompositionsScreen } from './features/dev/CompositionsScreen';
@@ -27,7 +29,8 @@ const DESTINATIONS: Destination[] = [
 
 /** Paths worth reopening at start-up. Dialogs and the camera are never restored. */
 const RESUMABLE = new Set(['/', '/library', '/journal', '/kitchen', '/settings']);
-const resumable = (path: string) => RESUMABLE.has(path) || /^\/library\/(preparation|dish|ingredient)\/[^/]+$/.test(path);
+// The editor is resumable, so unfinished work reopens after a restart (S2).
+const resumable = (path: string) => RESUMABLE.has(path) || /^\/library\/(preparation|dish|ingredient|edit)\/[^/]+$/.test(path);
 const RESUME_KEY = 'resume';
 
 function Shell() {
@@ -72,6 +75,8 @@ function Shell() {
       <Router>
         <Route path="/" component={TodayScreen} />
         <Route path="/library" component={LibraryScreen} />
+        <Route path="/library/edit/:id" component={FormulationEditorScreen} />
+        <Route path="/library/compare" component={CompareScreen} />
         <Route path="/library/:kind/:id" component={LibraryScreen} />
         <Route path="/journal" component={JournalScreen} />
         <Route path="/kitchen" component={KitchenScreen} />

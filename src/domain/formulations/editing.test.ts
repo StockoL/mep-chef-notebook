@@ -202,7 +202,7 @@ describe('reading what the chef writes', () => {
   it('reads a step’s parts and matches @references to preparations', () => {
     const parts = readStepParts('Simmer with @chicken stock for 20 min', known.preparations);
     expect(parts[0]).toMatchObject({ dependsOnPreparationIds: ['prep-stock'] });
-    expect((parts[0] as { minutes: { min: number } | null }).minutes?.min).toBe(20);
+    expect((parts[0] as unknown as { minutes: { min: number } | null }).minutes?.min).toBe(20);
   });
 
   it('splits a pasted method into steps, without the numbering', () => {

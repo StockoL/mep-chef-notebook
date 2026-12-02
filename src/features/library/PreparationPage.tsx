@@ -10,14 +10,20 @@
  *   enough (a container query in library.css), quantities set apart from units.
  * Reading pages hold no inputs (Mep's rule, kept).
  *
+ * S2 adds the ways into development, all leading off the page (reading pages
+ * hold no inputs): Edit (the whole formulation, or one section), a "Draft not
+ * adopted" notice, restore and compare in the history, new and derived
+ * formulations, and editing "About this formulation".
+ *
  * Tap counts: open a preparation from the Library list = 1; scale ×2 = +1;
  * see what's in a nested preparation = +1; choose the formulation in force = +1;
- * "About this formulation" = +1 when wanted.
+ * "About this formulation" = +1 when wanted; Edit = +1.
  */
 
 import { useState } from 'preact/hooks';
 import { notebook } from '../../app/notebook';
-import { chooseFormulation } from '../../data/culinary';
+import { restoreRevision } from '../../app/formulations/adopt';
+import { chooseFormulation, clearFormulationChoice } from '../../data/culinary';
 import { preparationView, type FormulationSummary } from '../../data/library';
 import { isOperational } from '../../domain/formulations/inForce';
 import { displayQuantity } from '../../domain/quantity/format';
@@ -25,8 +31,10 @@ import { useLiveQuery } from '../../ui/hooks/useLiveQuery';
 import { Icon } from '../../ui/primitives/Icon';
 import { Notice } from '../../ui/primitives/Page';
 import { AllergenSummary } from './AllergenSummary';
+import { AboutDialog, NewFormulationDialog } from './FormulationDialogs';
+import { GuidanceSections, MethodSteps } from './Reading';
 import type { WalkedLine } from '../../domain/formulations/walk';
-import { CHANGE_KIND_TEXT, formatDate, MEP_CATEGORY_TEXT, PERSONAL_PRACTICE_TEXT, RESTRICTION_TEXT, SCALE_NOTE_TEXT, UNSCALED_TEXT } from './words';
+import { CHANGE_KIND_LONG, CHANGE_KIND_TEXT, formatDate, MEP_CATEGORY_TEXT, PERSONAL_PRACTICE_TEXT, RESTRICTION_TEXT, SCALE_NOTE_TEXT, UNSCALED_TEXT } from './words';
 
 export const FACTORS: [number, string][] = [
   [0.5, '×½'],
@@ -123,6 +131,7 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
   const factor = Number(query.x ?? '1') || 1;
   const view = useLiveQuery(() => preparationView(notebook, id, kitchenId, { formulationId: query.f ?? null, revisionId: query.r ?? null, factor }), [id, kitchenId, query.f, query.r, factor]);
   const [status, setStatus] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'about' | null>(null);
   if (view === undefined) return <p>Opening…</p>;
   if (view === null) return <Notice tone="warning">This preparation isn’t in the notebook.</Notice>;
 
@@ -155,6 +164,13 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
       : null,
   ].filter(Boolean);
   const f = reading?.formulation;
+  const editHref = (section?: string) => (f ? `/library/edit/${f.id}${section ? `#${section}` : ''}` : '#');
+  const chosenHere = view.inForce.status === 'resolved' && view.inForce.via === 'choice' && inForceId === f?.id;
+  const restore = async () => {
+    if (!f || !view.revision) return;
+    await restoreRevision(notebook, f.id, view.revision.id);
+    setStatus(`Revision ${view.revision.number} restored as a new revision. The history is unchanged.`);
+  };
 
   return (
     <article class="flow record" aria-labelledby="record-name">
@@ -165,7 +181,25 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
         </h2>
         {view.preparation.aliases.length > 0 && <p class="text-muted">Also called {view.preparation.aliases.join(', ')}</p>}
         {summary.length > 0 && <p class="record__summary">{summary.join(' · ')}</p>}
+        {f && (
+          <p class="record__actions cluster">
+            <a class="button" href={editHref()}>
+              {view.draft ? 'Continue editing' : 'Edit'}
+            </a>
+          </p>
+        )}
       </header>
+      {view.draft && f && (
+        <Notice tone="info">
+          <strong>Draft not adopted.</strong> Changes saved {formatDate(view.draft.updatedAt)} aren’t part of the recipe yet. <a href={editHref()}>Continue editing</a>
+          {view.draft.baseRevisionId && (
+            <>
+              {' · '}
+              <a href={`/library/compare?a=r:${view.draft.baseRevisionId}&b=d:${f.id}`}>Compare with the recipe</a>
+            </>
+          )}
+        </Notice>
+      )}
 
       <section class="flow formulations" aria-labelledby="formulations">
         <h3 id="formulations" class="section-label">
@@ -222,6 +256,31 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
         {kitchenId && reading && !isOperational(reading.formulation) && !reading.formulation.archivedAt && (
           <p class="text-muted">This formulation can be read, but it can’t be used in {kitchenName} until a revision of it is adopted.</p>
         )}
+        {chosenHere && kitchenId && (
+          <p>
+            <button
+              type="button"
+              class="button"
+              data-variant="ghost"
+              onClick={async () => {
+                await clearFormulationChoice(notebook, kitchenId, id);
+                setStatus(`No longer chosen for ${kitchenName}. The usual rules apply again.`);
+              }}
+            >
+              Stop choosing this one in {kitchenName}
+            </button>
+          </p>
+        )}
+        <p class="cluster">
+          <button type="button" class="button" data-variant="ghost" onClick={() => setDialog('new')}>
+            New formulation…
+          </button>
+          {f && (
+            <button type="button" class="button" data-variant="ghost" onClick={() => setDialog('about')}>
+              Edit details…
+            </button>
+          )}
+        </p>
         {status && <Notice tone="success">{status}</Notice>}
         {reading && f && (
           <details class="formulation-about">
@@ -281,7 +340,11 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
           {!view.isAdoptedRevision &&
             (reading.formulation.adoptedRevisionId ? (
               <Notice tone="info">
-                You’re reading revision {view.revision.number}, an earlier one. <a href={here({ r: null })}>Read the current one</a>.
+                You’re reading revision {view.revision.number}, an earlier one. <a href={here({ r: null })}>Read the current one</a> ·{' '}
+                <a href={`/library/compare?a=r:${view.revision.id}&b=r:${reading.formulation.adoptedRevisionId}`}>Compare with the current one</a>{' '}
+                <button type="button" class="button" data-variant="ghost" onClick={() => void restore()}>
+                  Restore this revision
+                </button>
               </Notice>
             ) : (
               <Notice tone="info">No revision of this formulation is adopted. You’re reading revision {view.revision.number}, as saved.</Notice>
@@ -298,7 +361,12 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
           )}
           <div class="recipe__body">
             <div class="recipe__ingredients">
-              <h4 class="recipe__label">Ingredients</h4>
+              <h4 class="recipe__label">
+                Ingredients{' '}
+                <a class="recipe__edit" href={editHref('ingredients')}>
+                  Edit<span class="visually-hidden"> ingredients</span>
+                </a>
+              </h4>
               {view.walk && view.walk.lines.length > 0 ? (
                 <ul class="recipe-lines" role="list" aria-label="Ingredients">
                   <LineRows lines={view.walk.lines} names={view.names} />
@@ -307,16 +375,16 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
                 <p>No ingredients recorded.</p>
               )}
             </div>
-            {view.revision.content.steps.length > 0 && (
-              <div class="recipe__method">
-                <h4 class="recipe__label">Method</h4>
-                <ol class="method-steps" role="list">
-                  {view.revision.content.steps.map((s) => (
-                    <li key={s.id}>{s.text}</li>
-                  ))}
-                </ol>
-              </div>
-            )}
+            <div class="recipe__method">
+              <h4 class="recipe__label">
+                Method{' '}
+                <a class="recipe__edit" href={editHref('method')}>
+                  Edit<span class="visually-hidden"> method</span>
+                </a>
+              </h4>
+              {view.revision.content.steps.length > 0 ? <MethodSteps steps={view.revision.content.steps} /> : <p>No method recorded.</p>}
+              <GuidanceSections content={view.revision.content} />
+            </div>
           </div>
         </section>
       )}
@@ -327,6 +395,13 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
             Recipe
           </h3>
           <p>Nothing has been recorded for this formulation yet.</p>
+          {f && (
+            <p>
+              <a class="button" href={editHref()}>
+                Start writing it
+              </a>
+            </p>
+          )}
         </section>
       )}
 
@@ -350,7 +425,7 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
                 <a href={here({ r: r.id === reading.formulation.adoptedRevisionId ? null : r.id })} aria-current={view.revision?.id === r.id ? 'true' : undefined}>
                   Revision {r.number}
                 </a>{' '}
-                · {CHANGE_KIND_TEXT[r.changeKind]} · {r.changeKind === 'import' ? `saved in Mep ${formatDate(r.adoptedAt)}` : formatDate(r.adoptedAt)}
+                · <span title={CHANGE_KIND_LONG[r.changeKind]}>{CHANGE_KIND_TEXT[r.changeKind]}</span> · {r.changeKind === 'import' ? `saved in Mep ${formatDate(r.adoptedAt)}` : formatDate(r.adoptedAt)}
                 {r.id === reading.formulation.adoptedRevisionId ? (r.changeKind === 'import' ? ' · current, carried over from Mep' : ' · current') : ''}
                 {r.changeNote ? ` · ${r.changeNote}` : ''}
               </li>
@@ -373,6 +448,15 @@ export function PreparationPage({ id, kitchenId, kitchenName, query }: { id: str
           </ul>
         </section>
       )}
+
+      {view.formulations.length > 1 && reading && (
+        <p>
+          <a href={`/library/compare?a=f:${view.formulations.find((x) => x.formulation.id !== reading.formulation.id)!.formulation.id}&b=f:${reading.formulation.id}`}>Compare formulations</a>
+        </p>
+      )}
+
+      <NewFormulationDialog open={dialog === 'new'} onClose={() => setDialog(null)} preparationId={id} preparationName={view.preparation.name} source={f ?? null} kitchenId={kitchenId} kitchenName={kitchenName} />
+      {f && <AboutDialog open={dialog === 'about'} onClose={() => setDialog(null)} formulation={f} />}
 
       {view.legacyNotes.length > 0 && (
         <p class="text-muted">

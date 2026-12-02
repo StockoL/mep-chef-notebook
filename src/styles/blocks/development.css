@@ -1,0 +1,385 @@
+/* FORMULATION DEVELOPMENT (S2; src/features/library: FormulationEditor, CompareScreen,
+   FormulationDialogs, Reading). Semantic tokens and foundation.css only.
+   Reading keeps D125's typography; editing is quieter UI type in fields. */
+
+/* ---------- Reading: step cues and guidance ---------- */
+
+.step-cues {
+  grid-column: 2;
+  display: grid;
+  gap: var(--space-3xs);
+  margin: var(--space-3xs) 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+
+.step-cues__cue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+}
+
+.step-cues dt {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.step-cues dt::after {
+  content: ':';
+}
+
+.step-cues dd {
+  margin: 0;
+}
+
+.recipe__guidance {
+  margin-block-start: var(--space-s);
+}
+
+.guidance-list {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  font-family: var(--font-reading);
+}
+
+.record__actions {
+  margin-block-start: var(--space-2xs);
+}
+
+/* "Edit" beside a recipe section's label: small, UI type, still a full target. */
+.recipe__edit {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  margin-inline-start: var(--space-2xs);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+.library-drafts > summary {
+  min-block-size: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* ---------- The editor ---------- */
+
+.editor-screen {
+  --flow-space: var(--space-s);
+  padding-block-end: calc(var(--tap) * 2.5);
+}
+
+.editor {
+  --flow-space: var(--space-l);
+}
+
+.editor-section {
+  --flow-space: var(--space-xs);
+}
+
+.editor-lines,
+.editor-steps {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-line,
+.editor-step {
+  display: grid;
+  gap: var(--space-3xs);
+  padding-block-end: var(--space-2xs);
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.editor-line__text {
+  inline-size: 100%;
+}
+
+.editor-line__reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2xs);
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+.editor-line__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.editor-line__options {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+
+.editor-line__options > label {
+  display: grid;
+  gap: var(--space-3xs);
+  font-size: var(--step--1);
+}
+
+.editor-step__number {
+  font-family: var(--font-heading);
+  font-size: var(--step-0);
+  color: var(--color-action);
+}
+
+.editor-cue {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+.editor-cue > .input {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+
+.editor-cue > .select {
+  flex: 0 1 11rem;
+  min-inline-size: 0;
+}
+
+@media (max-width: 30rem) {
+  .editor-cue {
+    flex-wrap: wrap;
+  }
+}
+
+.editor-group__head {
+  flex-wrap: nowrap;
+}
+
+.editor-group__name {
+  flex: 1;
+  min-inline-size: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.editor-yield {
+  max-inline-size: 12rem;
+}
+
+.editor-paste > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  cursor: pointer;
+}
+
+/* The draft bar: what's saved, and the deliberate acts. Stays in reach at the bottom of the screen. */
+.editor-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-nav);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius-group);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+}
+
+.editor-bar__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+.editor-bar__status[data-status='failed'],
+.editor-bar__status[data-status='gone'] {
+  color: var(--color-status-warning-text);
+}
+
+.editor-bar__actions {
+  gap: var(--space-2xs);
+}
+
+/* The preview reads like the recipe, on its own surface. */
+.record--preview {
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-group);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+}
+
+/* ---------- Dialogs and choices ---------- */
+
+.editor-dialog {
+  inline-size: min(34rem, calc(100vw - 2 * var(--space-s)));
+  max-block-size: calc(100dvh - 2 * var(--space-s));
+  overflow: auto;
+  padding: var(--space-m);
+}
+
+.editor-dialog .flow > label:not(.choice) {
+  display: grid;
+  gap: var(--space-3xs);
+  font-weight: var(--weight-medium);
+}
+
+.adopt-kind {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.adopt-kind > legend {
+  margin-block-end: var(--space-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  min-block-size: var(--tap);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: var(--color-selected);
+}
+
+.choice > input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.15em;
+  accent-color: var(--color-action);
+  flex: none;
+}
+
+.choice > span {
+  display: grid;
+  gap: 0.1em;
+}
+
+.choice__hint {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Comparison ---------- */
+
+.compare__sides {
+  align-items: end;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.compare-pick {
+  display: grid;
+  gap: var(--space-3xs);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+}
+
+.compare-pick > .select {
+  max-inline-size: min(24rem, 100%);
+}
+
+p.compare-pick {
+  grid-template-columns: auto minmax(0, 6rem) auto;
+  align-items: center;
+}
+
+.compare-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.compare-table :is(th, td) {
+  padding: var(--space-3xs) var(--space-2xs);
+  border-block-end: 1px solid var(--color-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.compare-table thead th {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.compare-table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.compare-table__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compare-table__note {
+  color: var(--color-text-muted);
+}
+
+.compare-table tr:is([data-class='not-equivalent'], [data-class='not-comparable']) .compare-table__note {
+  font-style: italic;
+}
+
+/* Narrow screens: the difference goes under the row, so both quantities stay side by side. */
+@media (max-width: 40rem) {
+  .compare-table thead th:nth-child(4) {
+    display: none;
+  }
+
+  .compare-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    border-block-end: 1px solid var(--color-rule);
+  }
+
+  .compare-table thead tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .compare-table tbody :is(th, td) {
+    border: none;
+  }
+
+  .compare-table__note {
+    grid-column: 1 / -1;
+    padding-block-start: 0;
+  }
+
+  .compare-table__amount {
+    white-space: normal;
+  }
+}
+
+.compare-steps[data-wide='true'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.compare-steps li[data-changed] {
+  background: var(--color-selected);
+}

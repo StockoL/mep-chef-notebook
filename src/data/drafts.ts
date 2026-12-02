@@ -77,6 +77,25 @@ export async function openDraft(db: GusDatabase, formulationId: string): Promise
   });
 }
 
+/**
+ * Starts the draft on the chef's first change in the editor, from what the
+ * editor showed: the base it loaded and the content as changed. Opening the
+ * editor only to look writes nothing. If a draft exists already (another tab
+ * started one), it's returned unchanged and the caller saves over it.
+ */
+export async function beginDraft(db: GusDatabase, formulationId: string, baseRevisionId: string | null, content: FormulationContent, yieldValue: RevisionYield | null): Promise<FormulationDraft> {
+  return db.transaction('rw', [db.meta, db.formulations, db.formulationRevisions, db.formulationDrafts], async () => {
+    const existing = await draftOf(db, formulationId);
+    if (existing) return existing;
+    await liveFormulation(db, formulationId);
+    if (baseRevisionId && (await db.formulationRevisions.get(baseRevisionId))?.formulationId !== formulationId) throw new DraftError('no-formulation', 'That revision belongs to another formulation.');
+    const fields = { formulationId, baseRevisionId, content: copyContent(content), yield: yieldValue ? structuredClone(yieldValue) : null, startedAt: new Date().toISOString() };
+    if (await db.formulationDrafts.get(formulationId)) await updateRecord<FormulationDraft>(db, 'formulationDrafts', formulationId, fields, { revive: true });
+    else await createRecord<FormulationDraft>(db, 'formulationDrafts', { id: formulationId, ...fields });
+    return (await db.formulationDrafts.get(formulationId))!;
+  });
+}
+
 /** Starts a draft with given content (a new or derived formulation). Replaces nothing adopted. */
 export async function startDraftWith(db: GusDatabase, formulationId: string, content: FormulationContent, yieldValue: RevisionYield | null): Promise<void> {
   await db.transaction('rw', [db.meta, db.formulations, db.formulationDrafts], async () => {

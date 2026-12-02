@@ -195,6 +195,6 @@ export function ContentContext(props: { name: string; content: Region; context: 
 }
 
 /** Two pieces of work side by side (desk) or a tab apart (narrow). */
-export function ParallelWorkspace(props: { name: string; regions: [Region, Region]; active?: string; onActiveChange?: (id: string) => void }) {
-  return <Regions name={props.name} layout="parallel" regions={props.regions} active={props.active} onActiveChange={props.onActiveChange} />;
+export function ParallelWorkspace(props: { name: string; regions: [Region, Region]; active?: string; onActiveChange?: (id: string) => void; minWidths?: [number, number] }) {
+  return <Regions name={props.name} layout="parallel" regions={props.regions} active={props.active} onActiveChange={props.onActiveChange} minWidths={props.minWidths} />;
 }

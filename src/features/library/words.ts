@@ -48,3 +48,33 @@ export function formatDate(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+/** Step cues (D129). Observations and hypotheses aren't cues: they go to the Journal. */
+export const CUE_TEXT: Record<'working' | 'ready' | 'watch', string> = {
+  working: 'Signs it’s working',
+  ready: 'Ready when',
+  watch: 'Watch out for',
+};
+
+/** How history describes a change (D128): a correction fixes the record, a revision changes the recipe. */
+export const CHANGE_KIND_LONG: Record<string, string> = {
+  initial: 'First adopted',
+  correction: 'Corrected (it was recorded wrongly)',
+  revision: 'Revised (the recipe changed)',
+  restore: 'Restored from an earlier revision',
+  import: 'Carried over from Mep',
+};
+
+export const SCALING_TEXT: Record<string, string> = {
+  default: 'Scales with the batch',
+  fixed: 'Same at any batch size',
+  adjust: 'Scales; adjust to taste',
+  'not-scalable': 'Can’t be scaled reliably',
+};
+
+export const BASIS_TEXT: Record<string, string> = {
+  none: 'Not recorded',
+  'as-listed': 'As listed',
+  'before-preparation': 'Weighed before preparing',
+  'after-preparation': 'Weighed after preparing',
+};
