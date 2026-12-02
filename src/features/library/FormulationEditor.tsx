@@ -30,38 +30,29 @@ import { useRoute } from 'preact-iso';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { notebook } from '../../app/notebook';
 import { AdoptionError, adoptDraft, type AdoptionRefusal } from '../../app/formulations/adopt';
-import { createIngredient, loadCulinaryData } from '../../data/culinary';
-import { editorView, targetName, type EditorView } from '../../data/development';
-import { beginDraft, discardDraft, draftOf, rebaseDraft, undoDiscard } from '../../data/drafts';
-import type { FormulationContent, FormulationRevision, IngredientLine, LineTarget, MethodStep, RevisionYield } from '../../domain/culinary/types';
+import { loadCulinaryData } from '../../data/culinary';
+import { editorView, type EditorView } from '../../data/development';
+import { beginDraft, discardDraft, draftOf, keptAlternatives, rebaseDraft, removeAlternative, restoreAlternative, switchToAlternative, undoDiscard } from '../../data/drafts';
+import type { FormulationContent, FormulationRevision, MethodStep, RevisionYield } from '../../domain/culinary/types';
 import {
   addCue,
-  addGroup,
   addGuidance,
-  addLines,
   addStep,
   blankContent,
   editCue,
   editGuidance,
   editStep,
-  moveLine,
   moveStep,
-  newLine,
   newStep,
   removeCue,
-  removeGroup,
   removeGuidance,
-  removeLine,
   removeStep,
-  renameGroup,
   splitStep,
-  updateLine,
   type GuidanceSection,
-  type LineFields,
 } from '../../domain/formulations/editing';
-import { readIngredientLine, readIngredientList, readStepParts, splitMethod, type Known } from '../../domain/formulations/reading';
+import { readStepParts, splitMethod, type Known } from '../../domain/formulations/reading';
 import { culinaryData, walkFormulation } from '../../domain/formulations/walk';
-import { composeLine, displayQuantity } from '../../domain/quantity/format';
+import { displayQuantity } from '../../domain/quantity/format';
 import { readLine } from '../../domain/quantity/read';
 import type { CueKind } from '../../domain/culinary/types';
 import { ParallelWorkspace } from '../../ui/compositions/Compositions';
@@ -71,9 +62,11 @@ import { Icon } from '../../ui/primitives/Icon';
 import { ConfirmDialog, Dialog } from '../../ui/primitives/Dialog';
 import { Notice, PageHeading } from '../../ui/primitives/Page';
 import { LineRows } from './PreparationPage';
+import { baseIndex, useRowKeys } from './editorRows';
+import { IngredientsEditor } from './IngredientEditor';
 import { GuidanceSections, MethodSteps } from './Reading';
 import { useDraft, type SaveStatus, type Working } from './useDraft';
-import { BASIS_TEXT, CUE_TEXT, SCALING_TEXT } from './words';
+import { CUE_TEXT } from './words';
 
 export function FormulationEditorScreen() {
   const { params } = useRoute();
@@ -97,12 +90,13 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: 'Draft saved · not adopted',
   failed: 'Save failed: your changes are still here',
   gone: 'This draft was adopted or discarded elsewhere',
+  elsewhere: 'Saved as this window’s version · not adopted',
 };
 
 function Editor({ view }: { view: EditorView }) {
   const [kitchenId] = useStored<string | null>('kitchen', null);
   const start = useMemo(() => startingPoint(view), []);
-  const draft = useDraft(view.formulation.id, { content: start.content, yield: start.yield }, { baseRevisionId: start.baseRevisionId, hasDraft: Boolean(view.draft) });
+  const draft = useDraft(view.formulation.id, { content: start.content, yield: start.yield }, { baseRevisionId: start.baseRevisionId, hasDraft: Boolean(view.draft), contentVersion: view.draft?.contentVersion ?? 0 });
   // The revision identity is judged against: the draft's base (or what the editor opened from).
   const [baseId, setBaseId] = useState(start.baseRevisionId);
   const base = view.draft ? view.base : baseId && view.head?.id === baseId ? view.head : null;
@@ -136,6 +130,7 @@ function Editor({ view }: { view: EditorView }) {
   const afterAdopt = async (number: number) => {
     const head = (await editorView(notebook, view.formulation.id))?.head ?? null;
     if (head) draft.reset({ content: structuredClone(head.content), yield: head.yield }, { exists: false, baseRevisionId: head.id });
+    setAlternativeMessage(null);
     setBaseId(head?.id ?? null);
     setAdopting(false);
     setMessage({ text: `Adopted as revision ${number}.`, href: recipeHref });
@@ -154,7 +149,7 @@ function Editor({ view }: { view: EditorView }) {
         await undoDiscard(notebook, view.formulation.id);
         const back = await draftOf(notebook, view.formulation.id);
         if (back) {
-          draft.reset({ content: back.content, yield: back.yield }, { exists: true, baseRevisionId: back.baseRevisionId });
+          draft.reset({ content: back.content, yield: back.yield }, { exists: true, baseRevisionId: back.baseRevisionId, contentVersion: back.contentVersion ?? 0 });
           setBaseId(back.baseRevisionId);
         }
         setMessage({ text: 'Draft brought back.' });
@@ -162,8 +157,82 @@ function Editor({ view }: { view: EditorView }) {
     });
   };
 
+  // D133: other windows' versions of this draft, kept; adoption waits until one remains.
+  const [alternativeMessage, setAlternativeMessage] = useState<{ text: string; undo?: () => Promise<void> } | null>(null);
+  const kept = keptAlternatives(view.draft);
+  const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const mineIsAlternative = kept.some((a) => a.sessionId === draft.sessionId);
+  const useVersion = async (sessionId: string | null) => {
+    await draft.flush();
+    // Make `sessionId`'s version the draft (null: the draft as it is); this window then edits it.
+    let version = view.draft?.contentVersion ?? 0;
+    if (sessionId) version = await switchToAlternative(notebook, view.formulation.id, sessionId, draft.sessionId);
+    const now = await draftOf(notebook, view.formulation.id);
+    if (now) draft.reset({ content: now.content, yield: now.yield }, { exists: true, baseRevisionId: now.baseRevisionId, contentVersion: sessionId ? version : (now.contentVersion ?? 0) });
+    setAlternativeMessage({ text: 'You’re now editing that version. The other one is still kept.' });
+  };
+  const versions = (view.draft && (kept.length > 0 || draft.status === 'elsewhere')) ? (
+    <section class="flow editor-versions" aria-labelledby="versions-heading">
+      <Notice tone="warning">
+        <strong id="versions-heading">This draft was also changed in another window.</strong> Every version is kept. Choose which to go on with; adopting waits until only one remains.
+      </Notice>
+      <ul class="link-list editor-versions__list" role="list">
+        <li class="cluster">
+          <span>
+            The draft{view.draft.contentSession === draft.sessionId && !mineIsAlternative ? ' (this window)' : ''} · saved {time(view.draft.updatedAt)}
+          </span>
+          {mineIsAlternative && (
+            <button type="button" class="button" data-variant="ghost" onClick={() => void useVersion(null)}>
+              Go on with this one instead
+            </button>
+          )}
+        </li>
+        {kept.map((alt) => (
+          <li key={alt.sessionId} class="cluster">
+            <span>
+              {alt.sessionId === draft.sessionId ? 'This window’s version' : 'Another window’s version'} · saved {time(alt.savedAt)}
+            </span>
+            <button type="button" class="button" data-variant="ghost" onClick={() => void useVersion(alt.sessionId)}>
+              Make it the draft
+            </button>
+            <button
+              type="button"
+              class="button"
+              data-variant="ghost"
+              onClick={async () => {
+                await removeAlternative(notebook, view.formulation.id, alt.sessionId);
+                setAlternativeMessage({ text: 'Version removed.', undo: () => restoreAlternative(notebook, view.formulation.id, alt.sessionId) });
+              }}
+            >
+              Remove<span class="visually-hidden"> {alt.sessionId === draft.sessionId ? 'this window’s version' : 'the other window’s version'}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
+
   const editor = (
     <div class="flow editor">
+      {versions}
+      {alternativeMessage && (
+        <Notice tone="success">
+          {alternativeMessage.text}{' '}
+          {alternativeMessage.undo && (
+            <button
+              type="button"
+              class="button"
+              data-variant="ghost"
+              onClick={async () => {
+                await alternativeMessage.undo!();
+                setAlternativeMessage({ text: 'Version brought back.' });
+              }}
+            >
+              Undo
+            </button>
+          )}
+        </Notice>
+      )}
       {baseMoved && (
         <Notice tone="warning">
           <strong>The recipe changed since this draft began.</strong> Compare them before adopting; nothing will be merged.{' '}
@@ -280,330 +349,13 @@ function Editor({ view }: { view: EditorView }) {
   );
 }
 
-// ─── Ingredients ──────────────────────────────────────────────────────────
+// ─── Shared ──────────────────────────────────────────────────────────────
 
 interface SectionProps {
   content: FormulationContent;
   change: (fn: (c: FormulationContent) => FormulationContent) => void;
   view: EditorView;
   base: FormulationRevision | null;
-}
-
-/** Each element's place in the base revision, for identity judgements. */
-function baseIndex(base: FormulationRevision | null) {
-  const lines = new Map<string, IngredientLine>();
-  const steps = new Map<string, MethodStep>();
-  for (const g of base?.content.groups ?? []) for (const l of g.lines) lines.set(l.id, l);
-  for (const s of base?.content.steps ?? []) steps.set(s.id, s);
-  return { lines, steps };
-}
-
-/** Stable keys for rows whose element id changes (a replaced line keeps its row, and focus). */
-function useRowKeys() {
-  const keys = useRef(new Map<string, string>());
-  return {
-    key: (id: string) => {
-      if (!keys.current.has(id)) keys.current.set(id, id);
-      return keys.current.get(id)!;
-    },
-    carry: (from: string, to: string) => {
-      if (from !== to) keys.current.set(to, keys.current.get(from) ?? from);
-    },
-  };
-}
-
-function lineText(line: IngredientLine, names: Record<string, string>): string {
-  const name = line.target.kind === 'unresolved' ? line.target.text : targetName(line.target, names);
-  return composeLine({ name, state: line.state || null, basis: line.basis, quantity: line.quantity, reference: null, uncertainties: [] });
-}
-
-function IngredientsEditor({ content, change, view, known, base }: SectionProps & { known: Known }) {
-  const rows = useRowKeys();
-  const inputs = useRef(new Map<string, HTMLInputElement>());
-  const [focusKey, setFocusKey] = useState<string | null>(null);
-  const [paste, setPaste] = useState('');
-  const index = baseIndex(base);
-  const flat = content.groups.flatMap((g) => g.lines.map((l) => ({ group: g, line: l })));
-
-  useEffect(() => {
-    if (focusKey) inputs.current.get(focusKey)?.focus();
-    setFocusKey(null);
-  }, [focusKey]);
-
-  const commit = (line: IngredientLine, text: string) => {
-    const fields = readIngredientLine(text, known, view.preparation.id);
-    const current = line.target;
-    // The same record as now: keep its product or pin.
-    const sameRecord =
-      (current.kind === 'ingredient' && fields.target.kind === 'ingredient' && current.ingredientId === fields.target.ingredientId) ||
-      (current.kind === 'preparation' && fields.target.kind === 'preparation' && current.preparationId === fields.target.preparationId);
-    const changes: Partial<LineFields> = {
-      target: sameRecord ? current : fields.target,
-      quantity: fields.quantity,
-      state: fields.state,
-      uncertainties: fields.uncertainties,
-      ...(fields.basis ? { basis: fields.basis } : {}),
-    };
-    const against: LineTarget | null = index.lines.get(line.id)?.target ?? null;
-    change((c) => {
-      const next = updateLine(c, line.id, changes, undefined, against);
-      const position = flat.findIndex((f) => f.line.id === line.id);
-      const after = next.groups.flatMap((g) => g.lines)[position];
-      if (after) rows.carry(line.id, after.id);
-      return next;
-    });
-  };
-
-  const addEmpty = (groupId: string, at?: number) => {
-    const line = newLine(readIngredientLine('', known));
-    change((c) => addLines(c, groupId, [line], at));
-    setFocusKey(rows.key(line.id));
-  };
-
-  const move = (from: number, to: number) => {
-    const target = flat[to];
-    const source = flat[from];
-    if (!source || !target) return;
-    const inGroup = target.group.lines.findIndex((l) => l.id === target.line.id);
-    change((c) => moveLine(c, source.line.id, target.group.id, inGroup));
-    setFocusKey(rows.key(source.line.id));
-  };
-
-  return (
-    <section class="flow editor-section" id="ingredients" aria-labelledby="edit-ingredients">
-      <h2 id="edit-ingredients" class="section-label">
-        Ingredients
-      </h2>
-      {content.groups.map((group, groupIndex) => (
-        <div key={group.id} class="flow editor-group">
-          {(content.groups.length > 1 || group.name) && (
-            <div class="editor-group__head cluster">
-              <label class="visually-hidden" for={`group-${group.id}`}>
-                Group name
-              </label>
-              <input
-                id={`group-${group.id}`}
-                class="input editor-group__name"
-                value={group.name ?? ''}
-                placeholder={groupIndex === 0 ? 'Main ingredients' : 'Group name, for example Filling'}
-                onInput={(e) => {
-                  const value = (e.currentTarget as HTMLInputElement).value;
-                  change((c) => renameGroup(c, group.id, value));
-                }}
-              />
-              {content.groups.length > 1 && (
-                <button type="button" class="button" data-variant="ghost" onClick={() => change((c) => removeGroup(c, group.id))}>
-                  Remove group<span class="visually-hidden"> {group.name ?? groupIndex + 1} (its lines stay)</span>
-                </button>
-              )}
-            </div>
-          )}
-          <ul class="editor-lines" role="list">
-            {group.lines.map((line) => {
-              const position = flat.findIndex((f) => f.line.id === line.id);
-              return (
-                <LineEditor
-                  key={rows.key(line.id)}
-                  line={line}
-                  text={lineText(line, view.names)}
-                  view={view}
-                  inputRef={(el) => void (el ? inputs.current.set(rows.key(line.id), el) : inputs.current.delete(rows.key(line.id)))}
-                  onText={(text) => commit(line, text)}
-                  onLeave={(text) => {
-                    if (!text.trim()) change((c) => removeLine(c, line.id));
-                  }}
-                  onChange={(changes) => change((c) => updateLine(c, line.id, changes, undefined, index.lines.get(line.id)?.target ?? null))}
-                  onEnter={() => {
-                    const next = flat[position + 1];
-                    if (next && next.group.id === group.id) setFocusKey(rows.key(next.line.id));
-                    else addEmpty(group.id, group.lines.length);
-                  }}
-                  onArrow={(delta) => {
-                    const next = flat[position + delta];
-                    if (next) setFocusKey(rows.key(next.line.id));
-                  }}
-                  onMove={(delta) => move(position, position + delta)}
-                  onRemove={() => change((c) => removeLine(c, line.id))}
-                  canMoveUp={position > 0}
-                  canMoveDown={position < flat.length - 1}
-                  onCreateIngredient={async (name) => {
-                    const id = await createIngredient(notebook, name);
-                    change((c) => updateLine(c, line.id, { target: { kind: 'ingredient', ingredientId: id, productId: null } }, undefined, index.lines.get(line.id)?.target ?? null));
-                  }}
-                />
-              );
-            })}
-          </ul>
-          <p class="cluster">
-            <button type="button" class="button" onClick={() => addEmpty(group.id)}>
-              Add a line{content.groups.length > 1 && group.name ? ` to ${group.name}` : ''}
-            </button>
-          </p>
-        </div>
-      ))}
-      <p class="cluster">
-        <button type="button" class="button" data-variant="ghost" onClick={() => change((c) => addGroup(c, ''))}>
-          Add a group
-        </button>
-      </p>
-      <details class="editor-paste">
-        <summary>Paste several lines</summary>
-        <div class="flow">
-          <label for="paste-lines">One ingredient per line, as written. Anything Gus can’t link stays as you wrote it.</label>
-          <textarea id="paste-lines" class="input" rows={5} value={paste} onInput={(e) => setPaste((e.currentTarget as HTMLTextAreaElement).value)} />
-          <p>
-            <button
-              type="button"
-              class="button"
-              disabled={!paste.trim()}
-              onClick={() => {
-                const lines = readIngredientList(paste, known, view.preparation.id).map((fields) => newLine(fields));
-                change((c) => addLines(c, c.groups[c.groups.length - 1]!.id, lines));
-                setPaste('');
-              }}
-            >
-              Add these lines
-            </button>
-          </p>
-        </div>
-      </details>
-    </section>
-  );
-}
-
-function LineEditor(props: {
-  line: IngredientLine;
-  text: string;
-  view: EditorView;
-  inputRef: (el: HTMLInputElement | null) => void;
-  onText: (text: string) => void;
-  onLeave: (text: string) => void;
-  onChange: (changes: Partial<LineFields>) => void;
-  onEnter: () => void;
-  onArrow: (delta: number) => void;
-  onMove: (delta: number) => void;
-  onRemove: () => void;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  onCreateIngredient: (name: string) => Promise<void>;
-}) {
-  const { line, view } = props;
-  // While the chef types, the row shows exactly what they typed; afterwards, Gus's tidy text.
-  const [typing, setTyping] = useState<string | null>(null);
-  const t = line.target;
-  const id = `line-${line.id}`;
-  const linked =
-    t.kind === 'ingredient' ? (
-      <>Ingredient: {targetName(t, view.names)}</>
-    ) : t.kind === 'preparation' ? (
-      <>
-        Preparation: {targetName(t, view.names)} ·{' '}
-        {t.formulationId ? `always ${view.formulationsByPreparation[t.preparationId]?.find((f) => f.id === t.formulationId)?.label ?? 'one formulation'}` : 'the one in force'}
-      </>
-    ) : t.text ? (
-      <>Not linked to an ingredient yet</>
-    ) : null;
-  const quantity = displayQuantity({ name: '', state: null, basis: null, quantity: line.quantity, reference: null, uncertainties: [] });
-
-  return (
-    <li class="editor-line">
-      <label class="visually-hidden" for={id}>
-        Ingredient line
-      </label>
-      <input
-        id={id}
-        ref={props.inputRef}
-        class="input editor-line__text"
-        value={typing ?? props.text}
-        placeholder="200g butter, diced"
-        autocomplete="off"
-        onFocus={() => setTyping(props.text)}
-        onInput={(e) => {
-          const value = (e.currentTarget as HTMLInputElement).value;
-          setTyping(value);
-          props.onText(value);
-        }}
-        onBlur={(e) => {
-          setTyping(null);
-          props.onLeave((e.currentTarget as HTMLInputElement).value);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            props.onEnter();
-          } else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            props.onArrow(1);
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            props.onArrow(-1);
-          }
-        }}
-      />
-      {linked && (
-        <p class="editor-line__reading">
-          {linked}
-          {line.quantity.value.kind !== 'unknown' ? ` · ${quantity}` : ' · quantity not recorded'}
-          {t.kind === 'unresolved' && t.text && (
-            <button type="button" class="button editor-line__add" data-variant="ghost" onClick={() => void props.onCreateIngredient(t.text)}>
-              Add “{t.text}” as an ingredient
-            </button>
-          )}
-        </p>
-      )}
-      <details class="editor-line__more">
-        <summary>
-          More<span class="visually-hidden"> about this line</span>
-        </summary>
-        <div class="editor-line__options">
-          <label>
-            Scaling
-            <select class="select" value={line.scaling ?? 'default'} onChange={(e) => props.onChange({ scaling: ((e.currentTarget as HTMLSelectElement).value === 'default' ? null : (e.currentTarget as HTMLSelectElement).value) as LineFields['scaling'] })}>
-              {Object.entries(SCALING_TEXT).map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Weighed
-            <select class="select" value={line.basis ?? 'none'} onChange={(e) => props.onChange({ basis: ((e.currentTarget as HTMLSelectElement).value === 'none' ? null : (e.currentTarget as HTMLSelectElement).value) as LineFields['basis'] })}>
-              {Object.entries(BASIS_TEXT).map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
-              ))}
-            </select>
-          </label>
-          {t.kind === 'preparation' && (
-            <label>
-              Which formulation
-              <select class="select" value={t.formulationId ?? ''} onChange={(e) => props.onChange({ target: { ...t, formulationId: (e.currentTarget as HTMLSelectElement).value || null } })}>
-                <option value="">The one in force (follows the kitchen)</option>
-                {(view.formulationsByPreparation[t.preparationId] ?? []).map((f) => (
-                  <option key={f.id} value={f.id}>
-                    Always {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div class="cluster">
-            <button type="button" class="button" data-variant="ghost" disabled={!props.canMoveUp} onClick={() => props.onMove(-1)}>
-              Up
-            </button>
-            <button type="button" class="button" data-variant="ghost" disabled={!props.canMoveDown} onClick={() => props.onMove(1)}>
-              Down
-            </button>
-            <button type="button" class="button" data-variant="ghost" onClick={props.onRemove}>
-              Remove line
-            </button>
-          </div>
-        </div>
-      </details>
-    </li>
-  );
 }
 
 // ─── Method ───────────────────────────────────────────────────────────────
@@ -775,7 +527,7 @@ function StepEditor(props: {
       ))}
       <details class="editor-line__more">
         <summary>
-          Cues and more<span class="visually-hidden"> for step {props.number}</span>
+          Cues, move or split<span class="visually-hidden"> step {props.number}</span>
         </summary>
         <div class="flow editor-line__options">
           <p class="text-muted">What to look for while doing it. Personal observations and hypotheses belong in the Journal.</p>

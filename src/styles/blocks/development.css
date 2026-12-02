@@ -81,7 +81,6 @@
   --flow-space: var(--space-xs);
 }
 
-.editor-lines,
 .editor-steps {
   display: grid;
   gap: var(--space-2xs);
@@ -90,7 +89,6 @@
   list-style: none;
 }
 
-.editor-line,
 .editor-step {
   display: grid;
   gap: var(--space-3xs);
@@ -98,18 +96,173 @@
   border-block-end: 1px solid var(--color-rule);
 }
 
-.editor-line__text {
-  inline-size: 100%;
+/* ---------- Ingredient rows (S2.1): one compact row each, like a notebook ---------- */
+
+.editor-section#ingredients {
+  container: ingredients / inline-size;
 }
 
-.editor-line__reading {
-  display: flex;
-  flex-wrap: wrap;
+.editor-lines {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-line {
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.editor-line[data-ready='true'] {
+  border-block-end: none;
+}
+
+/* Input, then the quiet reading, then Details: one line when there's room; the reading
+   wraps under the input when there isn't (narrow screens, large text). */
+.editor-line__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'text details' 'reading reading';
   align-items: center;
-  gap: 0 var(--space-2xs);
+  column-gap: var(--space-3xs);
+  padding-block: 0 3px;
+}
+
+@container ingredients (min-width: 34rem) {
+  .editor-line__row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    grid-template-areas: 'text reading details';
+  }
+}
+
+.editor-line__text {
+  grid-area: text;
+  inline-size: 100%;
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.editor-line__text:hover {
+  border-color: var(--color-border);
+}
+
+.editor-line__text:focus {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-raised);
+}
+
+.editor-line[data-ready='true'] .editor-line__text {
+  border-color: var(--color-border);
+  border-style: dashed;
+}
+
+.editor-line__summary {
+  grid-area: reading;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+  margin: -0.15em 0 0;
+  padding-inline: var(--space-2xs);
+  font-size: var(--step--1);
+  line-height: 1.25;
+  color: var(--color-text-muted);
+}
+
+.editor-line__reading-text {
+  min-inline-size: 0;
+}
+
+/* One line beside the input only where there's room (measured in rem, so larger text
+   falls back to the wrapped layout and nothing is hidden). */
+@container ingredients (min-width: 34rem) {
+  .editor-line__reading-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+
+.editor-line__unlinked {
+  flex: none;
+  padding: 0 0.45em;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  font-size: 0.92em;
+  font-weight: var(--weight-medium);
+}
+
+.editor-line__details {
+  grid-area: details;
+  inline-size: var(--tap);
+  padding: 0;
+  justify-content: center;
+}
+
+.editor-line__options {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-block: var(--space-3xs) var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+
+.editor-detail {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+.editor-detail__label {
+  font-weight: var(--weight-semibold);
+}
+
+.editor-detail__hint {
   margin: 0;
   font-size: var(--step--1);
   color: var(--color-text-muted);
+}
+
+.editor-detail.cluster > .input {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+
+.editor-section__foot {
+  gap: var(--space-2xs);
+}
+
+.review-list {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list > li {
+  padding-block-end: var(--space-s);
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.editor-versions__list > li {
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* Names and controls never break with hyphens (S2.1). */
+:is(.editor, .record--preview, .recipe-line__what, .record__name, .review-list, .editor-bar) {
+  hyphens: manual;
+}
+
+.recipe-line__qualifier {
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
 .editor-line__more > summary {
@@ -121,18 +274,14 @@
   cursor: pointer;
 }
 
-.editor-line__options {
-  display: grid;
-  gap: var(--space-2xs);
-  padding: var(--space-xs);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-sunken);
-}
-
-.editor-line__options > label {
-  display: grid;
-  gap: var(--space-3xs);
+.editor-line__reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2xs);
+  margin: 0;
   font-size: var(--step--1);
+  color: var(--color-text-muted);
 }
 
 .editor-step__number {
@@ -412,4 +561,26 @@ p.compare-pick {
 .compare__basis > .button {
   padding-inline: var(--space-3xs);
   font-size: var(--step--1);
+}
+
+/* A focused field is never left under the draft bar: scrolling into view keeps clear of it. */
+main:has(.editor-screen) {
+  scroll-padding-block-end: calc(var(--tap) * 2.5);
+}
+
+/* The draft bar sits close to the bottom edge, inside the shell's bottom padding
+   (sticky positions stop at the scroller's padding otherwise, wasting a row's height). */
+.editor-bar {
+  inset-block-end: calc(var(--space-2xs) - var(--space-xl));
+}
+
+@media (min-width: 56.25em) {
+  .editor-bar {
+    inset-block-end: calc(var(--space-s) - var(--space-2xl));
+  }
+}
+
+/* Room for the focus ring (3 px offset + 3 px) inside a region that scrolls on its own. */
+.editor-line__row {
+  padding-inline-end: 6px;
 }

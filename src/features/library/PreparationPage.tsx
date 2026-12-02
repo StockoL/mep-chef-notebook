@@ -72,7 +72,8 @@ export function LineRows({ lines, names, depth = 0 }: { lines: readonly WalkedLi
         const name = t.kind === 'unresolved' ? t.text || 'Not linked to an ingredient' : (names[t.kind === 'ingredient' ? t.ingredientId : t.preparationId] ?? 'Missing');
         const href = t.kind === 'ingredient' ? `/library/ingredient/${t.ingredientId}` : t.kind === 'preparation' ? `/library/preparation/${t.preparationId}` : null;
         const note = walked.unscaled ? UNSCALED_TEXT[walked.unscaled] : walked.working.note ? SCALE_NOTE_TEXT[walked.working.note] : '';
-        const uncertain = walked.line.uncertainties.some((u) => u.kind === 'ambiguous-basis') ? 'weighed before or after? not recorded' : '';
+        // Asked only while open: a chosen "amount measured" answers it (S2.1).
+        const uncertain = walked.line.basis === null && walked.line.uncertainties.some((u) => u.kind === 'ambiguous-basis') ? 'measured before or after preparing? not recorded' : '';
         const nested = walked.nested;
         return (
           <li key={walked.path.join('/')} class="recipe-line" data-depth={depth}>
@@ -81,6 +82,7 @@ export function LineRows({ lines, names, depth = 0 }: { lines: readonly WalkedLi
             </span>
             <span class="recipe-line__what">
               {href ? <a href={href}>{name}</a> : <span>{name}</span>}
+              {walked.line.qualifier && <span class="recipe-line__qualifier">, {walked.line.qualifier}</span>}
               {walked.line.state && <span class="recipe-line__state">, {walked.line.state}</span>}
               {[note, uncertain].filter(Boolean).map((n) => (
                 <span key={n} class="recipe-line__note">

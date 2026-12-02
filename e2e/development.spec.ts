@@ -19,6 +19,8 @@ async function importFixture(page: Page) {
 }
 
 const status = (page: Page) => page.locator('.editor-bar__status');
+/** Ingredient rows that are content (the always-ready row isn't). */
+const ingredientInputs = (page: Page) => page.locator('.editor-line:not([data-ready]) .editor-line__text');
 
 test.describe('formulation development (S2)', () => {
   test('a new preparation: workplace question, keyboard entry, a draft that survives reload, Escape never discards, first adoption', async ({ page }, info) => {
@@ -36,7 +38,7 @@ test.describe('formulation development (S2)', () => {
     await expect(status(page)).toHaveText('Draft saved · not adopted');
 
     // Keyboard entry: type, Enter for the next line.
-    await page.getByRole('button', { name: 'Add a line' }).click();
+    await page.getByLabel('New ingredient').click();
     await page.keyboard.type('500g onions, sliced');
     await page.keyboard.press('Enter');
     await page.keyboard.type('1l sunflower oil');
@@ -48,16 +50,16 @@ test.describe('formulation development (S2)', () => {
 
     // The preview reads it as the recipe will; unknown names stay unlinked, never invented.
     await expect(page.getByRole('region', { name: 'How it reads' }).getByRole('list', { name: 'Ingredients' })).toContainText('500g');
-    await expect(page.getByText('Not linked to an ingredient yet').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: '3 not linked yet · Review' })).toBeVisible();
 
     // Escape never discards.
     await page.keyboard.press('Escape');
-    await expect(page.getByLabel('Ingredient line')).toHaveCount(3);
+    await expect(ingredientInputs(page)).toHaveCount(3);
 
     // Survives a reload (and the editor is where Gus resumes).
     await page.reload();
-    await expect(page.getByLabel('Ingredient line')).toHaveCount(3);
-    await expect(page.getByLabel('Ingredient line').first()).toHaveValue(/onions/);
+    await expect(ingredientInputs(page)).toHaveCount(3);
+    await expect(ingredientInputs(page).first()).toHaveValue(/onions/);
     await expect(status(page)).toHaveText('Draft saved · not adopted');
     await expectNoAxeViolations(page, 'editor, desk');
 
@@ -87,7 +89,7 @@ test.describe('formulation development (S2)', () => {
     await page.getByRole('link', { name: 'Edit', exact: true }).click();
     await expect(status(page)).toHaveText('No changes yet');
 
-    const first = page.getByLabel('Ingredient line').first();
+    const first = ingredientInputs(page).first();
     const before = await first.inputValue();
     await first.fill(before.replace(/\d+/, (n) => String(Number(n) + 5)));
     await first.blur();
@@ -98,7 +100,7 @@ test.describe('formulation development (S2)', () => {
     await page.getByRole('tab', { name: 'How it reads' }).click();
     await expect(page.getByRole('tabpanel', { name: 'How it reads' })).toBeVisible();
     await page.getByRole('tab', { name: 'Edit' }).click();
-    await expect(page.getByLabel('Ingredient line').first()).toHaveValue(new RegExp(String(Number(/\d+/.exec(before)![0]) + 5)));
+    await expect(ingredientInputs(page).first()).toHaveValue(new RegExp(String(Number(/\d+/.exec(before)![0]) + 5)));
 
     await page.getByRole('button', { name: 'Adopt…' }).click();
     const adopt = page.getByRole('dialog', { name: 'Adopt this draft?' });
@@ -118,7 +120,7 @@ test.describe('formulation development (S2)', () => {
     await openApp(page, '/library');
     await page.getByRole('list', { name: 'Preparations' }).getByRole('link', { name: /Romesco sauce/ }).click();
     await page.getByRole('link', { name: 'Edit', exact: true }).click();
-    const first = page.getByLabel('Ingredient line').first();
+    const first = ingredientInputs(page).first();
     const before = await first.inputValue();
     const amount = Number(/\d+/.exec(before)![0]);
     await first.fill(before.replace(/\d+/, String(amount * 2)));
@@ -141,7 +143,7 @@ test.describe('formulation development (S2)', () => {
     await expect(page.getByText('Draft discarded.')).toBeVisible();
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByText('Draft brought back.')).toBeVisible();
-    await expect(page.getByLabel('Ingredient line').first()).toHaveValue(new RegExp(String(amount * 2)));
+    await expect(ingredientInputs(page).first()).toHaveValue(new RegExp(String(amount * 2)));
   });
 
   test('every control in the editor and its dialogs is at least 48 px, and axe is clean', async ({ page }, info) => {
@@ -151,6 +153,7 @@ test.describe('formulation development (S2)', () => {
     await page.getByRole('link', { name: 'Edit', exact: true }).click();
     await expect(status(page)).toHaveText('No changes yet');
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    await page.getByRole('button', { name: /^Details for / }).first().click();
     // Measured once entrances have settled: a dialog arrives slightly scaled, and boxes include transforms.
     const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const small = () =>
@@ -167,7 +170,7 @@ test.describe('formulation development (S2)', () => {
     await expectNoAxeViolations(page, `editor ${info.project.name}`);
     await expectNoHorizontalOverflow(page, `editor with everything open ${info.project.name}`);
 
-    const first = page.getByLabel('Ingredient line').first();
+    const first = ingredientInputs(page).first();
     await first.fill(`${await first.inputValue()} `);
     await first.press('Tab');
     await page.getByRole('button', { name: 'Adopt…' }).click();

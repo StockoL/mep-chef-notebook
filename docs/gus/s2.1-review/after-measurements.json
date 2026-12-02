@@ -1,0 +1,41 @@
+{
+  "tag": "after",
+  "viewport": "1400×900",
+  "textSize": "default",
+  "beurreBlanc": {
+    "rows": 7,
+    "visible": 7,
+    "rowHeight": {
+      "min": 68.828125,
+      "max": 87.9375,
+      "mean": 71.55803571428571
+    },
+    "ingredientsSectionHeight": 711.8125,
+    "unresolvedOffers": 0,
+    "unlinkedMarkers": 7,
+    "populatedEntries": 7,
+    "extraKeys": 6,
+    "lines": [
+      "50ml white wine vinegar",
+      "50ml dry white wine",
+      "2 large shallots, finely chopped",
+      "1 tbsp double cream",
+      "salted butter, cubed and left to soften at room temperature 200g",
+      "salt and white pepper, to taste",
+      "lemon juice, a squeeze"
+    ]
+  },
+  "long": {
+    "rows": 24,
+    "visible": 10,
+    "rowHeight": {
+      "min": 68.828125,
+      "max": 68.828125,
+      "mean": 68.828125
+    },
+    "ingredientsSectionHeight": 2132.28125,
+    "unresolvedOffers": 0,
+    "unlinkedMarkers": 23,
+    "populatedEntries": 24
+  }
+}

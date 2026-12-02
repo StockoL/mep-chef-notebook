@@ -13,6 +13,7 @@ const PATHS = {
   back: 'M15 6l-6 6 6 6',
   search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4 4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  more: 'M4.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M16.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0',
 } as const;
 
 export type IconName = keyof typeof PATHS;

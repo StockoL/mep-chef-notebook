@@ -72,9 +72,10 @@ export const SCALING_TEXT: Record<string, string> = {
   'not-scalable': 'Can’t be scaled reliably',
 };
 
+/** When a measured amount was measured (S2.1: plain culinary words; never asked of counts). */
 export const BASIS_TEXT: Record<string, string> = {
   none: 'Not recorded',
-  'as-listed': 'As listed',
-  'before-preparation': 'Weighed before preparing',
-  'after-preparation': 'Weighed after preparing',
+  'as-listed': 'As written',
+  'before-preparation': 'Before preparing',
+  'after-preparation': 'After preparing',
 };

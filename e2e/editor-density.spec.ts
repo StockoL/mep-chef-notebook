@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { openApp } from './helpers';
+import { BEURRE_BLANC, LONG_RECIPE } from './recipes';
 
 /**
  * S2.1 measurements of the ingredient editor (opt-in, like design-shots):
@@ -11,43 +12,6 @@ import { openApp } from './helpers';
  */
 const OUT = process.env.SHOTS;
 const TAG = process.env.SHOTS_TAG ?? 'run';
-
-export const BEURRE_BLANC = [
-  '50ml white wine vinegar',
-  '50ml dry white wine',
-  '2 large shallots, finely chopped',
-  '1 tbsp double cream',
-  ' salted butter, cubed and left to soften at room temperature 200g ',
-  'salt and white pepper, to taste',
-  'lemon juice, a squeeze',
-];
-
-export const LONG_RECIPE = [
-  '500g dried haricot beans, soaked overnight',
-  '2 onions, halved',
-  '1 carrot, peeled',
-  '1 celery stick',
-  '1 head of garlic, halved',
-  '2 bay leaves',
-  '4 sprigs thyme',
-  '300g smoked pork belly, in one piece',
-  '4 duck legs, confit',
-  '6 Toulouse sausages',
-  '2 tbsp duck fat',
-  '1 onion, finely diced',
-  '4 garlic cloves, crushed',
-  '2 tbsp tomato purée',
-  '400g tin chopped tomatoes',
-  '200ml dry white wine',
-  '1l chicken stock',
-  '1 tsp black peppercorns',
-  '2 cloves',
-  '100g fresh breadcrumbs',
-  '20g flat-leaf parsley, chopped',
-  '1 lemon, zested',
-  'salt, to taste',
-  'pepper, to taste',
-];
 
 async function newPreparation(page: Page, name: string) {
   await openApp(page, '/library');
@@ -66,7 +30,7 @@ async function measure(page: Page) {
     const main = document.getElementById('main')!.getBoundingClientRect();
     const bar = document.querySelector('.editor-bar')?.getBoundingClientRect();
     const bottom = Math.min(main.bottom, bar ? bar.top : main.bottom);
-    const rows = [...document.querySelectorAll<HTMLElement>('.editor-line')].map((el) => el.getBoundingClientRect());
+    const rows = [...document.querySelectorAll<HTMLElement>('.editor-line:not([data-ready])')].map((el) => el.getBoundingClientRect());
     const heights = rows.map((r) => r.height);
     return {
       rows: rows.length,
@@ -74,6 +38,8 @@ async function measure(page: Page) {
       rowHeight: { min: Math.min(...heights), max: Math.max(...heights), mean: heights.reduce((a, b) => a + b, 0) / heights.length },
       ingredientsSectionHeight: document.getElementById('ingredients')!.getBoundingClientRect().height,
       unresolvedOffers: document.querySelectorAll('.editor-line__add').length,
+      unlinkedMarkers: document.querySelectorAll('.editor-line__unlinked').length,
+      populatedEntries: [...document.querySelectorAll<HTMLInputElement>('.editor-line:not([data-ready]) .editor-line__text')].filter((i) => i.value.trim()).length,
     };
   });
 }
@@ -91,10 +57,15 @@ test.describe('editor density (S2.1 measurement)', () => {
     // Keyboard-only: count keystrokes that aren't the text itself.
     await newPreparation(page, 'Beurre blanc');
     let extraKeys = 0;
-    const addButton = page.getByRole('button', { name: /^Add (a line|ingredient)/ }).first();
-    await addButton.focus();
-    await page.keyboard.press('Enter');
-    extraKeys += 1;
+    // Before S2.1: a button to press first. After: the always-ready row, so nothing to press.
+    const addButton = page.getByRole('button', { name: /^Add a line/ });
+    if (await addButton.count()) {
+      await addButton.first().focus();
+      await page.keyboard.press('Enter');
+      extraKeys += 1;
+    } else {
+      await page.getByLabel('New ingredient').first().focus();
+    }
     for (const [i, line] of BEURRE_BLANC.entries()) {
       await page.keyboard.type(line);
       if (i < BEURRE_BLANC.length - 1) {
@@ -104,11 +75,11 @@ test.describe('editor density (S2.1 measurement)', () => {
     }
     await page.keyboard.press('Tab');
     await expect(page.locator('.editor-bar__status')).toHaveText(/saved/i);
-    results.beurreBlanc = { ...(await measure(page)), extraKeys, lines: await page.getByLabel(/Ingredient line|Ingredient/).evaluateAll((els) => els.filter((e) => e instanceof HTMLInputElement).map((e) => (e as HTMLInputElement).value)) };
+    results.beurreBlanc = { ...(await measure(page)), extraKeys, lines: await page.locator('.editor-line:not([data-ready]) .editor-line__text').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value)) };
     await page.screenshot({ path: join(OUT!, `${TAG}-beurre-blanc.png`) });
 
     await newPreparation(page, 'Cassoulet (synthetic)');
-    await page.getByText('Paste several lines').click();
+    await page.getByText(/^Paste (several lines|a list)$/).click();
     await page.getByLabel(/One ingredient per line/).fill(LONG_RECIPE.join('\n'));
     await page.getByRole('button', { name: /^Add these/ }).click();
     await expect(page.locator('.editor-bar__status')).toHaveText(/saved/i);
