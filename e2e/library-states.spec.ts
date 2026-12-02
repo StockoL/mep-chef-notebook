@@ -53,8 +53,9 @@ test.describe('recipes that can be read but are not in force', () => {
     // An idea: adopted in Mep, so it can be chosen deliberately, but never by default.
     await openPreparation(page, 'Smoked tomato');
     await expect(page.getByText('none can be used here automatically')).toBeVisible();
-    await expect(page.getByText('Mep used this one here; that’s only a suggestion.')).toBeVisible();
-    await expect(page.getByText(/Recorded in Mep as an idea/)).toBeVisible();
+    await expect(page.getByText('Not in force in Example Kitchen.')).toBeVisible();
+    await expect(page.getByText('Mep used this one here: a suggestion, not a choice.')).toBeVisible();
+    await expect(page.getByText(/recorded in Mep as an idea/i)).toBeVisible();
     await expect(page.getByText(/current, carried over from Mep/)).toBeVisible();
     await page.getByRole('button', { name: 'Use this one in Example Kitchen' }).click();
     await expect(page.getByText('In force in Example Kitchen from now on.')).toBeVisible();

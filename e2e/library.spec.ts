@@ -24,8 +24,8 @@ test.describe('Library reading after a Mep import (S1)', () => {
     // The kitchen came from Mep's "place"; the kitchen's formulation is in force there.
     // On a phone the list (and its kitchen picker) is hidden while a record is open; its value still holds.
     await expect(page.locator('#kitchen-choice')).toHaveValue(/.+/);
-    await expect(page.getByText(/In force in Example Kitchen/)).toBeVisible();
-    await expect(page.getByText(/Recorded in Mep as a house recipe/)).toBeVisible();
+    await expect(page.locator('.record__summary')).toContainText('In force in Example Kitchen');
+    await expect(page.getByText(/recorded in Mep as a house recipe/i).first()).toBeVisible();
 
     // Working quantities.
     const ingredients = page.getByRole('list', { name: 'Ingredients' });
@@ -88,10 +88,10 @@ test.describe('Library reading after a Mep import (S1)', () => {
     await expectNoHorizontalOverflow(page, `${prepHref} at 200%`);
   });
 
-  test('every control on a recipe page is at least 48 px tall, in Current S1 and A′', async ({ page }) => {
+  test('every control on a recipe page is at least 48 px tall', async ({ page }) => {
     await importFixture(page);
-    for (const preview of ['current', 'a2']) {
-      await openApp(page, `/library?preview=${preview}`);
+    {
+      await openApp(page, '/library');
       await page.getByRole('list', { name: 'Preparations' }).getByRole('link', { name: /Romesco sauce/ }).click();
       await expect(page.getByRole('heading', { level: 2, name: 'Romesco sauce' })).toBeVisible();
       const small = await page.evaluate(() =>
@@ -102,7 +102,7 @@ test.describe('Library reading after a Mep import (S1)', () => {
           .filter(({ box }) => box.height < 47.99)
           .map(({ name, box }) => `${name}: ${box.height.toFixed(2)} px`),
       );
-      expect(small, preview).toEqual([]);
+      expect(small).toEqual([]);
     }
   });
 });
