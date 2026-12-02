@@ -126,6 +126,7 @@ Status colours are unchanged (ramp-derived). The action colour marks the one dec
 **Collection and detail (the Library)**:
 - The list and the open record sit side by side only when **both fit**: the list at least **15 rem**, the record at least **40 rem**. That's 34 rem of recipe, plus about 4.25 rem of record padding, plus about 1.6 rem of gap; 55 rem of composition width in all.
 - Below that, even on a wide screen, the list **folds away** while a record is open. "Back to library" returns to it with its search, list, kitchen and scroll position intact.
+- **Every return path** keeps the place: history back and forward (iOS swipe-back), and "Back to …". Positions are kept per screen and restored before paint, while going forward starts at the top (`src/ui/scrollMemory.ts`).
 - Measured on the composition itself (`Compositions.tsx`, `minWidths`), in rem, so larger text folds sooner.
 - At the default text size this means:
   - 960 × 600 landscape folds;

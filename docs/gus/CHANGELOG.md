@@ -123,3 +123,10 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 
   The safe-area screen diagnostics are kept.
 - **Tests**: `e2e/design.spec.ts` covers composition, latency, reduced motion, focus, compact tablets with Library state restoration, and axe at six sizes. Opt-in screenshots: `e2e/design-shots.spec.ts`; final set in `docs/gus/s1-final/`.
+
+### S1 fix: Library continuity on return (2 Dec 2026)
+
+- **Defect** (found on the iPhone): returning to the Library (swipe-back, history, "Back to library") put the list back at the top.
+- **Fix**: `ui/scrollMemory.ts`. A return restores the screen's position before paint; going forward still starts at the top; the focused heading no longer scrolls the page.
+- **Regression journey**: `e2e/continuity.spec.ts`.
+- **Testing tools journey**: its waits now name their steps, after one unattributed intermittent failure.

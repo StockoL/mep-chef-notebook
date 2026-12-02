@@ -348,3 +348,7 @@ Testing origin, installed PWA. "Built from" must be the latest deployed commit. 
 | F-12 | VoiceOver: wordmark read as "Gus"; formulation list, badge and the "Not in force" notice read sensibly | Screen reader on the new composition |
 
 **Compact tablets**: physical verification is outstanding (no device). Emulated results are in §8 and the S1 report, addendum 5.
+
+**F-13 (navigation continuity defect, added 2 Dec 2026)**: in the Library, switch to Ingredients, type a letter in the search, scroll well down the list, and open an ingredient. Return with the **iOS swipe-back gesture**: the list is where it was, with the same search, list and kitchen, and with no visible jump to the top first. Repeat with **Back to library**, and with swipe-back after opening a recipe from Preparations. Required before the defect is closed.
+
+**Status at 2 Dec 2026**: the consolidation was accepted on the reported evidence. **Pending**: F-1 to F-12 on the new build (it supersedes 766d751), F-13, and the safe-area readings (§6). The compact Android tablet is outstanding and not a prerequisite for S1.
