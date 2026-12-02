@@ -156,6 +156,10 @@ Organised in four strands (directive §54):
 
 **Read-only real-data testing** starts here, as engineering validation only (A-12).
 
+**Status**: **accepted 2 Dec 2026**, on build `f2c1c8a`; baseline tag `gus-s1-accepted`.
+- **Evidence**: `reports/S1.md` addendum 8 and DEVICE_CHECKS.md §9. F-1 to F-12 were collectively confirmed.
+- **Deferred, non-blocking**: physical checks on a compact Android tablet and an iPad (§6, DEVICE_CHECKS.md §8).
+
 ### S2: Formulation development
 
 **Scope**
@@ -524,7 +528,7 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §20 Incomplete knowledge legitimate | D101 | S1–S2 | In progress | S1: empty formulations, unknown quantities, missing yields shown as such; never zero, never complete (`difficultCases.test.ts`, `semantic.test.ts`) |
 | §21 Quantity semantics | D102 | S0 (fixtures), S1–S2 | In progress | S0 fixtures (247 tests); S1: lines carry quantities through import (derived text, measurement), working quantities shown on reading pages |
 | §22 Ingredient tables and groups | D101 | S1–S2 | In progress | S1: embedded groups and lines with stable ids; imported as one unnamed group; read as a plain list. Named groups in the editor: S2 |
-| §23 Scaling, exceptions | D102 | S1 | Implemented | Recursive working quantities with per-line exceptions and nested yields (`walk.ts`; `difficultCases.test.ts`); equal to Mep's scaling on imported lines (`semantic.test.ts`); ×½–×4 on the preparation page (e2e/library.spec.ts). Device check pending |
+| §23 Scaling, exceptions | D102 | S1 | Implemented | Recursive working quantities with per-line exceptions and nested yields (`walk.ts`; `difficultCases.test.ts`); equal to Mep's scaling on imported lines (`semantic.test.ts`); ×½–×4 on the preparation page (e2e/library.spec.ts). iPhone: collectively confirmed in the S1 final review (DEVICE_CHECKS §9, F-3; f2c1c8a) |
 | §24–26 Method, sensory guidance, timing and readiness | D105 | S2, S6 | Planned | |
 | §27 Comparison | — | S2 | Planned | |
 | §28–31 Library, scope, classification | — | S4 | Planned | |
@@ -547,10 +551,10 @@ This keeps requirements from disappearing during reconstruction. Status values:
 | §73 Data continuity, backups | D118 | S0, S10 | In progress | Backup format v1 (`GUS_BACKUP_FORMAT.md`); streaming write and checked restore; round trip and 12 refusal cases (`src/data/backup/backup.test.ts`); Settings: back up and check a saved backup (e2e/backup.spec.ts). Desk measurements in `feasibility/BACKUP_STREAMING.md`; device V-9 pending |
 | §74 Local-first, continuity | D97, D116 | S0 (feasibility), S9 | In progress | `feasibility/CONTINUITY.md` (desk): no sign that no mechanism exists. Relay (B) and Dropbox (A-D) to prototype; P2 and P3 need accounts and approval. D121 change metadata in every record |
 | §75–79 Navigation, compositions, contextual navigation | D104 | S0, then each slice | In progress | Shell with five destinations and Capture; desk sidebar; resume under `gus.resume`; four compositions keeping selection, scroll and unsaved work (e2e/compositions.spec.ts) |
-| §80–86 Visual foundations, LooseLeaf | D103 | S0 | Implemented | v0.4 tokens compiled by LooseLeaf's compiler (`npm run tokens:check`, 22 contrast pairs); distinct hover; self-hosted OFL fonts with metric-matched fallbacks; no-network-CSS guard (build and tests). Device appearance not yet checked |
+| §80–86 Visual foundations, LooseLeaf | D103 | S0 | Implemented | v0.4 tokens compiled by LooseLeaf's compiler (`npm run tokens:check`, 22 contrast pairs); distinct hover; self-hosted OFL fonts with metric-matched fallbacks; no-network-CSS guard (build and tests). Superseded by the canonical design (D125, GUS_DESIGN.md). iPhone appearance collectively confirmed in the S1 final review (DEVICE_CHECKS §9; f2c1c8a) |
 | §87–90 Record anatomy, shared patterns | — | S1 onward | Planned | |
 | §91–97 States, empty states, loading, persistence, errors, reversibility, feedback | — | Each slice | Planned | |
-| §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | In progress | S0 shell: axe at 320, 390 and 1400 px, light and dark, and at 200 % text; keyboard journeys; 48 px targets; offline reload; strict CSP with no console errors (e2e/shell.spec.ts). Device and screen-reader checks pending |
+| §98–103 Touch, keyboard, accessibility, reflow, appearance, offline | D104 | Each slice; S10 audit | In progress | S0 shell: axe at 320, 390 and 1400 px, light and dark, and at 200 % text; keyboard journeys; 48 px targets; offline reload; strict CSP with no console errors (e2e/shell.spec.ts). iPhone: large text, Reduce Motion, offline fonts and VoiceOver collectively confirmed in the S1 final review (DEVICE_CHECKS §9, F-8 to F-12; f2c1c8a). Compact Android tablet and iPad: physical checks deferred (non-blocking) |
 | §104 Interface language | — | Each slice | Planned | |
 | §114 Migration and preservation | D117 | S1–S7 (C3), S10 | In progress | S1: the culinary part of the importer, staged, verified and recoverable (`importMepBackup.test.ts`); 14 schema fixtures (`fixtures.test.ts`); semantic checks against Mep's own answers (`semantic.test.ts`); local real-backup rehearsal passing with no blocking items. Everything else kept as named temporary legacy |
 | §116–119 Slices, testing, acceptance, release | D108, D119, D120 | All | In progress | C0 complete with the backup waiver (§3); S0 report `reports/C1.md`; CI `gus-ci.yml` |

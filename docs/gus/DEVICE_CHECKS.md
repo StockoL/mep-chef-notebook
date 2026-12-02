@@ -508,3 +508,10 @@ Testing origin, installed PWA. "Built from" must be the latest deployed commit. 
 **Status at 2 Dec 2026**: the consolidation was accepted on the reported evidence. **Pending**: F-1 to F-12 on the new build (it supersedes 766d751), F-13, and the safe-area readings (§6). The compact Android tablet is outstanding and not a prerequisite for S1.
 
 **F-13 result (iPhone 14 Pro, build 43e708c; reported by Louis, 2 Dec 2026)**: **retest successful**, a qualitative report. The navigation continuity correction is accepted and **the defect is closed**. No individual measurements or sub-step results were supplied, and none is recorded. F-1 to F-12 on this build and the safe-area readings (§6) are still outstanding.
+
+**S1 final result (iPhone, installed PWA, testing origin, build f2c1c8a; reported by Louis, 2 Dec 2026)**:
+- **Setup**: the synthetic showcase fixture was imported first.
+- **Result**: Louis reported that **everything works**. F-1 to F-12 are recorded as **collectively confirmed** on this build. This is a single qualitative confirmation covering the whole review. No per-check result, measurement or screenshot was supplied, and none is recorded.
+- **Recorded separately**: the safe-area readings passed earlier, in the final retest R-1 to R-7 (§6), which closed C1.
+- **Outcome**: **S1 is accepted**.
+- **Deferred, non-blocking requirements**: the compact Android tablet and the physical iPad (§8).

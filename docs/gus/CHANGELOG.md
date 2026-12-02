@@ -148,3 +148,9 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Safe-area investigation closed**: D126 is accepted on the iPhone (R-1 to R-7). The temporary screen diagnostics and the service-worker status they read are removed; the build identifier in Settings stays.
 - **D127**: native readiness and financial sustainability. Gus is web-first, not necessarily web-only; £0 additional recurring cost; native feasibility (N1, provisionally before S3) needs separate authorisation. Nothing native is installed.
 
+## S1 accepted (2 Dec 2026)
+
+- **Acceptance**: Louis imported the synthetic showcase fixture and tested build `f2c1c8a` as an installed PWA on the iPhone, then reported that everything works.
+  - F-1 to F-12 are recorded as **collectively confirmed**. No per-check results were supplied.
+- **Baseline**: tag `gus-s1-accepted`.
+- **Deferred, non-blocking**: physical checks on a compact Android tablet and an iPad. Relay feasibility stays a separate investigation.
