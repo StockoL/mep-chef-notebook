@@ -1,6 +1,6 @@
 {
   "$version": "2.5.1",
-  "_comment": "Gus v0.4 tokens (Instrument Serif and DM Sans; light action.600). Committed at S0 with the approved hover fix (GUS_ARCHITECTURE §10): action-hover is the action hue at the 700 (light) and 300 (dark) lightness stops. Compiled by `npm run tokens` with LooseLeaf's own compiler; fonts are self-hosted, never imported from Google Fonts.",
+  "_comment": "Gus tokens: the approved editorial direction (S1.1 A′, D125): Newsreader and DM Sans, warm paper surfaces, forest-green action. Semantic colours are the approved values, literal for both schemes. Compiled by `npm run tokens` with LooseLeaf's own compiler; fonts are self-hosted, never imported from Google Fonts. Elevation and motion vocabulary LooseLeaf has no token for live in src/styles/global/foundation.css.",
   "$utopia": {
     "minViewport": 360,
     "maxViewport": 1024,
@@ -35,8 +35,8 @@
   },
   "$palette": {
     "neutral": {
-      "hue": 115,
-      "chroma": 0.012
+      "hue": 85,
+      "chroma": 0.01
     },
     "action": {
       "hue": 155,
@@ -98,53 +98,53 @@
   "color": {
     "$purpose": "Semantic colour roles. The only colour tokens blocks may use.",
     "surface": {
-      "light": "{neutral.100}",
-      "dark": "{neutral.950}"
+      "light": "#f6f3ec",
+      "dark": "#171614"
     },
     "surface-raised": {
-      "light": "{neutral.0}",
-      "dark": "{neutral.900}"
+      "light": "#fffdf8",
+      "dark": "#201e1b"
     },
     "surface-sunken": {
-      "light": "{neutral.200}",
-      "dark": "{neutral.800}"
+      "light": "#eee9df",
+      "dark": "#12110f"
     },
     "text": {
-      "light": "{neutral.900}",
-      "dark": "{neutral.100}"
+      "light": "#211f1b",
+      "dark": "#ece7dd"
     },
     "text-muted": {
-      "light": "{neutral.600}",
-      "dark": "{neutral.400}"
+      "light": "#665f54",
+      "dark": "#a7a094"
     },
     "text-inverse": {
       "light": "{neutral.0}",
       "dark": "{neutral.950}"
     },
     "border": {
-      "light": "{neutral.200}",
-      "dark": "{neutral.700}"
+      "light": "#e5dfd3",
+      "dark": "#2f2c27"
     },
     "border-strong": {
-      "light": "{neutral.400}",
-      "dark": "{neutral.600}"
+      "light": "#a39c8f",
+      "dark": "#6d675d"
     },
     "link": {
-      "light": "{action.600}",
-      "dark": "{action.400}"
+      "light": "#2e5a43",
+      "dark": "#9cc8ad"
     },
     "action": {
-      "light": "{action.600}",
-      "dark": "{action.400}"
+      "light": "#2e5a43",
+      "dark": "#9cc8ad"
     },
     "action-hover": {
-      "$purpose": "Hover for filled actions: the action hue at the ramp's 700 (light) and 300 (dark) lightness stops. Literal because LooseLeaf generates only 400-600 for brand hues; same OKLCH formula, verified to reproduce 400-600 exactly.",
-      "light": "#264833",
-      "dark": "#b9e0c5"
+      "$purpose": "Hover for filled actions: a step darker (light) and lighter (dark) than the action colour.",
+      "light": "#234634",
+      "dark": "#b8dcc6"
     },
     "action-text": {
-      "light": "{neutral.0}",
-      "dark": "{neutral.950}"
+      "light": "#ffffff",
+      "dark": "#12110f"
     },
     "accent": "{accent.500}",
     "focus": "{color.action}",
@@ -247,7 +247,7 @@
   "font": {
     "$purpose": "Font family stacks.",
     "body": "'DM Sans', 'DM Sans fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-    "heading": "'Instrument Serif', 'Instrument Serif fallback', Georgia, serif",
+    "heading": "'Newsreader', 'Newsreader fallback', Georgia, serif",
     "mono": "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
   },
   "weight": {
@@ -264,8 +264,8 @@
   },
   "radius": {
     "$purpose": "Corner radii by what is being rounded.",
-    "control": "6px",
-    "surface": "8px",
+    "control": "8px",
+    "surface": "10px",
     "pill": "999px"
   },
   "duration": {

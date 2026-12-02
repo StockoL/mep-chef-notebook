@@ -156,7 +156,7 @@ test.describe('offline', () => {
     // The fonts come from the cache, not the network.
     const fontsLoaded = await page.evaluate(async () => {
       await document.fonts.ready;
-      return document.fonts.check('16px "DM Sans"') && document.fonts.check('32px "Instrument Serif"');
+      return document.fonts.check('16px "DM Sans"') && document.fonts.check('32px "Newsreader"');
     });
     expect(fontsLoaded).toBe(true);
     await context.setOffline(false);

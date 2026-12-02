@@ -101,7 +101,7 @@ try {
   await page.locator('main#main h1').waitFor({ timeout: 10_000 });
   const offline = await page.evaluate(async () => {
     await document.fonts.ready;
-    return { heading: document.querySelector('main h1')?.textContent, fonts: document.fonts.check('16px "DM Sans"') && document.fonts.check('32px "Instrument Serif"') };
+    return { heading: document.querySelector('main h1')?.textContent, fonts: document.fonts.check('16px "DM Sans"') && document.fonts.check('32px "Newsreader"') };
   });
   check('4. opens and navigates offline', offline.heading === 'Journal', offline.heading ?? 'nothing');
   check('4. fonts load offline, from the cache', offline.fonts);

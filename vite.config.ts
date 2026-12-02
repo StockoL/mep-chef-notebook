@@ -10,7 +10,6 @@ import preact from '@preact/preset-vite';
 import { findNetworkReferences } from './scripts/networkCss.ts';
 import { contentSecurityPolicy, headersFile } from './scripts/headers.ts';
 import { namespaceThemeScript } from './scripts/themeScript.ts';
-import { previewsOnlyInTesting } from './scripts/previews.ts';
 
 /**
  * Gus runs at the root of its own origin (GUS_ARCHITECTURE §2, D109): never on
@@ -116,7 +115,6 @@ export default defineConfig(({ command }) => {
   return {
     base: BASE,
     plugins: [
-      previewsOnlyInTesting(kind),
       preact(),
       gusThemeScript(),
       noNetworkCss(),
@@ -135,10 +133,10 @@ export default defineConfig(({ command }) => {
           start_url: BASE,
           scope: BASE,
           display: 'standalone',
-          // Literal because the manifest can't read CSS: --color-surface (neutral-100) and
-          // --color-surface-raised (neutral-0), light, from src/styles/gus-tokens.css.
-          background_color: '#f5f6ed',
-          theme_color: '#ffffff',
+          // Literal because the manifest can't read CSS: --color-surface and
+          // --color-surface-raised, light, from design/gus-tokens.json (D125).
+          background_color: '#f6f3ec',
+          theme_color: '#fffdf8',
         },
         workbox: {
           // Gus's own caches, never Mep's (§2).

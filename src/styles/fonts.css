@@ -2,7 +2,9 @@
    Self-hosted fonts (GUS_ARCHITECTURE §10, D103). Never loaded from a network
    service: the files are in public/fonts with their licences (SIL OFL 1.1,
    public/fonts/OFL-*.txt) and are precached for offline use.
-   - Instrument Serif: headings, regular and italic, at 400 only.
+   - Newsreader: titles and everything read (recipes, method), one variable font
+     with optical sizes and weights 200-800, roman only (no italic is shipped,
+     and font-synthesis: none means none is faked). D125.
    - DM Sans: body, one variable font for every weight, regular and italic.
    - latin-ext files load only when a name needs those characters.
    - Fallbacks are sized to each font's measured metrics (S0: average
@@ -11,38 +13,20 @@
    ========================================================================== */
 
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Newsreader';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/newsreader-latin-opsz-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Newsreader';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/instrument-serif-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/instrument-serif-latin-ext-400-italic.woff2') format('woff2');
+  src: url('/fonts/newsreader-latin-ext-opsz-normal.woff2') format('woff2-variations');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -92,11 +76,13 @@
   line-gap-override: 0%;
 }
 
+/* Newsreader against Georgia, measured with fontTools (2 Dec 2026): average lower-case
+   width 0.4536 em against 0.4896 em; ascent 1470 and descent 530 of 2000 units. */
 @font-face {
-  font-family: 'Instrument Serif fallback';
+  font-family: 'Newsreader fallback';
   src: local('Georgia'), local('Times New Roman');
-  size-adjust: 76.91%;
-  ascent-override: 128.73%;
-  descent-override: 40.31%;
+  size-adjust: 92.65%;
+  ascent-override: 79.33%;
+  descent-override: 28.6%;
   line-gap-override: 0%;
 }

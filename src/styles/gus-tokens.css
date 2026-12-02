@@ -11,17 +11,17 @@
 
   /* --- neutral: Raw grayscale ramp, derived from $palette.neutral. Never used directly by blocks. --- */
   --neutral-0: #ffffff;
-  --neutral-50: #fafbf2;
-  --neutral-100: #f5f6ed;
-  --neutral-200: #e4e6dd;
-  --neutral-300: #d4d5cc;
-  --neutral-400: #a1a29a;
-  --neutral-500: #6e7068;
-  --neutral-600: #52534c;
-  --neutral-700: #3f4139;
-  --neutral-800: #262721;
-  --neutral-900: #181913;
-  --neutral-950: #070804;
+  --neutral-50: #fdfaf3;
+  --neutral-100: #f8f5ee;
+  --neutral-200: #e8e4dd;
+  --neutral-300: #d7d4cd;
+  --neutral-400: #a4a19b;
+  --neutral-500: #716e68;
+  --neutral-600: #55524c;
+  --neutral-700: #423f3a;
+  --neutral-800: #292621;
+  --neutral-900: #1a1813;
+  --neutral-950: #090704;
 
   /* --- action: Raw action hue (500, a lighter 400 and a darker 600), derived from $palette.action. --- */
   --action-400: #87ac93;
@@ -122,24 +122,24 @@
   --navbar-stuck-padding: var(--space-2xs);
 
   /* --- shadow: Elevation, derived from $shape.shadow: layered shadows tinted with the neutral hue (shadow.color holds OKLCH components). --- */
-  --shadow-color: 0.2 0.03 115;
+  --shadow-color: 0.2 0.03 85;
   --shadow-raised: 0px 0.44px 1.07px -0.03px oklch(var(--shadow-color) / 0.042), 0px 1.78px 4.27px -0.13px oklch(var(--shadow-color) / 0.042), 0px 4px 9.6px -0.3px oklch(var(--shadow-color) / 0.042);
   --shadow-floating: 0px 0.88px 2.1px -0.07px oklch(var(--shadow-color) / 0.033), 0px 3.5px 8.4px -0.26px oklch(var(--shadow-color) / 0.033), 0px 7.88px 18.9px -0.59px oklch(var(--shadow-color) / 0.033), 0px 14px 33.6px -1.05px oklch(var(--shadow-color) / 0.033);
   --shadow-overlay: 0px 1.44px 3.46px -0.11px oklch(var(--shadow-color) / 0.027), 0px 5.76px 13.82px -0.43px oklch(var(--shadow-color) / 0.027), 0px 12.96px 31.1px -0.97px oklch(var(--shadow-color) / 0.027), 0px 23.04px 55.3px -1.73px oklch(var(--shadow-color) / 0.027), 0px 36px 86.4px -2.7px oklch(var(--shadow-color) / 0.027);
 
   /* --- color: Semantic colour roles. The only colour tokens blocks may use. --- */
-  --color-surface: var(--neutral-100);
-  --color-surface-raised: var(--neutral-0);
-  --color-surface-sunken: var(--neutral-200);
-  --color-text: var(--neutral-900);
-  --color-text-muted: var(--neutral-600);
+  --color-surface: #f6f3ec;
+  --color-surface-raised: #fffdf8;
+  --color-surface-sunken: #eee9df;
+  --color-text: #211f1b;
+  --color-text-muted: #665f54;
   --color-text-inverse: var(--neutral-0);
-  --color-border: var(--neutral-200);
-  --color-border-strong: var(--neutral-400);
-  --color-link: var(--action-600);
-  --color-action: var(--action-600);
-  --color-action-hover: #264833;
-  --color-action-text: var(--neutral-0);
+  --color-border: #e5dfd3;
+  --color-border-strong: #a39c8f;
+  --color-link: #2e5a43;
+  --color-action: #2e5a43;
+  --color-action-hover: #234634;
+  --color-action-text: #ffffff;
   --color-accent: var(--accent-500);
   --color-focus: var(--color-action);
   --color-backdrop: rgb(0 0 0 / 0.5);
@@ -186,7 +186,7 @@
 
   /* --- font: Font family stacks. --- */
   --font-body: 'DM Sans', 'DM Sans fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Instrument Serif', 'Instrument Serif fallback', Georgia, serif;
+  --font-heading: 'Newsreader', 'Newsreader fallback', Georgia, serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 
   /* --- weight: Font weights. --- */
@@ -200,8 +200,8 @@
   --leading-body: 1.5;
 
   /* --- radius: Corner radii by what is being rounded. --- */
-  --radius-control: 6px;
-  --radius-surface: 8px;
+  --radius-control: 8px;
+  --radius-surface: 10px;
   --radius-pill: 999px;
 
   /* --- layer: Stacking order. Dialogs use the top layer and need no token. --- */
@@ -240,24 +240,24 @@
     color-scheme: dark;
 
     /* --- shadow: Elevation, derived from $shape.shadow: layered shadows tinted with the neutral hue (shadow.color holds OKLCH components). --- */
-    --shadow-color: 0.05 0.03 115;
+    --shadow-color: 0.05 0.03 85;
     --shadow-raised: 0px 0.44px 1.07px -0.03px oklch(var(--shadow-color) / 0.084), 0px 1.78px 4.27px -0.13px oklch(var(--shadow-color) / 0.084), 0px 4px 9.6px -0.3px oklch(var(--shadow-color) / 0.084);
     --shadow-floating: 0px 0.88px 2.1px -0.07px oklch(var(--shadow-color) / 0.066), 0px 3.5px 8.4px -0.26px oklch(var(--shadow-color) / 0.066), 0px 7.88px 18.9px -0.59px oklch(var(--shadow-color) / 0.066), 0px 14px 33.6px -1.05px oklch(var(--shadow-color) / 0.066);
     --shadow-overlay: 0px 1.44px 3.46px -0.11px oklch(var(--shadow-color) / 0.054), 0px 5.76px 13.82px -0.43px oklch(var(--shadow-color) / 0.054), 0px 12.96px 31.1px -0.97px oklch(var(--shadow-color) / 0.054), 0px 23.04px 55.3px -1.73px oklch(var(--shadow-color) / 0.054), 0px 36px 86.4px -2.7px oklch(var(--shadow-color) / 0.054);
 
     /* --- color: Semantic colour roles. The only colour tokens blocks may use. --- */
-    --color-surface: var(--neutral-950);
-    --color-surface-raised: var(--neutral-900);
-    --color-surface-sunken: var(--neutral-800);
-    --color-text: var(--neutral-100);
-    --color-text-muted: var(--neutral-400);
+    --color-surface: #171614;
+    --color-surface-raised: #201e1b;
+    --color-surface-sunken: #12110f;
+    --color-text: #ece7dd;
+    --color-text-muted: #a7a094;
     --color-text-inverse: var(--neutral-950);
-    --color-border: var(--neutral-700);
-    --color-border-strong: var(--neutral-600);
-    --color-link: var(--action-400);
-    --color-action: var(--action-400);
-    --color-action-hover: #b9e0c5;
-    --color-action-text: var(--neutral-950);
+    --color-border: #2f2c27;
+    --color-border-strong: #6d675d;
+    --color-link: #9cc8ad;
+    --color-action: #9cc8ad;
+    --color-action-hover: #b8dcc6;
+    --color-action-text: #12110f;
     --color-status-success: var(--success-base-dark);
     --color-status-success-surface: var(--success-surface-dark);
     --color-status-success-border: var(--success-border-dark);
@@ -281,24 +281,24 @@
   color-scheme: dark;
 
   /* --- shadow: Elevation, derived from $shape.shadow: layered shadows tinted with the neutral hue (shadow.color holds OKLCH components). --- */
-  --shadow-color: 0.05 0.03 115;
+  --shadow-color: 0.05 0.03 85;
   --shadow-raised: 0px 0.44px 1.07px -0.03px oklch(var(--shadow-color) / 0.084), 0px 1.78px 4.27px -0.13px oklch(var(--shadow-color) / 0.084), 0px 4px 9.6px -0.3px oklch(var(--shadow-color) / 0.084);
   --shadow-floating: 0px 0.88px 2.1px -0.07px oklch(var(--shadow-color) / 0.066), 0px 3.5px 8.4px -0.26px oklch(var(--shadow-color) / 0.066), 0px 7.88px 18.9px -0.59px oklch(var(--shadow-color) / 0.066), 0px 14px 33.6px -1.05px oklch(var(--shadow-color) / 0.066);
   --shadow-overlay: 0px 1.44px 3.46px -0.11px oklch(var(--shadow-color) / 0.054), 0px 5.76px 13.82px -0.43px oklch(var(--shadow-color) / 0.054), 0px 12.96px 31.1px -0.97px oklch(var(--shadow-color) / 0.054), 0px 23.04px 55.3px -1.73px oklch(var(--shadow-color) / 0.054), 0px 36px 86.4px -2.7px oklch(var(--shadow-color) / 0.054);
 
   /* --- color: Semantic colour roles. The only colour tokens blocks may use. --- */
-  --color-surface: var(--neutral-950);
-  --color-surface-raised: var(--neutral-900);
-  --color-surface-sunken: var(--neutral-800);
-  --color-text: var(--neutral-100);
-  --color-text-muted: var(--neutral-400);
+  --color-surface: #171614;
+  --color-surface-raised: #201e1b;
+  --color-surface-sunken: #12110f;
+  --color-text: #ece7dd;
+  --color-text-muted: #a7a094;
   --color-text-inverse: var(--neutral-950);
-  --color-border: var(--neutral-700);
-  --color-border-strong: var(--neutral-600);
-  --color-link: var(--action-400);
-  --color-action: var(--action-400);
-  --color-action-hover: #b9e0c5;
-  --color-action-text: var(--neutral-950);
+  --color-border: #2f2c27;
+  --color-border-strong: #6d675d;
+  --color-link: #9cc8ad;
+  --color-action: #9cc8ad;
+  --color-action-hover: #b8dcc6;
+  --color-action-text: #12110f;
   --color-status-success: var(--success-base-dark);
   --color-status-success-surface: var(--success-surface-dark);
   --color-status-success-border: var(--success-border-dark);
