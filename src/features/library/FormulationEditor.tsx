@@ -241,7 +241,7 @@ function Editor({ view }: { view: EditorView }) {
         <div class="editor-bar__actions cluster">
           {view.draft && (
             <button type="button" class="button" data-variant="ghost" onClick={() => setDiscarding(true)}>
-              Discard draft…
+              Discard…<span class="visually-hidden"> the draft</span>
             </button>
           )}
           {view.draft && view.draft.baseRevisionId && (

@@ -136,7 +136,7 @@ test.describe('formulation development (S2)', () => {
 
     // Discarding is explicit, confirmed, and undoable.
     await page.goBack();
-    await page.getByRole('button', { name: 'Discard draft…' }).click();
+    await page.getByRole('button', { name: 'Discard… the draft' }).click();
     await page.getByRole('dialog', { name: 'Discard this draft?' }).getByRole('button', { name: 'Discard draft' }).click();
     await expect(page.getByText('Draft discarded.')).toBeVisible();
     await page.getByRole('button', { name: 'Undo' }).click();

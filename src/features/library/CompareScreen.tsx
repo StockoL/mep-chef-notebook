@@ -135,7 +135,7 @@ export function CompareScreen() {
               Same yield
             </button>
             <button type="button" class="button" aria-pressed={basis.kind === 'anchor' ? 'true' : 'false'} onClick={() => go({ basis: 'anchor', anchor: q.anchor ?? result.lines.find((l) => l.a && l.b && l.class !== 'not-comparable')?.a?.id ?? null })}>
-              Same amount of…
+              By ingredient
             </button>
           </div>
           {basis.kind === 'yield' && (
@@ -167,8 +167,12 @@ export function CompareScreen() {
             <thead>
               <tr>
                 <th scope="col">Ingredient</th>
-                <th scope="col">{data.a.label}</th>
-                <th scope="col">{data.b.label}</th>
+                <th scope="col">
+                  First<span class="visually-hidden">: {data.a.label}</span>
+                </th>
+                <th scope="col">
+                  Second<span class="visually-hidden">: {data.b.label}</span>
+                </th>
                 <th scope="col">Difference</th>
               </tr>
             </thead>

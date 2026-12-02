@@ -383,3 +383,33 @@ p.compare-pick {
 .compare-steps li[data-changed] {
   background: var(--color-selected);
 }
+
+/* Narrow screens: the draft bar stays two short rows (status, then the acts), never three. */
+@media (max-width: 40rem) {
+  .editor-bar {
+    padding: var(--space-3xs) var(--space-2xs);
+    gap: 0;
+  }
+
+  .editor-bar__actions {
+    flex-wrap: nowrap;
+    inline-size: 100%;
+    gap: var(--space-3xs);
+  }
+
+  .editor-bar__actions > .button {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .editor-bar__actions > .button[data-variant='primary'] {
+    flex: 1.4 1 auto;
+  }
+}
+
+.compare__basis > .button {
+  padding-inline: var(--space-3xs);
+  font-size: var(--step--1);
+}
