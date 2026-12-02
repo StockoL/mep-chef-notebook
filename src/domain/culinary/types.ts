@@ -12,7 +12,7 @@
 
 import type { AllergenCode } from '../allergens/allergens';
 import type { Basis, LineScaling, Quantity, UncertaintyKind } from '../quantity/types';
-import type { Restriction } from '../restriction/restriction';
+import type { LooseningAssertion, Restriction } from '../restriction/restriction';
 
 export type Id = string;
 
@@ -88,6 +88,13 @@ export interface Formulation {
   adoptedRevisionId: Id | null;
   archivedAt: string | null;
   legacy: FormulationLegacy | null;
+  /**
+   * The chef's recorded assertion behind a looser restriction (§7.4 rule 5, D130):
+   * "Not workplace material" chosen at creation or later. Absent or null when the
+   * restriction was never loosened by the chef (imported marks, tightening).
+   * It establishes no ownership, rights or personal practice.
+   */
+  restrictionAssertion?: LooseningAssertion | null;
 }
 
 export type LineTarget =
@@ -128,6 +135,23 @@ export interface StepPart {
   [reading: string]: unknown;
 }
 
+/**
+ * Guidance attached to a step (D129, closes O-4): what to look for while doing it.
+ *   working  signs it's working
+ *   ready    ready when (sensory or measurable; text until S6 structures timing)
+ *   watch    watch out for (common difficulties)
+ * Personal observations and hypotheses are not cues: they belong to the Journal (S5).
+ */
+export type CueKind = 'working' | 'ready' | 'watch';
+
+export interface StepCue {
+  id: Id;
+  kind: CueKind;
+  text: string;
+  sourceRefs: SourceRef[];
+  uncertainties: Uncertainty[];
+}
+
 export interface MethodStep {
   id: Id;
   text: string;
@@ -135,6 +159,8 @@ export interface MethodStep {
   confirmed: boolean;
   sourceRefs: SourceRef[];
   uncertainties: Uncertainty[];
+  /** Absent in revisions made before S2 (read as none). */
+  cues?: StepCue[];
 }
 
 export interface Guidance {
@@ -169,6 +195,22 @@ export interface FormulationRevision {
   /** Uncertainties about the revision as a whole ("unknown-yield"). */
   uncertainties: Uncertainty[];
   content: FormulationContent;
+}
+
+/**
+ * Developing work on a formulation (§4.3, D101): at most one per formulation,
+ * so its id is the formulation's id. Autosave writes only here; it never adopts.
+ * `baseRevisionId` is the revision the draft was started from (the formulation's
+ * head then: its adopted revision, or the latest when none is adopted); null for
+ * a formulation with no revision yet. Adoption checks it is still the head.
+ */
+export interface FormulationDraft {
+  id: Id;
+  formulationId: Id;
+  baseRevisionId: Id | null;
+  content: FormulationContent;
+  yield: RevisionYield | null;
+  startedAt: string;
 }
 
 /** An explicit choice of the formulation in force (D100). */
