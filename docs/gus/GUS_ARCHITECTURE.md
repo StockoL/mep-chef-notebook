@@ -19,7 +19,7 @@ Part of `docs/gus/`. The current state of Mep is in `ARCHITECTURE_BASELINE.md`. 
 
 Gus is a local-first web app, not a local-only one (D97).
 
-- **One codebase**, installed as a PWA on phone and desktop (D103 look, P-13 platform).
+- **One codebase**, installed as a PWA on phone and desktop (D103 look, P-13 platform). Web-first, not necessarily web-only: other delivery mechanisms may wrap the same application (D127).
 - **One culinary domain and one Library** (GUS §28).
 - **Offline**: everyday work, capture and consultation run without a connection (GUS §74, §103).
 - **Network services** are optional and behind explicit boundaries:
@@ -716,7 +716,7 @@ The integration is recorded as an evidential association. A journal entry never 
 | SQLite (WASM) on OPFS | Full-text search over literature | Evaluated in the S0 literature investigation; decided in S8 |
 | OPFS for large documents | Storing large documents | The same |
 | A sync-database product (Dexie Cloud, RxDB, PouchDB) | Continuity | Evaluated in the S0 continuity investigation; decided before S9 |
-| Native storage | — | Not unless the platform decision (§13) changes |
+| Native storage | — | Not unless a native runtime is adopted (§13, D127); its durability must then be established by verification, not assumed |
 
 No second general-purpose database is added in anticipation.
 
@@ -1055,9 +1055,35 @@ Prototypes, tested on **iOS (installed PWA) and the desk**. A desktop-only proof
 
 ---
 
-## 13. Platform (Approved, P-13; to verify: V-2–V-4)
+## 13. Platform (Approved, P-13; amended by D127; to verify: V-2–V-4)
 
-**One PWA. A native wrapper only on compelling device evidence.**
+**Web-first, not necessarily web-only (D127).** The installed PWA is first-class and stays so. Native delivery is a possible extension, for the same application, investigated only with separate authorisation and at no additional recurring cost.
+
+| Context | Delivery (preferred direction, not a commitment) |
+| --- | --- |
+| iPhone | Installed PWA |
+| Android compact tablet | Investigate a directly installed native app (a native runtime such as Capacitor), no store required |
+| Desktop | Responsive web app |
+| iOS native | A future option only |
+
+**Native readiness, not native commitment**:
+- One culinary domain, one workflow implementation, one design system. Platform-dependent behaviour stays behind `src/platform` adapters, and native compatibility is considered when capture, storage, notifications, timers, literature and continuity are built. No speculative abstraction layers.
+- The notebook, its formats (backup v1, D118) and its recovery never depend on an app store, a signing certificate or a developer membership. Losing a native channel must never prevent recovering the chef's knowledge: a backup restores into the PWA.
+- A native runtime is not assumed to give more durable storage, reliable background execution or reliable audible alerts. Each is established by implementation and device verification.
+
+**Feasibility investigation** (N1 in GUS_ROADMAP, provisionally before S3, by separate authorisation, synthetic data only):
+- **Fit**: compatibility with the app and the Vite build.
+- **Storage and service worker**: native storage, origin and persistence; service-worker behaviour inside the runtime.
+- **Moving between runtimes**: backup, migration and recovery; device identity and causal history (D121).
+- **Android distribution**: direct installation, signing and updates.
+- **Device capabilities**:
+  - notifications, timers, screen wake and lifecycle;
+  - camera, microphone, documents and incoming shares;
+  - secure credential storage.
+- **Cost**: security, dependency maintenance and distribution; practical development and device-verification costs.
+- **iOS**: may use occasional access to a friend's Mac and free personal signing, if available. Not a committed resource; nothing is bought.
+
+**The PWA today** (unchanged):
 
 | Capability | Gus approach |
 | --- | --- |

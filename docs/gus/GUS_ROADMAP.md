@@ -176,6 +176,15 @@ Organised in four strands (directive §54):
 
 **Checkpoint C2**: culinary domain and formulation development. Material weaknesses in the domain model are resolved here, before later features depend on them.
 
+### N1: Native runtime feasibility (checkpoint; separate authorisation; D127)
+
+Provisionally before S3, because capture, notifications and timers are where native capabilities matter.
+
+- **Not part of any slice, and not a commitment.** It may be deferred, or found unnecessary.
+- **Form**: a feasibility prototype with synthetic data only, investigating the questions in GUS_ARCHITECTURE §13. The likely shape is an Android build of the same application (Capacitor or an equivalent), installed directly, with no store.
+- **Constraints**: no expenditure, accounts or native dependencies before authorisation.
+- **Outcome**: a report of measured results, costs and risks, and a recommendation: adopt for Android, defer, or stay web-only.
+
 ### S3: Capture and evidence
 
 **Scope**

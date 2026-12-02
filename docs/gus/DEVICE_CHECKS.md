@@ -426,6 +426,23 @@ These strongly support the explanation: native iOS top-edge compositing in insta
 
 **After a successful retest**: C1's safe-area investigation closes. The screen diagnostics are removed; this evidence and the regression journeys (`e2e/safe-area.spec.ts`) are kept.
 
+### Final retest result (iPhone 14 Pro, iOS 27.0.1, build e26f611; reported by Louis, 2 Dec 2026)
+
+| # | Result |
+| --- | --- |
+| R-1 | **Pass**: the correct build; the experiment switches are removed |
+| R-2 | **Pass**: portrait, light; the banner is sharp; the header and content are unchanged |
+| R-3 | **Pass**: portrait, dark; the same |
+| R-4 | **Pass**: landscape both ways; clear of the camera cut-out; the layout is correct |
+| R-5 | **Pass**: the bottom bar is clear of the home indicator in both orientations |
+| R-6 | **Pass**: Library swipe-back restores the previous scroll position |
+| R-7 | **Pass**: the diagnostics reported "Nearest fixed or sticky box: p.shell__notice", confirmed explicitly; the full copied readings were not supplied |
+
+No other problems were reported. **D126 is accepted on physical-device evidence. The C1 safe-area investigation is closed.**
+- **Removed**: the temporary screen diagnostics (Testing tools) and their journeys.
+- **Kept**: the build identifier in Settings → About this build, all the evidence above, and the regression journeys in `e2e/safe-area.spec.ts`.
+- **Still outstanding (not an S1 blocker)**: wide layouts (900 px and up) have no top header, so an **installed iPad web app** may still blur the top of the content beside the sidebar. That's a physical-tablet check (§8); no speculative correction.
+
 ## 7. S1.1 interaction performance (to retest on the iPhone)
 
 Settings → About this build: "Built from" must be the latest deployed commit (close and reopen Gus if not). In Testing tools, switch on **Original S1.1 transitions** only for step 3. Leave it off otherwise.
@@ -445,7 +462,7 @@ Settings → About this build: "Built from" must be the latest deployed commit (
 
 ## 8. Compact tablets (D124)
 
-**Physical verification: outstanding.** No Android tablet is available. When one is, it joins the programme, and the checks in GUS_ROADMAP §6 apply.
+**Physical verification: outstanding.** No Android tablet is available. Also outstanding: on an installed iPad web app, whether the top of the content beside the sidebar (wide layouts have no top header) shows iOS's top-edge blur (D126; DEVICE_CHECKS §6). When one is, it joins the programme, and the checks in GUS_ROADMAP §6 apply.
 
 **Responsive browser emulation, 2 Dec 2026** (Chrome, Playwright). *Not device evidence.* Braised short rib on the showcase notebook:
 

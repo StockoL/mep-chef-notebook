@@ -143,3 +143,8 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Clean-up**: the experiment switches are removed. The screen diagnostics stay until the iPhone retest (R-1 to R-7).
 - **Regression journeys**: the top row qualifies in portrait and landscape with geometry unchanged; the header qualifies without the banner; the diagnostics report the sticky box.
 
+### C1 closed; platform strategy (2 Dec 2026)
+
+- **Safe-area investigation closed**: D126 is accepted on the iPhone (R-1 to R-7). The temporary screen diagnostics and the service-worker status they read are removed; the build identifier in Settings stays.
+- **D127**: native readiness and financial sustainability. Gus is web-first, not necessarily web-only; £0 additional recurring cost; native feasibility (N1, provisionally before S3) needs separate authorisation. Nothing native is installed.
+
