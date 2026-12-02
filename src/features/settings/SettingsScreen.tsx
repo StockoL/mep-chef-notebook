@@ -176,9 +176,6 @@ export function SettingsScreen() {
               <a href="/dev/compositions">Check the screen layouts</a>
             </li>
             <li>
-              <a href="/dev/tools#preview">Interface previews (S1.1)</a>
-            </li>
-            <li>
               <a href="/dev/tools">Testing tools</a>
             </li>
           </ul>
