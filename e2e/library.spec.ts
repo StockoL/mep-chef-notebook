@@ -87,4 +87,23 @@ test.describe('Library reading after a Mep import (S1)', () => {
     await setTextSize(page, 200);
     await expectNoHorizontalOverflow(page, `${prepHref} at 200%`);
   });
+
+  test('every control on a recipe page is at least 48 px tall, in Current S1 and A′', async ({ page }) => {
+    await importFixture(page);
+    for (const preview of ['current', 'a2']) {
+      await openApp(page, `/library?preview=${preview}`);
+      await page.getByRole('list', { name: 'Preparations' }).getByRole('link', { name: /Romesco sauce/ }).click();
+      await expect(page.getByRole('heading', { level: 2, name: 'Romesco sauce' })).toBeVisible();
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('a.button, button, select, input, summary, .record-row, .formulation-card')]
+          // Links inside a line of text are exempt (WCAG 2.5.8, inline); every control is not.
+          .filter((el) => el.offsetParent !== null && !el.classList.contains('skip-link'))
+          .map((el) => ({ name: (el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30), box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.height < 47.99)
+          .map(({ name, box }) => `${name}: ${box.height.toFixed(2)} px`),
+      );
+      expect(small, preview).toEqual([]);
+    }
+  });
 });
+

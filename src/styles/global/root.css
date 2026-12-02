@@ -6,7 +6,12 @@ html {
   font-size: 106.25%;
   /* Instrument Serif is used at 400 only; never fake bold or italic. */
   font-synthesis: none;
-  /* Gus's minimum touch target, fixed (not LooseLeaf's 44 px). */
+}
+
+/* Gus's minimum touch target, fixed (not LooseLeaf's 2.75rem). On :root, not html:
+   LooseLeaf sets it on :root, which outranks html, so until 2 Dec 2026 its value won
+   and LooseLeaf's buttons measured 46.75 px (found in the compact-tablet verification). */
+:root {
   --target-min: var(--tap);
 }
 
