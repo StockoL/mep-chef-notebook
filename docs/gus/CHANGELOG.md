@@ -202,3 +202,14 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
   - Builds released before D136 still open a schema 5 notebook; that's a known limitation, with options recorded.
 - **Tests**: 878 Vitest tests, 116 Playwright journeys, and 8 compatibility journeys.
 
+## S2 and S2.1 accepted (5 Dec 2026)
+
+- **Acceptance**: physical testing of build `e84e318`, with E-1 to E-11 and W-1 to W-12 **collectively confirmed** (no per-check results supplied).
+- **Baseline**: tag `gus-s2-accepted` on `e84e318`. The implementation, regression suite and synthetic fixtures are the behavioural reference for C2.1.
+- **Retained**:
+  - the superseded-build limitation (`7b7cc56`, `ca5a11c`);
+  - blocked-upgrade messaging to verify before production;
+  - pending-write durability during updates (≤ 0.4 s);
+  - outstanding physical platform checks (compact Android tablet, iPad).
+- **Next**: C2.1, technology architecture reassessment (separate instructions).
+

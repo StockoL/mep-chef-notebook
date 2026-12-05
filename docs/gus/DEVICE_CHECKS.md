@@ -570,3 +570,12 @@ Testing origin, latest build in Settings. Synthetic recipes only (for example th
 The builds `7b7cc56` and `ca5a11c` are superseded. They must not be used against an updated notebook: they don't recognise the newer storage version and would work on it regardless (D136, accepted as a pre-release testing limitation).
 
 **Before production (not part of this round)**: a targeted check of the blocked-upgrade notice ("Gus is updating how it stores your notebook…").
+
+**Results for §10 and §11 (build `e84e318`; reported by Louis, 5 Dec 2026)**:
+- **Result**: Louis reported that the checks are **OK**. E-1 to E-11 and W-1 to W-12 are recorded as **collectively confirmed** on this build.
+- **What isn't recorded**: no per-check result, measurement, screenshot or device-specific observation was supplied, and none is recorded.
+- **Outcome**: S2 and S2.1 are accepted.
+- **Still outstanding**:
+  - the compact Android tablet and the iPad (§8);
+  - the blocked-upgrade notice, a targeted check before production (D136).
+
