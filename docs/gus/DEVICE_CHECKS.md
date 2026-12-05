@@ -562,4 +562,11 @@ Testing origin, latest build in Settings. Synthetic recipes only (for example th
 | W-11 | Desk | Two tabs, one draft, both edited; remove the other tab's version; reload: "Removed versions · 1 · Bring back" is still there. Adopt…: the dialog says the removed version will be deleted, "Review removed versions" leads to it, and the button reads "Adopt and delete removed versions" | D135 |
 | W-12 | iPhone and desk | **Close every Gus tab first.** Open Gus so it updates (Settings → "Built from" is the new build). The notebook and any draft are as before | D136, upgrade |
 
-**Known limitation for these checks (D136)**: a Gus tab from the earlier builds left open while updating keeps working against the updated notebook. Close every Gus tab before updating.
+**Before any S2 or S2.1 check (required)**:
+1. **Close every Gus tab and every installed instance**: on the iPhone, close Gus in the app switcher; on the desk, every browser tab and any installed Gus window.
+2. Then open Gus once, so it updates.
+3. In Settings, confirm that **"Built from" is `e84e318`**. If it isn't, close Gus completely again and reopen it.
+
+The builds `7b7cc56` and `ca5a11c` are superseded. They must not be used against an updated notebook: they don't recognise the newer storage version and would work on it regardless (D136, accepted as a pre-release testing limitation).
+
+**Before production (not part of this round)**: a targeted check of the blocked-upgrade notice ("Gus is updating how it stores your notebook…").

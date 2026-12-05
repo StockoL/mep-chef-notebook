@@ -187,6 +187,12 @@ Organised in four strands (directive §54):
 - Decisions: D131–D133.
 - Implemented; physical checks in DEVICE_CHECKS.md §11.
 
+**S2.1 final amendments (5 Dec 2026)**: D134–D136.
+- Accepted subject to physical acceptance; deployed as `e84e318`.
+- S2 remains open pending E-1 to E-11 and W-1 to W-12.
+- **Before S3**: a technology architecture reassessment, then comparative feasibility work. Neither is authorised yet, and S3 and N1 aren't to begin.
+- **Before production**: verify the blocked-upgrade notice. Carry the 0.4 s pending-typing loss into the lifecycle and persistence assessment.
+
 **Checkpoint C2**: culinary domain and formulation development. Material weaknesses in the domain model are resolved here, before later features depend on them.
 
 ### N1: Native runtime feasibility (checkpoint; separate authorisation; D127)
