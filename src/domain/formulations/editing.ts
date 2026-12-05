@@ -95,6 +95,8 @@ export interface LineFields {
   qualifier?: string;
   /** D131: the line as the chef wrote it. */
   written?: string | null;
+  /** D134: the chef's original expression, kept after a structured edit replaced it. */
+  writtenOriginal?: string | null;
 }
 
 /** A new line (a new element, so a new id). */
@@ -157,11 +159,17 @@ export function updateLine(content: FormulationContent, lineId: Id, changes: Par
   // D131: a structured change to what the words say (quantity, preparation, qualifier),
   // made without new wording, makes the old wording stale: it's cleared, never shown as current.
   const expressive = (['quantity', 'state', 'qualifier'] as const).some((k) => k in changes && JSON.stringify(changes[k] ?? '') !== JSON.stringify(line[k] ?? ''));
-  if (expressive && !('written' in changes)) updated.written = null;
+  if (expressive && !('written' in changes)) {
+    // D134: the wording being replaced is kept as the original expression (the first one only).
+    if (line.written && !line.writtenOriginal) updated.writtenOriginal = line.written;
+    updated.written = null;
+  }
   if (replaced) {
     updated.id = newId();
     updated.derivedFromLineId = null;
     updated.sourceRefs = [];
+    // A different ingredient is a new element: the earlier line's original wording doesn't describe it.
+    updated.writtenOriginal = null;
   }
   found.group.lines[found.index] = updated;
   return next;

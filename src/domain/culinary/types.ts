@@ -133,6 +133,15 @@ export interface IngredientLine {
    * what the words say, so stale wording is never shown as current.
    */
   written?: string | null;
+  /**
+   * The chef's original expression of this line (D134): the wording that was current
+   * when a structured edit first replaced it. Kept through later structured edits and
+   * retyping, never authoritative (the row shows `written` or Gus's composed text), and
+   * shown only in Details, where it can be used again. Absent when the chef's wording
+   * was never replaced, and for imported and earlier lines: never fabricated. A line
+   * replaced by a different ingredient is a new element and starts without it.
+   */
+  writtenOriginal?: string | null;
 }
 
 export interface IngredientGroup {

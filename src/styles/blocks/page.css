@@ -62,3 +62,18 @@
   /* Clear of a landscape camera cut-out on either side. */
   inline-size: min(90vw, var(--measure), calc(100vw - 2 * max(var(--space-s), var(--safe-left), var(--safe-right))));
 }
+
+/* Storage notices (D136): above everything, plain words, a full-size action. */
+.storage-notice {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: calc(var(--layer-nav) + 10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-m);
+  background: var(--color-surface-raised);
+  box-shadow: var(--elevation-floating);
+  font-weight: var(--weight-medium);
+}

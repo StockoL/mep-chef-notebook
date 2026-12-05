@@ -32,7 +32,7 @@ import { notebook } from '../../app/notebook';
 import { AdoptionError, adoptDraft, type AdoptionRefusal } from '../../app/formulations/adopt';
 import { loadCulinaryData } from '../../data/culinary';
 import { editorView, type EditorView } from '../../data/development';
-import { beginDraft, discardDraft, draftOf, keptAlternatives, rebaseDraft, removeAlternative, restoreAlternative, switchToAlternative, undoDiscard } from '../../data/drafts';
+import { beginDraft, discardDraft, draftOf, draftSnapshot, keptAlternatives, rebaseDraft, removeAlternative, removedAlternatives, restoreAlternative, switchToAlternative, undoDiscard, type DraftSnapshot } from '../../data/drafts';
 import type { FormulationContent, FormulationRevision, MethodStep, RevisionYield } from '../../domain/culinary/types';
 import {
   addCue,
@@ -104,6 +104,16 @@ function Editor({ view }: { view: EditorView }) {
   const [discarding, setDiscarding] = useState(false);
   const [message, setMessage] = useState<{ text: string; undo?: () => Promise<void>; href?: string } | null>(null);
   const [active, setActive] = useState('edit');
+  // D135: the draft as the chef sees it when the Adopt dialog opens (saved first).
+  const [snapshot, setSnapshot] = useState<DraftSnapshot | null>(null);
+  useEffect(() => {
+    if (!adopting) return;
+    void (async () => {
+      await draft.flush();
+      const now = await draftOf(notebook, view.formulation.id);
+      setSnapshot(now ? draftSnapshot(now) : null);
+    })();
+  }, [adopting]);
 
   const content = draft.working.content;
   const known: Known = { ingredients: view.ingredients, preparations: view.preparations };
@@ -145,24 +155,37 @@ function Editor({ view }: { view: EditorView }) {
     setDiscarding(false);
     setMessage({
       text: 'Draft discarded. The recipe is as adopted.',
-      undo: async () => {
-        await undoDiscard(notebook, view.formulation.id);
-        const back = await draftOf(notebook, view.formulation.id);
-        if (back) {
+      undo: () =>
+        attempt('The draft couldn’t be brought back', async () => {
+          await undoDiscard(notebook, view.formulation.id);
+          const back = await draftOf(notebook, view.formulation.id);
+          if (!back) throw new Error('a new draft was started since, so the discarded one stays discarded');
           draft.reset({ content: back.content, yield: back.yield }, { exists: true, baseRevisionId: back.baseRevisionId, contentVersion: back.contentVersion ?? 0 });
           setBaseId(back.baseRevisionId);
-        }
-        setMessage({ text: 'Draft brought back.' });
-      },
+          setMessage({ text: 'Draft brought back.' });
+        }),
     });
   };
 
   // D133: other windows' versions of this draft, kept; adoption waits until one remains.
   const [alternativeMessage, setAlternativeMessage] = useState<{ text: string; undo?: () => Promise<void> } | null>(null);
+  // D135: a recovery action that fails always says so.
+  const [failure, setFailure] = useState<string | null>(null);
+  async function attempt(what: string, action: () => Promise<void>) {
+    setFailure(null);
+    try {
+      await action();
+    } catch (e) {
+      setFailure(`${what}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
   const kept = keptAlternatives(view.draft);
+  const removed = removedAlternatives(view.draft);
+  const [showRemoved, setShowRemoved] = useState(false);
   const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const mineIsAlternative = kept.some((a) => a.sessionId === draft.sessionId);
-  const useVersion = async (sessionId: string | null) => {
+  const useVersion = (sessionId: string | null) =>
+    attempt('That version couldn’t be opened', async () => {
     await draft.flush();
     // Make `sessionId`'s version the draft (null: the draft as it is); this window then edits it.
     let version = view.draft?.contentVersion ?? 0;
@@ -170,12 +193,18 @@ function Editor({ view }: { view: EditorView }) {
     const now = await draftOf(notebook, view.formulation.id);
     if (now) draft.reset({ content: now.content, yield: now.yield }, { exists: true, baseRevisionId: now.baseRevisionId, contentVersion: sessionId ? version : (now.contentVersion ?? 0) });
     setAlternativeMessage({ text: 'You’re now editing that version. The other one is still kept.' });
-  };
-  const versions = (view.draft && (kept.length > 0 || draft.status === 'elsewhere')) ? (
+    });
+  const versions = (view.draft && (kept.length > 0 || removed.length > 0 || draft.status === 'elsewhere')) ? (
     <section class="flow editor-versions" aria-labelledby="versions-heading">
-      <Notice tone="warning">
-        <strong id="versions-heading">This draft was also changed in another window.</strong> Every version is kept. Choose which to go on with; adopting waits until only one remains.
-      </Notice>
+      {kept.length > 0 || draft.status === 'elsewhere' ? (
+        <Notice tone="warning">
+          <strong id="versions-heading">This draft was also changed in another window.</strong> Every version is kept. Choose which to go on with; adopting waits until only one remains.
+        </Notice>
+      ) : (
+        <h2 id="versions-heading" class="section-label">
+          Versions of this draft
+        </h2>
+      )}
       <ul class="link-list editor-versions__list" role="list">
         <li class="cluster">
           <span>
@@ -199,21 +228,56 @@ function Editor({ view }: { view: EditorView }) {
               type="button"
               class="button"
               data-variant="ghost"
-              onClick={async () => {
-                await removeAlternative(notebook, view.formulation.id, alt.sessionId);
-                setAlternativeMessage({ text: 'Version removed.', undo: () => restoreAlternative(notebook, view.formulation.id, alt.sessionId) });
-              }}
+              onClick={() =>
+                attempt('That version couldn’t be removed', async () => {
+                  await removeAlternative(notebook, view.formulation.id, alt.sessionId);
+                  setAlternativeMessage({ text: 'Version removed. It stays under “Removed versions” until the draft is adopted or discarded.', undo: () => restoreAlternative(notebook, view.formulation.id, alt.sessionId) });
+                })
+              }
             >
               Remove<span class="visually-hidden"> {alt.sessionId === draft.sessionId ? 'this window’s version' : 'the other window’s version'}</span>
             </button>
           </li>
         ))}
       </ul>
+      {removed.length > 0 && (
+        <details class="editor-removed" id="removed-versions" open={showRemoved} onToggle={(e) => setShowRemoved((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary>Removed versions · {removed.length}</summary>
+          <p class="text-muted">Kept until this draft is adopted or discarded, so you can bring one back.</p>
+          <ul class="link-list editor-versions__list" role="list">
+            {removed.map((alt) => (
+              <li key={alt.sessionId} class="cluster">
+                <span>
+                  {alt.sessionId === draft.sessionId ? 'This window’s version' : 'Another window’s version'} · saved {time(alt.savedAt)} · removed {time(alt.removedAt!)}
+                </span>
+                <button
+                  type="button"
+                  class="button"
+                  data-variant="ghost"
+                  onClick={() =>
+                    attempt('That version couldn’t be brought back', async () => {
+                      await restoreAlternative(notebook, view.formulation.id, alt.sessionId);
+                      setAlternativeMessage({ text: 'Version brought back.' });
+                    })
+                  }
+                >
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   ) : null;
 
   const editor = (
     <div class="flow editor">
+      {failure && (
+        <Notice tone="danger">
+          {failure}. Nothing else was changed.
+        </Notice>
+      )}
       {versions}
       {alternativeMessage && (
         <Notice tone="success">
@@ -223,10 +287,12 @@ function Editor({ view }: { view: EditorView }) {
               type="button"
               class="button"
               data-variant="ghost"
-              onClick={async () => {
-                await alternativeMessage.undo!();
-                setAlternativeMessage({ text: 'Version brought back.' });
-              }}
+              onClick={() =>
+                attempt('Undo didn’t work', async () => {
+                  await alternativeMessage.undo!();
+                  setAlternativeMessage({ text: 'Version brought back.' });
+                })
+              }
             >
               Undo
             </button>
@@ -326,12 +392,19 @@ function Editor({ view }: { view: EditorView }) {
       <AdoptDialog
         open={adopting}
         first={view.revisionCount === 0}
+        removedCount={snapshot?.removed.length ?? 0}
+        onReviewRemoved={() => {
+          setAdopting(false);
+          setShowRemoved(true);
+          requestAnimationFrame(() => document.getElementById('removed-versions')?.scrollIntoView({ block: 'center' }));
+        }}
         onClose={() => setAdopting(false)}
         onAdopt={async (kind, note) => {
           await draft.flush();
           // Adopting as it stands (a Mep recipe with nothing adopted): the draft is what's shown.
           if (!(await draftOf(notebook, view.formulation.id))) await beginDraft(notebook, view.formulation.id, baseId, draft.latest.current.content, draft.latest.current.yield);
-          const id = await adoptDraft(notebook, view.formulation.id, { kind, note });
+          // D135: what the chef saw when the dialog opened is checked again, atomically, by adoption.
+          const id = await adoptDraft(notebook, view.formulation.id, { kind, note, ...(snapshot ? { expect: snapshot } : {}) });
           const number = (await notebook.formulationRevisions.get(id))?.number ?? 0;
           await afterAdopt(number);
         }}
@@ -722,7 +795,7 @@ function Preview({ view, working, kitchenId }: { view: EditorView; working: Work
 
 // ─── Dialogs ──────────────────────────────────────────────────────────────
 
-function AdoptDialog(props: { open: boolean; first: boolean; onClose: () => void; onAdopt: (kind: 'correction' | 'revision', note: string) => Promise<void>; compareHref: string; onRebase: () => Promise<void> }) {
+function AdoptDialog(props: { open: boolean; first: boolean; removedCount: number; onReviewRemoved: () => void; onClose: () => void; onAdopt: (kind: 'correction' | 'revision', note: string) => Promise<void>; compareHref: string; onRebase: () => Promise<void> }) {
   const [kind, setKind] = useState<'correction' | 'revision' | null>(null);
   const [note, setNote] = useState('');
   const [refusal, setRefusal] = useState<{ refusal: AdoptionRefusal | null; text: string } | null>(null);
@@ -738,6 +811,16 @@ function AdoptDialog(props: { open: boolean; first: boolean; onClose: () => void
     <Dialog open={props.open} onClose={props.onClose} labelledBy="adopt-title">
       <h2 id="adopt-title">Adopt this draft?</h2>
       <p>Adopting makes the draft the recipe. The revisions before it stay in the history, unchanged.</p>
+      {props.removedCount > 0 && (
+        <Notice tone="warning">
+          <strong>
+            {props.removedCount === 1 ? '1 removed version' : `${props.removedCount} removed versions`} of this draft will be deleted for good when you adopt.
+          </strong>{' '}
+          <button type="button" class="button" data-variant="ghost" onClick={props.onReviewRemoved}>
+            Review removed versions
+          </button>
+        </Notice>
+      )}
       {props.first ? (
         <p>This will be the first revision of this formulation.</p>
       ) : (
@@ -796,7 +879,7 @@ function AdoptDialog(props: { open: boolean; first: boolean; onClose: () => void
             }
           }}
         >
-          Adopt
+          {props.removedCount > 0 ? 'Adopt and delete removed versions' : 'Adopt'}
         </button>
       </div>
     </Dialog>

@@ -56,6 +56,13 @@ export function lineText(line: IngredientLine, names: Record<string, string>): s
 
 const quantityText = (line: IngredientLine) => (line.quantity.value.kind === 'unknown' ? '' : displayQuantity({ name: '', state: null, basis: null, quantity: line.quantity, reference: null, uncertainties: [] }));
 
+/** A reading in a few words: "200g · salted butter · cubed · “unsalted”". */
+function summaryOf(fields: { target: LineTarget; quantity: IngredientLine['quantity']; state?: string | null; qualifier?: string }, names: Record<string, string>): string {
+  const name = fields.target.kind === 'unresolved' ? fields.target.text : targetName(fields.target, names);
+  const amount = fields.quantity.value.kind === 'unknown' ? '' : displayQuantity({ name: '', state: null, basis: null, quantity: fields.quantity, reference: null, uncertainties: [] });
+  return [amount, name, fields.state, fields.qualifier ? `“${fields.qualifier}”` : ''].filter(Boolean).join(' · ');
+}
+
 /** The name the line gives its ingredient: the record's when linked, else the words read as the name. */
 const nameOf = (line: IngredientLine, names: Record<string, string>) => (line.target.kind === 'unresolved' ? line.target.text : targetName(line.target, names));
 
@@ -123,6 +130,26 @@ export function IngredientsEditor({ content, change, view, known, base }: Props)
   };
 
   const link = (line: IngredientLine, target: LineTarget) => change((c) => updateLine(c, line.id, { target }, undefined, index.lines.get(line.id)?.target ?? null));
+
+  // D134: using the original wording again re-reads it, so text and structure agree; Undo puts the line back as it was.
+  const [restored, setRestored] = useState<{ groupId: string; index: number; previous: IngredientLine } | null>(null);
+  const useOriginal = (line: IngredientLine, groupId: string) => {
+    const group = content.groups.find((g) => g.id === groupId)!;
+    setRestored({ groupId, index: group.lines.findIndex((l) => l.id === line.id), previous: structuredClone(line) });
+    commit(line, line.writtenOriginal!);
+  };
+  const undoOriginal = () => {
+    if (!restored) return;
+    const { groupId, index: at, previous } = restored;
+    change((c) => {
+      const now = c.groups.find((g) => g.id === groupId)?.lines[at];
+      if (!now) return c;
+      const { id: _id, ...fields } = previous;
+      // The same row, put back exactly: wording, reading and link as they were before.
+      return updateLine(c, now.id, { ...fields, written: previous.written ?? null }, undefined, null);
+    });
+    setRestored(null);
+  };
 
   return (
     <section class="flow editor-section" id="ingredients" aria-labelledby="edit-ingredients">
@@ -203,6 +230,9 @@ export function IngredientsEditor({ content, change, view, known, base }: Props)
                         setOpenKey(null);
                         change((c) => removeLine(c, line.id));
                       }}
+                      onUseOriginal={() => useOriginal(line, group.id)}
+                      restoredHere={restored !== null && restored.groupId === group.id && group.lines[restored.index]?.id === line.id}
+                      onUndoOriginal={undoOriginal}
                     />
                   )}
                 </IngredientRow>
@@ -356,9 +386,15 @@ function LineDetails(props: {
   onLink: (target: LineTarget) => void;
   onMove: (delta: number) => void;
   onRemove: () => void;
+  onUseOriginal: () => void;
+  restoredHere: boolean;
+  onUndoOriginal: () => void;
 }) {
   const { line, view } = props;
   const t = line.target;
+  const original = line.writtenOriginal && line.writtenOriginal !== lineText(line, view.names) ? line.writtenOriginal : null;
+  // How Gus would read the original, so the culinary change is clear before it's made.
+  const originalReading = original ? summaryOf(readIngredientLine(original, props.known, view.preparation.id), view.names) : '';
   const [changingLink, setChangingLink] = useState(false);
   const measured = line.quantity.measurement === 'measured' || line.basis !== null;
   return (
@@ -394,7 +430,27 @@ function LineDetails(props: {
           </button>
         </p>
       )}
-      {line.written && <p class="editor-detail__hint">Changing preparation or kept text here replaces your original wording with Gus’s.</p>}
+      {line.written && <p class="editor-detail__hint">Changing preparation or kept text here shows Gus’s wording instead; yours is kept below.</p>}
+      {original && (
+        <div class="editor-detail editor-original">
+          <span class="editor-detail__label">Originally written</span>
+          <p class="editor-detail__value">“{original}”</p>
+          <p class="editor-detail__hint">Using it again reads it afresh: {originalReading}.</p>
+          <p>
+            <button type="button" class="button" data-variant="ghost" onClick={props.onUseOriginal}>
+              Use this wording again
+            </button>
+          </p>
+        </div>
+      )}
+      {props.restoredHere && (
+        <p class="cluster editor-detail__hint" role="status">
+          Original wording used again.
+          <button type="button" class="button" data-variant="ghost" onClick={props.onUndoOriginal}>
+            Undo
+          </button>
+        </p>
+      )}
       <label class="editor-detail">
         <span class="editor-detail__label">Scaling</span>
         <select class="select" value={line.scaling ?? 'default'} onChange={(e) => props.onChange({ scaling: ((e.currentTarget as HTMLSelectElement).value === 'default' ? null : (e.currentTarget as HTMLSelectElement).value) as LineFields['scaling'] })}>

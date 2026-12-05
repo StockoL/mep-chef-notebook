@@ -25,8 +25,15 @@ import { fixFormulationV3 } from './rowFixes';
  *   2  S1: the culinary core, legacy records, the import map, derived indexes
  *   3  S1 (D123): Formulation.personalPractice
  *   4  S2: formulationDrafts (additive)
+ *   5  S2.1 (D136): no change of structure. Marks that records may carry meanings an
+ *      earlier build would misread (qualifiers, kept wording, draft versions), so
+ *      earlier builds refuse this database and its backups instead of misreading them.
+ *
+ * The principle (D136): this version advances whenever an older build could interpret
+ * newer records in a materially misleading or unsafe way, even when the stored
+ * structure is still physically compatible.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** A change by one device: its id and its counter at that change (CONTINUITY.md §4). */
 export interface Dot {
@@ -285,5 +292,7 @@ export class GusDatabase extends Dexie {
     this.version(4).stores({
       formulationDrafts: 'id, aggregateId, formulationId',
     });
+    // S2.1 (D136): a compatibility marker only. No stores or rows change.
+    this.version(5).stores({});
   }
 }

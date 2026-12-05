@@ -174,6 +174,22 @@ export async function saveDraft(db: GusDatabase, formulationId: string, changes:
   });
 }
 
+/** The alternatives removed deliberately and still recoverable while the draft exists (D135). */
+export function removedAlternatives(draft: FormulationDraft | null): NonNullable<FormulationDraft['alternatives']> {
+  return (draft?.alternatives ?? []).filter((a) => a.removedAt);
+}
+
+/** What the chef saw when deciding to adopt: checked again, atomically, at adoption (D135). */
+export interface DraftSnapshot {
+  contentVersion: number;
+  /** Removed versions as `sessionId@savedAt`, sorted. */
+  removed: string[];
+}
+
+export function draftSnapshot(draft: FormulationDraft): DraftSnapshot {
+  return { contentVersion: draft.contentVersion ?? 0, removed: removedAlternatives(draft).map((a) => `${a.sessionId}@${a.savedAt}`).sort() };
+}
+
 /** The alternatives still kept (not removed). */
 export function keptAlternatives(draft: FormulationDraft | null): NonNullable<FormulationDraft['alternatives']> {
   return (draft?.alternatives ?? []).filter((a) => !a.removedAt);
@@ -217,7 +233,8 @@ export async function restoreAlternative(db: GusDatabase, formulationId: string,
 async function setAlternativeRemoved(db: GusDatabase, formulationId: string, sessionId: string, removedAt: string | null) {
   await db.transaction('rw', [db.meta, db.formulationDrafts], async () => {
     const draft = await draftOf(db, formulationId);
-    if (!draft) throw new DraftError('no-draft', 'This draft was adopted or discarded.');
+    if (!draft) throw new DraftError('no-draft', 'This draft was adopted or discarded, so its versions can’t be changed any more.');
+    if (!(draft.alternatives ?? []).some((a) => a.sessionId === sessionId)) throw new DraftError('no-draft', 'That version is no longer kept with this draft.');
     await updateRecord<FormulationDraft>(db, 'formulationDrafts', formulationId, { alternatives: (draft.alternatives ?? []).map((a) => (a.sessionId === sessionId ? { ...a, removedAt } : a)) });
   });
 }
