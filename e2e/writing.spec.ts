@@ -85,6 +85,14 @@ test.describe('writing a recipe (S2.1)', () => {
     await expect(butter.getByLabel('Preparation')).toHaveValue('a little soft');
     await expect(butter.locator('.editor-line__text')).toHaveValue('butter 200g (a little soft)');
     await expect(butter.getByLabel('Amount measured')).toBeVisible();
+    // D134: the original expression is kept, shown quietly, and can be used again, with Undo.
+    await expect(butter.getByText('“200 g butter, a little soft”')).toBeVisible();
+    await butter.getByRole('button', { name: 'Use this wording again' }).click();
+    await expect(butter.locator('.editor-line__text')).toHaveValue('200 g butter, a little soft');
+    await expect(butter.getByLabel('Kept as written')).toHaveValue('a little soft');
+    await butter.getByRole('button', { name: 'Undo' }).click();
+    await expect(butter.locator('.editor-line__text')).toHaveValue('butter 200g (a little soft)');
+    await expect(butter.getByLabel('Preparation')).toHaveValue('a little soft');
     await butter.getByRole('button', { name: 'Details for butter' }).click();
 
     // The review: add one as a new ingredient (named by the chef), leave the other.
@@ -143,8 +151,18 @@ test.describe('writing a recipe (S2.1)', () => {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByText('Version brought back.')).toBeVisible();
     await page.getByRole('button', { name: /^Remove/ }).click();
+    // D135: the removed version stays listed through reload, and can be brought back.
+    await page.reload();
+    await page.getByText(/^Removed versions · 1$/).click();
+    await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
+    // Adopting says plainly what it deletes, and offers a way to review it first.
     await page.getByRole('button', { name: 'Adopt…' }).click();
-    await page.getByRole('dialog', { name: 'Adopt this draft?' }).getByRole('button', { name: 'Adopt', exact: true }).click();
+    const adopt = page.getByRole('dialog', { name: 'Adopt this draft?' });
+    await expect(adopt.getByText('1 removed version of this draft will be deleted for good when you adopt.')).toBeVisible();
+    await adopt.getByRole('button', { name: 'Review removed versions' }).click();
+    await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
+    await page.getByRole('button', { name: 'Adopt…' }).click();
+    await page.getByRole('dialog', { name: 'Adopt this draft?' }).getByRole('button', { name: 'Adopt and delete removed versions' }).click();
     await expect(page.getByText('Adopted as revision 1.')).toBeVisible();
 
     // The stale window can't bring the adopted draft back.

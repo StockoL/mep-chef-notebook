@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { App } from './App';
 import { recoverImportRuns } from './app/migration/importMepBackup';
-import { notebook, startNotebook } from './app/notebook';
+import { NewerNotebookError, notebook, startNotebook } from './app/notebook';
 import { setUpServiceWorker } from './platform/serviceWorker';
 import { trackInputModality } from './ui/inputModality';
 import { installEntrances } from './ui/motion/entrances';
@@ -48,7 +48,10 @@ async function start() {
     root.innerHTML = '';
     const message = document.createElement('p');
     message.className = 'start-error';
-    message.textContent = `Gus couldn’t open its notebook on this device (${error instanceof Error ? error.message : 'unknown error'}). Close other Gus tabs and try again.`;
+    message.textContent =
+      error instanceof NewerNotebookError
+        ? 'This notebook was last used by a newer version of Gus, so this older version won’t open it (it could misread it). Reload Gus to get the newer version; nothing has been changed.'
+        : `Gus couldn’t open its notebook on this device (${error instanceof Error ? error.message : 'unknown error'}). Close other Gus tabs and try again.`;
     root.append(message);
     return;
   }

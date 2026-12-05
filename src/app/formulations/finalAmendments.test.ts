@@ -216,3 +216,31 @@ describe('storage compatibility (D136): schema 5', () => {
     await expectIntegrity(target4);
   });
 });
+
+describe('this build refuses a newer notebook (D136)', () => {
+  it('Dexie would open a database at a higher version; the build’s own check refuses it before reading', async () => {
+    const { assertCompatible, NewerNotebookError } = await import('../notebook');
+    const db = await freshDatabase();
+    const name = db.name;
+    db.close();
+    // A future Gus moves the notebook to storage version 6 (native 60), nothing else changed.
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open(name, 60);
+      req.onsuccess = () => (req.result.close(), resolve());
+      req.onerror = () => reject(req.error);
+    });
+    const again = new GusDatabase(name);
+    await again.open();
+    expect(again.backendDB().version).toBe(60);
+    expect(() => assertCompatible(again)).toThrow(NewerNotebookError);
+    expect(again.isOpen()).toBe(false);
+    await GusDatabase.delete(name);
+  });
+
+  it('a current notebook passes', async () => {
+    const { assertCompatible } = await import('../notebook');
+    const db = await freshDatabase();
+    opened.push(db);
+    expect(() => assertCompatible(db)).not.toThrow();
+  });
+});
