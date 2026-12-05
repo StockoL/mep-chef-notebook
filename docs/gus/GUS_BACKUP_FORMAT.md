@@ -24,6 +24,7 @@ Older schemas are upgraded on restore by the same row fixes as the database upgr
 | 2 | S1 culinary tables (additive) | — |
 | 3 | `personalPractice` on formulations (D123) | Set from preserved Mep provenance: `legacy.sourceCategory === 'mine'` → `true`, else `null`. Never from `restriction`. Change metadata untouched; repeating it changes nothing |
 | 4 | S2 `formulationDrafts` (additive). `Formulation.restrictionAssertion` and `MethodStep.cues` are optional fields: absent reads as none. S2.1 adds, still at schema 4, the optional `IngredientLine.written` and `.qualifier` (D131, D132) and `FormulationDraft.contentVersion`, `.contentSession` and `.alternatives` (D133) | — |
+| 5 | S2.1 (D136): no change of structure. Marks meanings an earlier build would misread: `IngredientLine.qualifier`, `.written`, `.writtenOriginal` (D134) and draft `alternatives`. A build at schema 4 or earlier refuses a schema 5 backup (`newer-schema`); this build restores schema 1–5 backups | — |
 
 ## 2. Layout
 

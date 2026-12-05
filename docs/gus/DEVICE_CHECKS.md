@@ -553,3 +553,13 @@ Testing origin, latest build in Settings. Synthetic recipes only (for example th
 | W-9 | iPhone | Largest text size and VoiceOver: rows wrap instead of hiding; each row is announced as "Ingredient: …", and Details as "Details for …" | Accessibility |
 
 **Status at 2 Dec 2026**: not run. Automated equivalents pass (e2e/writing.spec.ts); they aren't device evidence.
+
+**S2.1 final amendments (5 Dec 2026)**: additional checks, which can be combined with W-4 to W-6.
+
+| # | Where | Check | Covers |
+| --- | --- | --- | --- |
+| W-10 | Desk | Type "200 g butter, a little soft"; Details → "It's preparation: move it there". Details now shows "Originally written: “200 g butter, a little soft”" and how Gus would read it; "Use this wording again" brings it back, and Undo reverses that | D134 |
+| W-11 | Desk | Two tabs, one draft, both edited; remove the other tab's version; reload: "Removed versions · 1 · Bring back" is still there. Adopt…: the dialog says the removed version will be deleted, "Review removed versions" leads to it, and the button reads "Adopt and delete removed versions" | D135 |
+| W-12 | iPhone and desk | **Close every Gus tab first.** Open Gus so it updates (Settings → "Built from" is the new build). The notebook and any draft are as before | D136, upgrade |
+
+**Known limitation for these checks (D136)**: a Gus tab from the earlier builds left open while updating keeps working against the updated notebook. Close every Gus tab before updating.

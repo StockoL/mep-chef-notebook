@@ -193,3 +193,12 @@ One entry per slice. Mep's history is in `docs/CHANGELOG.md`.
 - **Tests**: 862 Vitest tests and 116 Playwright journeys. The before-and-after measurements are in `docs/gus/s2.1-review/`.
 - **Dependencies added**: none.
 
+### S2.1 final correctness amendments (5 Dec 2026)
+
+- **D134**: the chef's original wording is kept after structured edits ("Originally written" in Details; use it again, with Undo).
+- **D135**: removed draft versions stay recoverable while the draft exists. Adoption names their deletion and re-checks, atomically, what the chef saw. Failed recovery always says so.
+- **D136**: storage schema 5, and a recorded principle for when it must advance. Each build checks the version it opened and refuses a newer notebook; a window left open stops when a newer build upgrades.
+  - Tested against the real earlier builds (`e2e/compat`).
+  - Builds released before D136 still open a schema 5 notebook; that's a known limitation, with options recorded.
+- **Tests**: 878 Vitest tests, 116 Playwright journeys, and 8 compatibility journeys.
+

@@ -208,7 +208,7 @@ The seven dimensions above (restriction, kitchen association, personal practice,
 - Drafts survive navigation, reload, interruption and restart.
 - **Drafts take part in cross-device continuity** (directive §8). A draft started on the phone continues on the desk. Sync moves drafts but never adopts them.
   - If two devices edit the same draft offline, both versions are kept as a draft conflict for the chef to resolve.
-  - **Locally (S2.1, D133)**: two or more windows on one device. Each save checks the draft's `contentVersion` in the same transaction as the write. A stale window's work goes into its own entry in `alternatives` on the draft record, never overwriting anything. The chef swaps or removes versions (undoable), and adoption waits until one remains. **S9 must review** whether alternatives join causal synchronisation directly or need migrating.
+  - **Locally (S2.1, D133)**: two or more windows on one device. Each save checks the draft's `contentVersion` in the same transaction as the write. A stale window's work goes into its own entry in `alternatives` on the draft record, never overwriting anything. The chef swaps or removes versions (undoable), and adoption waits until one remains. **S9 must review** whether alternatives join causal synchronisation directly or need migrating. Removed versions stay recoverable while the draft exists. Adoption names their deletion and checks, in its own transaction, the snapshot the chef saw (D135).
 
 **Adoption** (`src/app/formulations/adoptDraft`, one transaction)
 1. Integrity check (§4.6).
@@ -865,6 +865,17 @@ Each installation has a random device id, never reused after a restore, and a mo
 - The replacement is never propagated as deletions.
 
 ---
+
+### Storage compatibility (Approved, D136)
+
+- **The rule**: the storage (schema) version advances whenever an older build could interpret newer records in a materially misleading or unsafe way, even when the stored structure is still physically compatible. Additive fields count when their meaning matters (S2.1: qualifiers, kept wording, draft versions → schema 5).
+- **Backups**: a backup records its schema version, and a build refuses a newer one (`restoreBackup → newer-schema`).
+- **Databases**: Dexie opens a database at a higher installed version when the tables it declares exist, so the version alone doesn't stop an older build. Every build therefore checks the version it actually opened (`src/app/notebook.ts → assertCompatible`) and refuses a newer notebook before reading anything.
+- **Upgrades in progress**:
+  - a build left open closes its connection and asks to be reloaded when a newer one upgrades (`versionchange`);
+  - an upgrade blocked by a window that won't let go waits, and says so (`blocked`).
+- **Limits**: builds released before D136 don't check. There are no downgrade migrations and no general backwards compatibility.
+- **Tested** against the real earlier builds: `e2e/compat` (opt-in).
 
 ## 9. Search and retrieval (Approved, P-10; to verify: V-8)
 
